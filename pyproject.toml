@@ -1,0 +1,5 @@
+[project]
+name = "llm-reasoning-benchmark"
+version = "0.1.0"
+description = "Benchmarking inference-time reasoning strategies for large language models under constrained compute budgets."
+requires-python = ">=3.11"
