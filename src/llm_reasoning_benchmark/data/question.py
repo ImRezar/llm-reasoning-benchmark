@@ -10,4 +10,6 @@ class Question:
 
     answer: str
 
-    metadata: str
+    metadata: dict[str, object] = field(default_factory=dict)
+
+    split: str
