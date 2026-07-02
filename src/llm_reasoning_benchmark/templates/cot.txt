@@ -1,0 +1,7 @@
+{question}
+
+Reason through the problem step by step before giving your final answer.
+
+Finish with:
+
+Final Answer: <answer>

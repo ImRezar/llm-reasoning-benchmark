@@ -1,0 +1,3 @@
+{question}
+
+Provide only the final answer.

@@ -1,0 +1,8 @@
+{question}
+
+Think using a short draft consisting of only the essential reasoning steps.
+Avoid unnecessary explanation.
+
+Finish with:
+
+Final Answer: <answer>
