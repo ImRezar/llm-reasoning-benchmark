@@ -3,9 +3,11 @@ Chain-of-Draft prompting.
 """
 
 from __future__ import annotations
+from tempfile import template
 
 from .base import PromptStrategy
 from ..data.question import Question
+from .template_loader import load_template
 
 
 class ChainOfDraftPrompt(PromptStrategy):
@@ -16,12 +18,7 @@ class ChainOfDraftPrompt(PromptStrategy):
     @property
     def name(self) -> str:
         return "cod"
-
+    
     def build(self, question: Question) -> str:
-        return (
-            f"{question.question}\n\n"
-            "Think using a short draft consisting of only the essential "
-            "reasoning steps. Avoid unnecessary explanation.\n\n"
-            "Finish with:\n"
-            "Final Answer: <answer>"
-        )
+        template = load_template("cod")
+        return template.format(question=question.question)

@@ -4,8 +4,11 @@ Chain-of-Thought prompting templates
 
 from __future__ import annotations
 
+from regex import template
+
 from .base import PromptStrategy
 from ..data.question import Question
+from .template_loader import load_template
 
 class ChainOfThoughtPrompt(PromptStrategy):
     """
@@ -16,11 +19,7 @@ class ChainOfThoughtPrompt(PromptStrategy):
     def name(self,) -> str:
         return "cot"
     
+    
     def build(self, question: Question) -> str:
-        return (
-            f"{question.question}\n\n"
-            "Reason through the problem step by step before giving "
-            "your final answer.\n\n"
-            "Finish with:\n"
-            "Final Answer: <answer>"
-        )
+        template = load_template("cot")
+        return template.format(question=question.question)
