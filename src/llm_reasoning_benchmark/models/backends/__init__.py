@@ -1,5 +1,5 @@
 """
-Concrete model backends.
+Available model backends.
 """
 
 from .transformers_backend import TransformersModel

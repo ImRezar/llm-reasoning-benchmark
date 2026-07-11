@@ -11,6 +11,7 @@ from transformers import (
     AutoTokenizer,
 )
 
+from ..registry import ModelRegistry
 from ..generation_config import GenerationConfig
 from ..generation_result import GenerationResult
 from ..interface import BaseModel
@@ -78,3 +79,8 @@ class TransformersModel(BaseModel):
             response=response,
             parsed_answer=parsed,
         )
+
+ModelRegistry.register(
+    "transformers",
+    TransformersModel,
+)
