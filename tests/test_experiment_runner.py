@@ -41,6 +41,15 @@ def test_runner_executes_dataset():
 
     result = experiment.run()
 
-    assert result.num_examples == 1
+    assert len(result.examples) == 1
+    
+    assert (
+        result.examples[0].question.dataset == 'gsm8k'
+    )
+
+    assert (
+    result.examples[0].generation
+    is not None
+    )
 
     assert result.runtime_seconds >= 0

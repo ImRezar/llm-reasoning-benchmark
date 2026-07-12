@@ -1,12 +1,12 @@
+from llm_reasoning_benchmark.data import Question
 from llm_reasoning_benchmark.experiments import (
+    ExperimentExample,
     ExperimentResult,
 )
-from llm_reasoning_benchmark.models import (
-    GenerationResult,
-)
+from llm_reasoning_benchmark.models import GenerationResult
 
 
-def test_add_generation():
+def test_add_example():
 
     result = ExperimentResult(
         dataset="gsm8k",
@@ -17,12 +17,26 @@ def test_add_generation():
         inference_strategy="single",
     )
 
-    generation = GenerationResult(
-        prompt="p",
-        response="r",
-        parsed_answer="42",
+    question = Question(
+        id="1",
+        dataset="gsm8k",
+        split="test",
+        task="math",
+        question="1+1",
+        answer="2",
     )
 
-    result.add(generation)
+    generation = GenerationResult(
+        prompt="",
+        response="",
+        parsed_answer="2",
+    )
+
+    result.add(
+        ExperimentExample(
+            question=question,
+            generation=generation,
+        )
+    )
 
     assert result.num_examples == 1

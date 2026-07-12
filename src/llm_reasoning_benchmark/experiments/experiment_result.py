@@ -6,13 +6,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from ..models import GenerationResult
+from .experiment_example import ExperimentExample
 
 
 @dataclass(slots=True)
 class ExperimentResult:
     """
-    Stores the complete output of a benchmark experiment.
+    Stores the complete output of an experiment.
     """
 
     dataset: str
@@ -24,7 +24,7 @@ class ExperimentResult:
     prompting_strategy: str
     inference_strategy: str
 
-    generations: list[GenerationResult] = field(
+    examples: list[ExperimentExample] = field(
         default_factory=list,
     )
 
@@ -36,20 +36,12 @@ class ExperimentResult:
 
     @property
     def num_examples(self) -> int:
-        """
-        Number of processed examples.
-        """
 
-        return len(self.generations)
+        return len(self.examples)
 
     def add(
         self,
-        generation: GenerationResult,
+        example: ExperimentExample,
     ) -> None:
-        """
-        Add one generation result.
-        """
 
-        self.generations.append(
-            generation,
-        )
+        self.examples.append(example)

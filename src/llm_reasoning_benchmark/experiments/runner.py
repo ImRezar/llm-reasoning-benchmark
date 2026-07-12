@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import time
 
+from .experiment_example import ExperimentExample
 from ..data.base import BaseDataset
 from ..experiments.experiment_result import ExperimentResult
 from ..experiments.progress import Progress
@@ -52,8 +53,11 @@ class ExperimentRunner:
             )
 
             result.add(
-                generation,
-            )
+                ExperimentExample(
+                    question=question,
+                     generation=generation
+                )
+            )   
 
             progress.advance()
 
