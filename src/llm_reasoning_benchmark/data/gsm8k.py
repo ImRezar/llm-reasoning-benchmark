@@ -32,7 +32,10 @@ class GSM8KDataset(BaseDataset):
         """
         Load GSM8K and convert every example to Question objects.
         """
-
+        
+        if self._questions is not None:
+            return self._questions
+        
         dataset = load_dataset(
             self.DATASET_NAME,
             self.CONFIG_NAME,

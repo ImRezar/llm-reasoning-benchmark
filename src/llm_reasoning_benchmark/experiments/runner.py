@@ -1,0 +1,66 @@
+"""
+Experiment runner.
+"""
+
+from __future__ import annotations
+
+import time
+
+from ..data.base import BaseDataset
+from ..experiments.experiment_result import ExperimentResult
+from ..experiments.progress import Progress
+from ..inference.single import SingleInferenceRunner
+
+
+class ExperimentRunner:
+    """
+    Execute an experiment over an entire dataset.
+    """
+
+    def __init__(
+        self,
+        dataset: BaseDataset,
+        inference_runner: SingleInferenceRunner,
+    ) -> None:
+
+        self.dataset = dataset
+        self.inference_runner = inference_runner
+
+    def run(self) -> ExperimentResult:
+
+        questions = self.dataset.load()
+
+        progress = Progress(
+            total=len(questions),
+        )
+
+        result = ExperimentResult(
+            dataset=self.dataset.DATASET_NAME,
+            split=self.dataset.split,
+            model=self.inference_runner.model.name,
+            backend="transformers",
+            prompting_strategy=self.inference_runner.prompt_strategy.name,
+            inference_strategy="single",
+        )
+
+        start = time.perf_counter()
+
+        for question in questions:
+
+            generation = self.inference_runner.run(
+                question,
+            )
+
+            result.add(
+                generation,
+            )
+
+            progress.advance()
+
+        end = time.perf_counter()
+
+        result.runtime_seconds = end - start
+
+        result.metadata["examples"] = progress.total
+
+        return result

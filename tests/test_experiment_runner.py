@@ -1,0 +1,46 @@
+from llm_reasoning_benchmark.data import GSM8KDataset
+from llm_reasoning_benchmark.inference import (
+    SingleInferenceRunner,
+)
+from llm_reasoning_benchmark.models import (
+    GenerationConfig,
+    TransformersModel,
+)
+from llm_reasoning_benchmark.prompting import (
+    DirectPrompt,
+)
+from llm_reasoning_benchmark.experiments import (
+    ExperimentRunner,
+)
+
+
+def test_runner_executes_dataset():
+
+    dataset = GSM8KDataset()
+
+    dataset.load()
+
+    dataset._questions = dataset.sample(1)
+
+    model = TransformersModel(
+        "sshleifer/tiny-gpt2",
+    )
+
+    runner = SingleInferenceRunner(
+        model=model,
+        prompt_strategy=DirectPrompt(),
+        config=GenerationConfig(
+            max_new_tokens=10,
+        ),
+    )
+
+    experiment = ExperimentRunner(
+        dataset,
+        runner,
+    )
+
+    result = experiment.run()
+
+    assert result.num_examples == 1
+
+    assert result.runtime_seconds >= 0
