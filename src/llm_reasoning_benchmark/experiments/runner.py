@@ -27,9 +27,13 @@ class ExperimentRunner:
         self.dataset = dataset
         self.inference_runner = inference_runner
 
-    def run(self) -> ExperimentResult:
-
-        questions = self.dataset.load()
+    def run(
+        self,
+        questions: list | None = None,
+    ) -> ExperimentResult:
+        
+        if questions is None:
+            questions = self.dataset.load()
 
         progress = Progress(
             total=len(questions),

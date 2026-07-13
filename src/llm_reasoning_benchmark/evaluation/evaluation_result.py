@@ -1,5 +1,5 @@
 """
-Evaluation result container.
+Evaluation result.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 @dataclass(slots=True)
 class EvaluationResult:
     """
-    Stores evaluation metrics for an experiment.
+    Stores the metrics computed for an experiment.
     """
 
     accuracy: float
@@ -20,6 +20,8 @@ class EvaluationResult:
     num_examples: int
 
     num_correct: int
+
+    num_incorrect: int
 
     runtime_seconds: float
 

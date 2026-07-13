@@ -14,18 +14,24 @@ def num_correct(
     Count correct predictions.
     """
 
-    total = 0
+    return sum(
+        example.question.answer
+        == example.generation.parsed_answer
+        for example in experiment.examples
+    )
 
-    for example in experiment.examples:
 
-        prediction = example.generation.parsed_answer
+def num_incorrect(
+    experiment: ExperimentResult,
+) -> int:
+    """
+    Count incorrect predictions.
+    """
 
-        reference = example.question.answer
-
-        if prediction == reference:
-            total += 1
-
-    return total
+    return (
+        experiment.num_examples
+        - num_correct(experiment)
+    )
 
 
 def accuracy(
@@ -47,6 +53,9 @@ def accuracy(
 def exact_match(
     experiment: ExperimentResult,
 ) -> float:
+    """
+    Alias for accuracy.
+    """
 
     return accuracy(experiment)
 
@@ -54,6 +63,9 @@ def exact_match(
 def average_latency(
     experiment: ExperimentResult,
 ) -> float:
+    """
+    Compute average latency.
+    """
 
     if experiment.num_examples == 0:
         return 0.0
