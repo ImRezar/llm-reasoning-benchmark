@@ -53,3 +53,25 @@ def test_runner_executes_dataset():
     )
 
     assert result.runtime_seconds >= 0
+
+def test_run_subset():
+    dataset = GSM8KDataset()
+    dataset.load()
+
+    model = TransformersModel("sshleifer/tiny-gpt2")
+
+    runner = SingleInferenceRunner(
+        model=model,
+        prompt_strategy=DirectPrompt(),
+        config=GenerationConfig(max_new_tokens=10),
+    )
+
+    runner = ExperimentRunner(dataset, runner)
+
+    questions = runner.dataset.sample(10)
+
+    result = runner.run(
+        questions=questions,
+    )
+
+    assert result.num_examples == 10
