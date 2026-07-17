@@ -3,15 +3,17 @@ Buffer-of-Thought prompts.
 """
 
 DISTILLATION_PROMPT = """
-You are a problem distiller.
+You are the Problem Distiller.
 
-Extract the underlying reasoning problem.
+Analyze the problem.
 
 Produce exactly three sections.
 
 Key information:
 Restrictions:
 Distilled task:
+
+Do not solve the problem.
 """
 
 INSTANTIATION_PROMPT = """
@@ -19,15 +21,19 @@ You are given
 
 1. A distilled reasoning problem.
 
-2. A thought template.
+2. A retrieved thought template.
 
-Instantiate the template for this
-specific problem without solving it.
+Instantiate the template specifically
+for this problem.
+
+Do not solve the problem.
 """
 
-REASONING_PROMPT = """
-Solve the original problem using
-the instantiated thought template.
+FINAL_REASONING_PROMPT = """
+Solve the original problem.
+
+Use the instantiated thought template
+as your reasoning guide.
 
 Finish with
 
