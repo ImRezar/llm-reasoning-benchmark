@@ -63,8 +63,9 @@ class TransformersModel(BaseModel):
             outputs = self.model.generate(
                 **inputs,
                 max_new_tokens=config.max_new_tokens,
-                do_sample=config.temperature > 0,
+                do_sample=config.do_sample,
                 temperature=config.temperature,
+                top_p=config.top_p,
             )
 
         response = self.tokenizer.decode(
