@@ -60,6 +60,10 @@ def test_serializer(tmp_path):
         num_incorrect=0,
         runtime_seconds=1.5,
         average_latency=1.5,
+        total_input_tokens=0,
+        total_output_tokens=0,
+        mean_output_tokens=0.0,
+        median_output_tokens=0.0,
     )
 
     ResultSerializer().save(
@@ -81,3 +85,11 @@ def test_serializer(tmp_path):
         data = json.load(file)
 
     assert data["accuracy"] == 1.0
+
+    assert data["total_input_tokens"] == 0
+
+    assert data["total_output_tokens"] == 0
+
+    assert data["mean_output_tokens"] == 0.0
+
+    assert data["median_output_tokens"] == 0.0

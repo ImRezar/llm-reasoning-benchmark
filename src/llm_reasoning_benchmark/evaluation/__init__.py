@@ -12,6 +12,10 @@ from .metrics import (
     num_incorrect,
 )
 
+from .token_metrics import (
+    accuracy_per_second,
+)
+
 __all__ = [
     "EvaluationResult",
     "Evaluator",
@@ -20,4 +24,5 @@ __all__ = [
     "exact_match",
     "num_correct",
     "num_incorrect",
+    "accuracy_per_second",
 ]

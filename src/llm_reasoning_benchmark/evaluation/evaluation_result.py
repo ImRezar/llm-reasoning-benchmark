@@ -14,18 +14,20 @@ class EvaluationResult:
     """
 
     accuracy: float
-
     exact_match: float
 
     num_examples: int
-
     num_correct: int
-
     num_incorrect: int
 
     runtime_seconds: float
-
     average_latency: float
+
+    total_input_tokens: int
+    total_output_tokens: int
+
+    mean_output_tokens: float
+    median_output_tokens: float
 
     metadata: dict[str, object] = field(
         default_factory=dict,

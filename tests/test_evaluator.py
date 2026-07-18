@@ -72,3 +72,11 @@ def test_evaluator():
     assert evaluation.exact_match == 2 / 3
 
     assert evaluation.average_latency == 2.0
+
+    assert evaluation.total_input_tokens >= 0
+
+    assert evaluation.total_output_tokens >= 0
+
+    assert evaluation.mean_output_tokens >= 0
+
+    assert evaluation.median_output_tokens >= 0

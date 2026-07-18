@@ -13,6 +13,10 @@ def test_evaluation_result():
         num_incorrect=5,
         runtime_seconds=20.0,
         average_latency=2.0,
+        total_input_tokens=0,
+        total_output_tokens=0,
+        mean_output_tokens=0.0,
+        median_output_tokens=0.0,
     )
 
     assert result.num_examples == 10

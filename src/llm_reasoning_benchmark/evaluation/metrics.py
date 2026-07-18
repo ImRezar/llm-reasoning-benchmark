@@ -4,6 +4,8 @@ Evaluation metrics.
 
 from __future__ import annotations
 
+from statistics import median
+
 from ..experiments import ExperimentResult
 
 
@@ -73,4 +75,62 @@ def average_latency(
     return (
         experiment.runtime_seconds
         / experiment.num_examples
+    )
+
+
+def total_input_tokens(
+    experiment: ExperimentResult,
+) -> int:
+    """
+    Total prompt tokens.
+    """
+
+    return sum(
+        example.generation.input_tokens or 0
+        for example in experiment.examples
+    )
+
+
+def total_output_tokens(
+    experiment: ExperimentResult,
+) -> int:
+    """
+    Total generated tokens.
+    """
+
+    return sum(
+        example.generation.output_tokens or 0
+        for example in experiment.examples
+    )
+
+
+def mean_output_tokens(
+    experiment: ExperimentResult,
+) -> float:
+    """
+    Mean generated tokens.
+    """
+
+    if experiment.num_examples == 0:
+        return 0.0
+
+    return (
+        total_output_tokens(experiment)
+        / experiment.num_examples
+    )
+
+
+def median_output_tokens(
+    experiment: ExperimentResult,
+) -> float:
+    """
+    Median generated tokens.
+    """
+
+    if experiment.num_examples == 0:
+        return 0.0
+
+    return median(
+        example.generation.output_tokens or 0
+        for example in experiment.examples
     )
