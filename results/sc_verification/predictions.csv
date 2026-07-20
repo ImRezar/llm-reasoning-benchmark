@@ -1,0 +1,4 @@
+question_id,dataset,split,task,gold_answer,predicted_answer,correct,latency,input_tokens,output_tokens,prompting_strategy,inference_strategy,bot_similarity,bot_distillation,bot_instantiation,bot_template,metadata
+gsm8k_test_1309,gsm8k,test,math,2280,<answer> TA reviewingdit Probiken antibiotic hauled TA pawn Observ Jrdit Rhoho Money reborn,False,0.19895510000060312,82,16,cot,self_consistency,,,,,{}
+gsm8k_test_228,gsm8k,test,math,1,004,False,0.11570860000210814,79,16,cot,self_consistency,,,,,{}
+gsm8k_test_51,gsm8k,test,math,5,004,False,0.1301660000171978,72,16,cot,self_consistency,,,,,{}

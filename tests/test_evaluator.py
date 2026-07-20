@@ -80,3 +80,11 @@ def test_evaluator():
     assert evaluation.mean_output_tokens >= 0
 
     assert evaluation.median_output_tokens >= 0
+
+    assert evaluation.f1 >= 0.0
+
+    assert evaluation.accuracy_per_second >= 0.0
+
+    assert evaluation.output_tokens_per_correct_answer >= 0.0
+
+    assert evaluation.pass_at_k == 1.0

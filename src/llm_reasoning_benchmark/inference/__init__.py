@@ -3,15 +3,17 @@ Inference methods.
 """
 
 from .registry import INFERENCE_REGISTRY
-from .self_consistency import (
-    SelfConsistencyAggregator,
-    SelfConsistencyRunner,
-)
 from .single import SingleInferenceRunner
+from .self_consistency import (
+    SelfConsistencyRunner,
+    SelfConsistencyAggregator,
+)
+from .bot_runner import BufferOfThoughtRunner
 
 __all__ = [
     "INFERENCE_REGISTRY",
-    "SelfConsistencyAggregator",
-    "SelfConsistencyRunner",
     "SingleInferenceRunner",
+    "SelfConsistencyRunner",
+    "SelfConsistencyAggregator",
+    "BufferOfThoughtRunner",
 ]

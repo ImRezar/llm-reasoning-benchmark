@@ -1,0 +1,46 @@
+question_id,dataset,split,task,gold_answer,predicted_answer,correct,latency,input_tokens,output_tokens,prompting_strategy,inference_strategy,bot_similarity,bot_distillation,bot_instantiation,bot_template,metadata
+gsm8k_test_1309,gsm8k,test,math,2280,<answer>,False,0.07466190002742223,99,16,buffer_of_thought,buffer_of_thought,,"
+You are the Problem Distiller.
+
+Analyze the problem.
+
+Produce exactly three sections.
+
+Key information:
+Restrictions:
+Distilled task:
+
+Do not solve the problem.
+
+
+The girls are trying to raise money for a carnival. Kim raises $320 more than Alexandra, who raises $430, and Maryam raises $400 more than Sarah, who raises $300. How much money, in dollars, did they all raise in total? stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs",,,"{""bot_distillation"": ""\nYou are the Problem Distiller.\n\nAnalyze the problem.\n\nProduce exactly three sections.\n\nKey information:\nRestrictions:\nDistilled task:\n\nDo not solve the problem.\n\n\nThe girls are trying to raise money for a carnival. Kim raises $320 more than Alexandra, who raises $430, and Maryam raises $400 more than Sarah, who raises $300. How much money, in dollars, did they all raise in total? stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs"", ""bot_similarity"": null, ""bot_template"": null, ""bot_instantiation"": """", ""embedding_backend"": ""DummyEmbeddingBackend"", ""similarity_threshold"": 0.6, ""top_k"": 1, ""buffer_size"": 0}"
+gsm8k_test_228,gsm8k,test,math,1,<answer>,False,0.06433500000275671,96,16,buffer_of_thought,buffer_of_thought,,"
+You are the Problem Distiller.
+
+Analyze the problem.
+
+Produce exactly three sections.
+
+Key information:
+Restrictions:
+Distilled task:
+
+Do not solve the problem.
+
+
+Kalinda is working on a 360 piece puzzle with her mom. Kalinda can normally add 4 pieces per minute. Her mom can typically place half as many pieces per minute as Kalinda.  How many hours will it take them to complete this puzzle? stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs",,,"{""bot_distillation"": ""\nYou are the Problem Distiller.\n\nAnalyze the problem.\n\nProduce exactly three sections.\n\nKey information:\nRestrictions:\nDistilled task:\n\nDo not solve the problem.\n\n\nKalinda is working on a 360 piece puzzle with her mom. Kalinda can normally add 4 pieces per minute. Her mom can typically place half as many pieces per minute as Kalinda.  How many hours will it take them to complete this puzzle? stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs"", ""bot_similarity"": null, ""bot_template"": null, ""bot_instantiation"": """", ""embedding_backend"": ""DummyEmbeddingBackend"", ""similarity_threshold"": 0.6, ""top_k"": 1, ""buffer_size"": 0}"
+gsm8k_test_51,gsm8k,test,math,5,<answer>,False,0.11404859999311157,89,16,buffer_of_thought,buffer_of_thought,,"
+You are the Problem Distiller.
+
+Analyze the problem.
+
+Produce exactly three sections.
+
+Key information:
+Restrictions:
+Distilled task:
+
+Do not solve the problem.
+
+
+Tom's ship can travel at 10 miles per hour.  He is sailing from 1 to 4 PM.  He then travels back at a rate of 6 mph.  How long does it take him to get back? stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs",,,"{""bot_distillation"": ""\nYou are the Problem Distiller.\n\nAnalyze the problem.\n\nProduce exactly three sections.\n\nKey information:\nRestrictions:\nDistilled task:\n\nDo not solve the problem.\n\n\nTom's ship can travel at 10 miles per hour.  He is sailing from 1 to 4 PM.  He then travels back at a rate of 6 mph.  How long does it take him to get back? stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs"", ""bot_similarity"": null, ""bot_template"": null, ""bot_instantiation"": """", ""embedding_backend"": ""DummyEmbeddingBackend"", ""similarity_threshold"": 0.6, ""top_k"": 1, ""buffer_size"": 0}"

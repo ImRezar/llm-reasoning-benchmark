@@ -1,0 +1,4 @@
+question_id,dataset,split,task,gold_answer,predicted_answer,correct,latency,input_tokens,output_tokens,prompting_strategy,inference_strategy,bot_similarity,bot_distillation,bot_instantiation,bot_template,metadata
+gsm8k_test_1309,gsm8k,test,math,2280,<answer> stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs,False,0.09614629999850877,87,16,cod,single,,,,,{}
+gsm8k_test_228,gsm8k,test,math,1,<answer> stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs,False,0.06652000002213754,84,16,cod,single,,,,,{}
+gsm8k_test_51,gsm8k,test,math,5,<answer> stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs stairs,False,0.0605513000045903,77,16,cod,single,,,,,{}

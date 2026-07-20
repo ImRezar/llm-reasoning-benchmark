@@ -29,6 +29,13 @@ class EvaluationResult:
     mean_output_tokens: float
     median_output_tokens: float
 
+    f1: float
+    
+    accuracy_per_second: float
+    output_tokens_per_correct_answer: float
+
+    pass_at_k: float
+
     metadata: dict[str, object] = field(
         default_factory=dict,
     )

@@ -6,10 +6,15 @@ from __future__ import annotations
 
 import csv
 import json
-from dataclasses import asdict
 from pathlib import Path
 
-from ..evaluation import EvaluationResult
+from ..evaluation import (
+    EvaluationResult,
+    accuracy_per_second,
+)
+from ..evaluation.token_metrics import (
+    output_tokens_per_correct_answer,
+)
 from ..experiments import ExperimentResult
 from .paths import ensure_directory
 
@@ -36,6 +41,7 @@ class ResultSerializer:
         )
 
         self._save_evaluation(
+            experiment,
             evaluation,
             output_directory / "evaluation.json",
         )
@@ -60,6 +66,14 @@ class ResultSerializer:
             "inference_strategy": experiment.inference_strategy,
             "runtime_seconds": experiment.runtime_seconds,
             "num_examples": experiment.num_examples,
+            "generation": {
+            "temperature": experiment.metadata.get("temperature"),
+            "top_p": experiment.metadata.get("top_p"),
+            "max_new_tokens": experiment.metadata.get("max_new_tokens"),
+            "do_sample": experiment.metadata.get("do_sample"),
+            "num_samples": experiment.metadata.get("num_samples"),
+            },
+
             "metadata": experiment.metadata,
         }
 
@@ -71,14 +85,63 @@ class ResultSerializer:
             json.dump(
                 data,
                 file,
-                indent=4,
+                indent=2,
+                ensure_ascii=False,
             )
 
     def _save_evaluation(
         self,
+        experiment: ExperimentResult,
         evaluation: EvaluationResult,
         path: Path,
     ) -> None:
+
+        data = {
+
+            "dataset": experiment.dataset,
+            "split": experiment.split,
+            "model": experiment.model,
+            "backend": experiment.backend,
+            "prompting_strategy": experiment.prompting_strategy,
+            "inference_strategy": experiment.inference_strategy,
+
+            "runtime_seconds": experiment.runtime_seconds,
+            "num_examples": experiment.num_examples,
+
+            "generation": {
+                "temperature": experiment.metadata.get("temperature"),
+                "top_p": experiment.metadata.get("top_p"),
+                "max_new_tokens": experiment.metadata.get("max_new_tokens"),
+                "do_sample": experiment.metadata.get("do_sample"),
+                "num_samples": experiment.metadata.get("num_samples"),
+            },
+
+            "bot": {
+                "enabled": experiment.prompting_strategy == "buffer_of_thought",
+                "embedding_backend": experiment.metadata.get("embedding_backend"),
+                "similarity_threshold": experiment.metadata.get("similarity_threshold"),
+                "top_k": experiment.metadata.get("top_k"),
+                "buffer_size": experiment.metadata.get("buffer_size"),
+            },
+
+            "metrics": {
+                "accuracy": evaluation.accuracy,
+                "exact_match": evaluation.exact_match,
+                "num_examples": evaluation.num_examples,
+                "num_correct": evaluation.num_correct,
+                "num_incorrect": evaluation.num_incorrect,
+                "average_latency": evaluation.average_latency,
+                "runtime_seconds": evaluation.runtime_seconds,
+                "total_input_tokens": evaluation.total_input_tokens,
+                "total_output_tokens": evaluation.total_output_tokens,
+                "mean_output_tokens": evaluation.mean_output_tokens,
+                "median_output_tokens": evaluation.median_output_tokens,
+                "accuracy_per_second": accuracy_per_second(evaluation),
+                "output_tokens_per_correct_answer": output_tokens_per_correct_answer(experiment),
+                },
+
+                "metadata": experiment.metadata,
+        }
 
         with path.open(
             "w",
@@ -86,9 +149,10 @@ class ResultSerializer:
         ) as file:
 
             json.dump(
-                asdict(evaluation),
+                data,
                 file,
-                indent=4,
+                indent=2,
+                ensure_ascii=False,
             )
 
     def _save_predictions(
@@ -107,24 +171,53 @@ class ResultSerializer:
 
             writer.writerow(
                 [
-                    "id",
+                    "question_id",
                     "dataset",
                     "split",
-                    "question",
+                    "task",
                     "gold_answer",
-                    "prediction",
+                    "predicted_answer",
+                    "correct",
+                    "latency",
+                    "input_tokens",
+                    "output_tokens",
+                    "prompting_strategy",
+                    "inference_strategy",
+                    "bot_similarity",
+                    "bot_distillation",
+                    "bot_instantiation",
+                    "bot_template",
+                    "metadata",
                 ]
             )
 
             for example in experiment.examples:
+
+                generation = example.generation
+
+                metadata = generation.metadata or {}
 
                 writer.writerow(
                     [
                         example.question.id,
                         example.question.dataset,
                         example.question.split,
-                        example.question.question,
+                        example.question.task,
                         example.question.answer,
-                        example.generation.parsed_answer,
+                        generation.parsed_answer,
+                        example.question.answer == generation.parsed_answer,
+                        generation.latency,
+                        generation.input_tokens,
+                        generation.output_tokens,
+                        experiment.prompting_strategy,
+                        experiment.inference_strategy,
+                        metadata.get("bot_similarity"),
+                        metadata.get("bot_distillation"),
+                        metadata.get("bot_instantiation"),
+                        metadata.get("bot_template"),
+                        json.dumps(
+                            metadata,
+                            ensure_ascii=False,
+                        ),
                     ]
                 )

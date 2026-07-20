@@ -21,6 +21,10 @@ def build_result():
         total_output_tokens=800,
         mean_output_tokens=80,
         median_output_tokens=75,
+        f1=1.0,
+        accuracy_per_second=1.0 / 1.5,
+        output_tokens_per_correct_answer=0.0,
+        pass_at_k=1.0,
     )
 
 

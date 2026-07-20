@@ -6,6 +6,7 @@ from llm_reasoning_benchmark.experiments import (
     ExperimentExample,
     ExperimentResult,
 )
+import csv
 from llm_reasoning_benchmark.io import ResultSerializer
 from llm_reasoning_benchmark.models import GenerationResult
 
@@ -64,6 +65,10 @@ def test_serializer(tmp_path):
         total_output_tokens=0,
         mean_output_tokens=0.0,
         median_output_tokens=0.0,
+        f1=1.0,
+        accuracy_per_second=1.0 / 1.5,
+        output_tokens_per_correct_answer=0.0,
+        pass_at_k=1.0,
     )
 
     ResultSerializer().save(
@@ -86,6 +91,16 @@ def test_serializer(tmp_path):
 
     assert data["accuracy"] == 1.0
 
+    assert data["f1"] == 1.0
+
+    assert "accuracy_per_second" in data
+
+    assert "accuracy_per_second" in data
+
+    assert "output_tokens_correct_answer" in data
+
+    assert "output_tokens_per_correct_answer" in data
+
     assert data["total_input_tokens"] == 0
 
     assert data["total_output_tokens"] == 0
@@ -93,3 +108,16 @@ def test_serializer(tmp_path):
     assert data["mean_output_tokens"] == 0.0
 
     assert data["median_output_tokens"] == 0.0
+
+    assert data["pass_at_k"] == 1.0
+
+    with (tmp_path / "predictions.csv").open(
+    newline="",
+    encoding="utf-8",
+) as file:
+
+        reader = csv.DictReader(file)
+
+        row = next(reader)
+
+    

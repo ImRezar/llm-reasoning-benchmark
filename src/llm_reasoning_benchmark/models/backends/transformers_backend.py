@@ -5,7 +5,7 @@ Hugging Face Transformers backend.
 from __future__ import annotations
 
 import torch
-
+import time
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
@@ -52,11 +52,12 @@ class TransformersModel(BaseModel):
         prompt: str,
         config: GenerationConfig,
     ) -> GenerationResult:
-
+        start = time.perf_counter()
         inputs = self.tokenizer(
             prompt,
             return_tensors="pt",
         )
+        input_token_count = inputs["input_ids"].shape[1]
 
         with torch.no_grad():
 
@@ -67,6 +68,15 @@ class TransformersModel(BaseModel):
                 temperature=config.temperature,
                 top_p=config.top_p,
             )
+            generated_ids = outputs[0]
+
+            output_token_count = (
+                generated_ids.shape[0]
+                - input_token_count
+            )
+
+            if output_token_count < 0:
+                output_token_count = 0
 
         response = self.tokenizer.decode(
             outputs[0],
@@ -74,11 +84,14 @@ class TransformersModel(BaseModel):
         )
 
         parsed = self.parser.parse(response)
-
+        end = time.perf_counter()
         return GenerationResult(
             prompt=prompt,
             response=response,
             parsed_answer=parsed,
+            input_tokens=input_token_count,
+            output_tokens=output_token_count,
+            latency=end-start,
         )
 
 ModelRegistry.register(

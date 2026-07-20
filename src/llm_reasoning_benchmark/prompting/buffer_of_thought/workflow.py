@@ -166,5 +166,21 @@ class BufferOfThoughtWorkflow:
         result.metadata["bot_instantiation"] = (
             instantiated.text
         )
+    
+        result.metadata["embedding_backend"] = (
+            self.retriever.embedding_backend.__class__.__name__
+        )
+
+        result.metadata["similarity_threshold"] = (
+            self.retriever.similarity_threshold
+        )
+
+        result.metadata["top_k"] = (
+            self.retriever.top_k
+        )
+
+        result.metadata["buffer_size"] = (
+            len(self.retriever.templates)
+        )
 
         return result

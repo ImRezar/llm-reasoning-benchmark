@@ -72,6 +72,15 @@ class SelfConsistencyRunner:
         self.config = config
         self.aggregator = SelfConsistencyAggregator()
 
+    @property
+    def prompting_strategy_name(self) -> str:
+        return self.prompt_strategy.name
+
+
+    @property
+    def inference_strategy_name(self) -> str:
+        return "self_consistency"
+
     def run(
         self,
         question: Question,

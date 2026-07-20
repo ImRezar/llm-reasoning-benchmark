@@ -44,9 +44,11 @@ class ExperimentRunner:
             split=self.dataset.split,
             model=self.inference_runner.model.name,
             backend="transformers",
-            prompting_strategy=self.inference_runner.prompt_strategy.name,
-            inference_strategy="single",
+            prompting_strategy= self.inference_runner.prompting_strategy_name,
+            inference_strategy=self.inference_runner.inference_strategy_name,
         )
+        if hasattr(self, "metadata"):
+            result.metadata.update(self.metadata)
 
         start = time.perf_counter()
 

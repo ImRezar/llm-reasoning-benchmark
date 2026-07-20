@@ -17,6 +17,10 @@ def test_evaluation_result():
         total_output_tokens=0,
         mean_output_tokens=0.0,
         median_output_tokens=0.0,
+        f1=0.5,
+        accuracy_per_second=0.025,
+        output_tokens_per_correct_answer=0.0,
+        pass_at_k=1.0,
     )
 
     assert result.num_examples == 10
@@ -24,3 +28,11 @@ def test_evaluation_result():
     assert result.num_correct == 5
 
     assert result.num_incorrect == 5
+
+    assert result.f1 == 0.5
+
+    assert result.accuracy_per_second == 0.025
+
+    assert result.output_tokens_per_correct_answer == 0.0
+
+    assert result.pass_at_k == 1.0

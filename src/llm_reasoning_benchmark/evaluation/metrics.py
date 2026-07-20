@@ -8,6 +8,7 @@ from statistics import median
 
 from ..experiments import ExperimentResult
 
+from collections import Counter
 
 def num_correct(
     experiment: ExperimentResult,
@@ -61,6 +62,60 @@ def exact_match(
 
     return accuracy(experiment)
 
+def f1_score(
+    experiment: ExperimentResult,
+) -> float:
+    """
+    Token-level F1.
+    """
+
+    if experiment.num_examples == 0:
+        return 0.0
+
+    scores = []
+
+    for example in experiment.examples:
+
+        gold = (
+            example.question.answer or ""
+        ).split()
+
+        pred = (
+            example.generation.parsed_answer or ""
+        ).split()
+
+        if not gold and not pred:
+            scores.append(1.0)
+            continue
+
+        common = (
+            Counter(gold)
+            &
+            Counter(pred)
+        )
+
+        overlap = sum(common.values())
+
+        if overlap == 0:
+            scores.append(0.0)
+            continue
+
+        precision = overlap / len(pred)
+
+        recall = overlap / len(gold)
+
+        scores.append(
+            2
+            * precision
+            * recall
+            /
+            (precision + recall)
+        )
+
+    return (
+        sum(scores)
+        / len(scores)
+    )
 
 def average_latency(
     experiment: ExperimentResult,

@@ -29,6 +29,15 @@ class SingleInferenceRunner:
         self.prompt_strategy = prompt_strategy
         self.config = config
 
+    @property
+    def prompting_strategy_name(self) -> str:
+        return self.prompt_strategy.name
+
+
+    @property
+    def inference_strategy_name(self) -> str:
+        return "single"
+
     def run(
         self,
         question: Question,

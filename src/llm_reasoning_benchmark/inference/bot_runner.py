@@ -1,0 +1,71 @@
+"""
+Buffer-of-Thought inference runner.
+"""
+
+from __future__ import annotations
+
+from ..data.question import Question
+from ..models import (
+    BaseModel,
+    GenerationConfig,
+    GenerationResult,
+)
+from ..prompting.buffer_of_thought.workflow import (
+    BufferOfThoughtWorkflow,
+)
+from ..prompting.buffer_of_thought.loader import BufferLoader
+from ..prompting.buffer_of_thought.retriever import TemplateRetriever
+from ..prompting.buffer_of_thought.embeddings.dummy import (
+    DummyEmbeddingBackend,
+)
+from pathlib import Path
+
+
+
+class BufferOfThoughtRunner:
+    """
+    Executes the complete Buffer-of-Thought workflow.
+    """
+
+    def __init__(
+        self,
+        model: BaseModel,
+        config: GenerationConfig,
+    ) -> None:
+
+        loader = BufferLoader(
+            Path("resources/bot/Buffer.json"),
+        )
+
+        templates = loader.load()
+
+        retriever = TemplateRetriever(
+            templates=templates,
+            embedding_backend=DummyEmbeddingBackend(),
+            similarity_threshold=0.6,
+            top_k=1,
+        )
+
+        self.workflow = BufferOfThoughtWorkflow(
+            model=model,
+            config=config,
+            retriever=retriever,
+        )
+
+        self.model = model
+        
+    @property
+    def prompting_strategy_name(self) -> str:
+        return "buffer_of_thought"
+
+
+    @property
+    def inference_strategy_name(self) -> str:
+        return "buffer_of_thought"
+    
+    def run(
+        self,
+        question: Question,
+    ) -> GenerationResult:
+
+        return self.workflow.run(question)
