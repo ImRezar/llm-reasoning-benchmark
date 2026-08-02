@@ -5,7 +5,6 @@ Experiment factory.
 from __future__ import annotations
 
 from ..config import ExperimentConfig
-from ..data.registry import DATASET_REGISTRY
 from ..inference.registry import INFERENCE_REGISTRY
 from ..models import TransformersModel
 from ..prompting.registry import PROMPT_REGISTRY
@@ -18,13 +17,20 @@ class ExperimentFactory:
 
     @staticmethod
     def create(
-        config : ExperimentConfig,
-    ) ->ExperimentRunner:
-        dataset = DATASET_REGISTRY[
-            config.dataset
-        ](
-            split = config.split
-        )
+        config: ExperimentConfig,
+    ) -> ExperimentRunner:
+        """
+        Create an experiment runner for already-selected questions.
+
+        Benchmark construction and dataset selection happen outside the
+        factory. The factory is responsible only for creating the model,
+        prompting strategy, inference strategy, and experiment runner.
+        """
+
+        if not config.questions:
+            raise ValueError(
+                "ExperimentConfig.questions cannot be empty."
+            )
 
         model = TransformersModel(
             config.model
@@ -52,20 +58,29 @@ class ExperimentFactory:
                 prompt_strategy=prompt,
                 config=config.generation,
             )
+
         runner = ExperimentRunner(
-            dataset=dataset,
+            questions=config.questions,
             inference_runner=inference_runner,
         )
+
         runner.metadata = {
             "temperature": config.generation.temperature,
             "top_p": config.generation.top_p,
             "max_new_tokens": config.generation.max_new_tokens,
             "do_sample": config.generation.do_sample,
             "num_samples": config.generation.num_samples,
+            "benchmark_size": len(config.questions),
+            "benchmark_dataset": (
+                config.questions[0].dataset
+            ),
+            "benchmark_split": (
+                config.questions[0].split
+            ),
+            "benchmark_question_ids": [
+                question.id
+                for question in config.questions
+            ],
         }
+
         return runner
-        return ExperimentRunner(
-            dataset=dataset,
-            inference_runner=inference_runner
-        )
-        

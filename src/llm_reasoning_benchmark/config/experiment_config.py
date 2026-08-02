@@ -6,18 +6,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..data.question import Question
 from ..models import GenerationConfig
-
 
 @dataclass(slots=True)
 class ExperimentConfig:
     """
     Configuration for one experiment.
+
+
+    The questions are selected before the experiment configuration is
+    created. This keeps benchmark construction separate from experiment
+    execution and guarantees that every model and method can receive
+    the exact same fixed benchmark examples.
     """
 
-    dataset: str
-
-    split: str
+    questions: list[Question]
 
     model: str
 

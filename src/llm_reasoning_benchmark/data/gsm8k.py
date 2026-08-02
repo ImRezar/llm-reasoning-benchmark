@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import random
 import re
-
 from datasets import load_dataset
 
 from .base import BaseDataset
@@ -52,7 +51,7 @@ class GSM8KDataset(BaseDataset):
                 id=f"gsm8k_{self.split}_{index}",
                 dataset="gsm8k",
                 split=self.split,
-                task="math",
+                task="mathematical_reasoning",
                 question=sample["question"],
                 answer=answer,
                 metadata={
@@ -86,6 +85,25 @@ class GSM8KDataset(BaseDataset):
             self._questions,
             min(n, len(self._questions)),
         )
+
+    def select(
+        self,
+        ids: list[str],
+    ) -> list[Question]:
+
+        if self._questions is None:
+            self.load()
+
+        lookup = {
+            question.id: question
+            for question in self._questions
+        }
+
+        return [
+            lookup[id_]
+            for id_ in ids
+        ]
+    
 
     def validate(self) -> None:
         """

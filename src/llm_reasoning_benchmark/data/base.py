@@ -14,6 +14,15 @@ class BaseDataset(ABC):
         """
         return NotImplementedError
 
+    @abstractmethod
+    def select(
+        self,
+        question_ids: list[str],
+    ):
+        """
+        Return the selected questions.
+        """
+
     @abstractmethod    
     def sample(
         self,
