@@ -10,6 +10,16 @@ from ..models import TransformersModel
 from ..prompting.registry import PROMPT_REGISTRY
 from ..experiments import ExperimentRunner
 
+# Registry key(s) whose inference strategy relies on voting across
+# multiple sampled generations. If GenerationConfig.num_samples isn't
+# actually > 1 for one of these, the strategy would silently run as a
+# single generation while still being labeled/reported as
+# self-consistency. VERIFY this matches whatever key(s) are actually
+# registered in INFERENCE_REGISTRY for self-consistency in your project
+# -- adjust if it differs from "self_consistency".
+SELF_CONSISTENCY_STRATEGIES = {"self_consistency"}
+
+
 class ExperimentFactory:
     """
     Build a complete experiment from a configuration.
@@ -30,6 +40,17 @@ class ExperimentFactory:
         if not config.questions:
             raise ValueError(
                 "ExperimentConfig.questions cannot be empty."
+            )
+
+        if (
+            config.inference_strategy in SELF_CONSISTENCY_STRATEGIES
+            and config.generation.num_samples <= 1
+        ):
+            raise ValueError(
+                f"inference_strategy={config.inference_strategy!r} "
+                "requires GenerationConfig.num_samples > 1 to vote "
+                "across multiple generations; got "
+                f"num_samples={config.generation.num_samples}."
             )
 
         model = TransformersModel(
@@ -64,6 +85,23 @@ class ExperimentFactory:
             inference_runner=inference_runner,
         )
 
+        # Some datasets (ReClor, LogiQA2) select questions from
+        # multiple source splits combined -- recording only
+        # config.questions[0].split would misrepresent what was
+        # actually evaluated. Record every distinct split present.
+        unique_splits = sorted(
+            {
+                question.split
+                for question in config.questions
+                if question.split is not None
+            }
+        )
+        benchmark_split = (
+            "+".join(unique_splits)
+            if unique_splits
+            else config.questions[0].split
+        )
+
         runner.metadata = {
             "temperature": config.generation.temperature,
             "top_p": config.generation.top_p,
@@ -74,9 +112,7 @@ class ExperimentFactory:
             "benchmark_dataset": (
                 config.questions[0].dataset
             ),
-            "benchmark_split": (
-                config.questions[0].split
-            ),
+            "benchmark_split": benchmark_split,
             "benchmark_question_ids": [
                 question.id
                 for question in config.questions

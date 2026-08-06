@@ -463,26 +463,32 @@ def extract_record(question: Question) -> DifficultyRecord:
         )
 
     if dataset_name == "proofwriter":
-        depth = metadata.get("QDep")
-        proxy_field_used = "QDep"
+        # proof_depth is checked first: it's the field name the
+        # project's actual ProofWriter loader (proofwriter.py) sets.
+        # QDep/depth are kept as fallbacks for other ProofWriter
+        # mirrors/sources that might expose the raw dataset field name
+        # instead. Checking proof_depth first avoids logging a
+        # "missing field" false positive on every single record.
+        depth = metadata.get("proof_depth")
+        proxy_field_used = "proof_depth"
         field_missing = False
         notes: list[str] = []
 
         if depth is None:
-            depth = metadata.get("depth")
-            proxy_field_used = "depth"
+            depth = metadata.get("QDep")
+            proxy_field_used = "QDep"
             if depth is None:
-                depth = metadata.get("proof_depth")
-                proxy_field_used = "proof_depth"
+                depth = metadata.get("depth")
+                proxy_field_used = "depth"
             if depth is not None:
                 field_missing = True
                 notes.append(
-                    "Missing expected field 'QDep'; used fallback depth field."
+                    "Missing expected field 'proof_depth'; used fallback depth field."
                 )
             else:
                 field_missing = True
                 notes.append(
-                    "Missing expected field 'QDep'."
+                    "Missing expected field 'proof_depth'."
                 )
 
         proxy_value = _extract_first_int(depth)

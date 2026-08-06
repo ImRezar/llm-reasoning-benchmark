@@ -58,9 +58,27 @@ class ExperimentRunner:
 
         first_question = questions[0]
 
+        # Some datasets (ReClor, LogiQA2) select questions from
+        # multiple source splits combined -- recording only
+        # first_question.split would misrepresent what was actually
+        # evaluated in the saved experiment/evaluation output. Record
+        # every distinct split present instead.
+        unique_splits = sorted(
+            {
+                question.split
+                for question in questions
+                if question.split is not None
+            }
+        )
+        combined_split = (
+            "+".join(unique_splits)
+            if unique_splits
+            else first_question.split
+        )
+
         result = ExperimentResult(
             dataset=first_question.dataset,
-            split=first_question.split,
+            split=combined_split,
             model=self.inference_runner.model.name,
             backend="transformers",
             prompting_strategy=(

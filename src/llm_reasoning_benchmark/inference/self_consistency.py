@@ -5,6 +5,7 @@ Self-Consistency inference.
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 
 from ..data.question import Question
 from ..models import (
@@ -15,14 +16,39 @@ from ..models import (
 from ..prompting.base import PromptStrategy
 
 
+def _sum_or_none(
+    values: list[int | float | None],
+) -> int | float | None:
+    """
+    Sum a list of per-sample values, or return None if any value is
+    missing -- mirrors metrics.py's convention of returning None
+    rather than silently undercounting when accounting is incomplete.
+    """
+
+    if any(value is None for value in values):
+        return None
+
+    return sum(values)
+
+
 class SelfConsistencyAggregator:
     """
     Aggregate multiple generations using majority vote.
+
+    Returns the winning-answer generation's text/parsed_answer as
+    before, but with its cost fields (input_tokens, output_tokens,
+    latency) replaced by the TOTAL across all N samples -- self-
+    consistency's real compute cost is paying for every sample, not
+    just the one whose answer happened to win the vote. Per-sample
+    answers and correctness (when gold_answer is supplied) are stored
+    in metadata so pass@k can be computed downstream without needing
+    any changes to ExperimentExample/ExperimentResult.
     """
 
     def aggregate(
         self,
         generations: list[GenerationResult],
+        gold_answer: str | None = None,
     ) -> GenerationResult:
 
         if not generations:
@@ -46,12 +72,61 @@ class SelfConsistencyAggregator:
             key=lambda item: (-item[1], item[0]),
         )[0][0]
 
+        winning_generation = None
         for generation in generations:
             if generation.parsed_answer == winner:
-                return generation
+                winning_generation = generation
+                break
 
-        raise RuntimeError(
-            "Majority answer could not be recovered."
+        if winning_generation is None:
+            raise RuntimeError(
+                "Majority answer could not be recovered."
+            )
+
+        per_sample_answers = [
+            g.parsed_answer for g in generations
+        ]
+
+        per_sample_correct = (
+            [answer == gold_answer for answer in per_sample_answers]
+            if gold_answer is not None
+            else None
+        )
+
+        aggregated_metadata = dict(
+            winning_generation.metadata or {}
+        )
+        aggregated_metadata.update(
+            {
+                "self_consistency_num_samples": len(generations),
+                "self_consistency_winning_answer": winner,
+                "self_consistency_vote_counts": dict(counts),
+                "self_consistency_sample_answers": per_sample_answers,
+                "self_consistency_sample_correct": per_sample_correct,
+                "self_consistency_per_sample_input_tokens": [
+                    g.input_tokens for g in generations
+                ],
+                "self_consistency_per_sample_output_tokens": [
+                    g.output_tokens for g in generations
+                ],
+                "self_consistency_per_sample_latency": [
+                    g.latency for g in generations
+                ],
+            }
+        )
+
+        return replace(
+            winning_generation,
+            input_tokens=_sum_or_none(
+                [g.input_tokens for g in generations]
+            ),
+            output_tokens=_sum_or_none(
+                [g.output_tokens for g in generations]
+            ),
+            latency=_sum_or_none(
+                [g.latency for g in generations]
+            ),
+            metadata=aggregated_metadata,
         )
 
 
@@ -97,5 +172,6 @@ class SelfConsistencyRunner:
             generation.prompt = prompt
 
         return self.aggregator.aggregate(
-            generations
+            generations,
+            gold_answer=question.answer,
         )

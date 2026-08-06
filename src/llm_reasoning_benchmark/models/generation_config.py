@@ -22,3 +22,33 @@ class GenerationConfig:
 
     #Used by self-consistency
     num_samples:int = 1
+
+    def __post_init__(self) -> None:
+        """
+        Guard against self-consistency being silently degraded to a
+        single deterministic run. If num_samples > 1 is requested but
+        sampling isn't actually enabled (do_sample=False), or
+        temperature <= 0.0 (which collapses sampling to greedy
+        decoding regardless of do_sample), every "sample" generated
+        would be byte-identical -- self-consistency's majority vote
+        becomes meaningless while still being reported as if it ran
+        correctly. Raising here catches this at config-construction
+        time, wherever the config is built.
+        """
+
+        if self.num_samples > 1 and not self.do_sample:
+            raise ValueError(
+                f"num_samples={self.num_samples} requires do_sample=True; "
+                "with do_sample=False, generation is deterministic greedy "
+                "decoding, so every sample would be identical and "
+                "self-consistency's majority vote would be meaningless. "
+                "Set do_sample=True and temperature > 0."
+            )
+
+        if self.num_samples > 1 and self.temperature <= 0.0:
+            raise ValueError(
+                f"num_samples={self.num_samples} requires temperature > 0; "
+                "temperature=0.0 makes even sampled generation "
+                "deterministic, so every sample would be identical and "
+                "self-consistency's majority vote would be meaningless."
+            )

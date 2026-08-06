@@ -1,20 +1,49 @@
 """
-Evaluation metrics.
+Core evaluation metrics.
 """
 
 from __future__ import annotations
 
-from statistics import median
+import re
+import string
+from collections import Counter
+from statistics import mean, median
 
 from ..experiments import ExperimentResult
 
-from collections import Counter
+
+def _normalize_for_f1(value: str | None) -> str:
+    """
+    Normalize an answer before token-level F1 calculation.
+
+    This normalization is intentionally limited. Exact-match accuracy
+    remains the primary correctness metric and is not changed here.
+    """
+
+    text = (value or "").strip().lower()
+
+    text = text.translate(
+        str.maketrans(
+            "",
+            "",
+            string.punctuation,
+        )
+    )
+
+    text = re.sub(
+        r"\s+",
+        " ",
+        text,
+    )
+
+    return text.strip()
+
 
 def num_correct(
     experiment: ExperimentResult,
 ) -> int:
     """
-    Count correct predictions.
+    Count exact-match correct predictions.
     """
 
     return sum(
@@ -41,7 +70,7 @@ def accuracy(
     experiment: ExperimentResult,
 ) -> float:
     """
-    Exact-match accuracy.
+    Compute exact-match accuracy.
     """
 
     if experiment.num_examples == 0:
@@ -57,74 +86,101 @@ def exact_match(
     experiment: ExperimentResult,
 ) -> float:
     """
-    Alias for accuracy.
+    Alias for exact-match accuracy.
     """
 
     return accuracy(experiment)
+
 
 def f1_score(
     experiment: ExperimentResult,
 ) -> float:
     """
-    Token-level F1.
+    Compute macro-averaged token-level F1.
+
+    F1 is a secondary diagnostic metric. Exact-match accuracy remains
+    the primary correctness metric for this benchmark.
     """
 
     if experiment.num_examples == 0:
         return 0.0
 
-    scores = []
+    scores: list[float] = []
 
     for example in experiment.examples:
 
-        gold = (
-            example.question.answer or ""
+        gold = _normalize_for_f1(
+            example.question.answer
         ).split()
 
-        pred = (
-            example.generation.parsed_answer or ""
+        prediction = _normalize_for_f1(
+            example.generation.parsed_answer
         ).split()
 
-        if not gold and not pred:
+        if not gold and not prediction:
             scores.append(1.0)
             continue
 
-        common = (
-            Counter(gold)
-            &
-            Counter(pred)
-        )
+        if not gold or not prediction:
+            scores.append(0.0)
+            continue
 
-        overlap = sum(common.values())
+        overlap = sum(
+            (
+                Counter(gold)
+                &
+                Counter(prediction)
+            ).values()
+        )
 
         if overlap == 0:
             scores.append(0.0)
             continue
 
-        precision = overlap / len(pred)
-
-        recall = overlap / len(gold)
-
-        scores.append(
-            2
-            * precision
-            * recall
-            /
-            (precision + recall)
+        precision = (
+            overlap
+            / len(prediction)
         )
 
-    return (
-        sum(scores)
-        / len(scores)
-    )
+        recall = (
+            overlap
+            / len(gold)
+        )
+
+        scores.append(
+            2.0
+            * precision
+            * recall
+            / (precision + recall)
+        )
+
+    return mean(scores)
+
 
 def average_latency(
     experiment: ExperimentResult,
 ) -> float:
     """
-    Compute average latency.
+    Compute mean per-example generation latency.
+
+    Per-generation latency is preferred. If no per-example latency is
+    available, fall back to total experiment runtime divided by the
+    number of examples.
     """
 
     if experiment.num_examples == 0:
+        return 0.0
+
+    observed_latencies = [
+        example.generation.latency
+        for example in experiment.examples
+        if example.generation.latency is not None
+    ]
+
+    if observed_latencies:
+        return mean(observed_latencies)
+
+    if experiment.runtime_seconds <= 0:
         return 0.0
 
     return (
@@ -135,57 +191,96 @@ def average_latency(
 
 def total_input_tokens(
     experiment: ExperimentResult,
-) -> int:
+) -> int | None:
     """
-    Total prompt tokens.
+    Compute total input tokens.
+
+    Returns None when token accounting is incomplete.
     """
 
-    return sum(
-        example.generation.input_tokens or 0
+    values = [
+        example.generation.input_tokens
         for example in experiment.examples
-    )
+    ]
+
+    if any(
+        value is None
+        for value in values
+    ):
+        return None
+
+    return sum(values)
 
 
 def total_output_tokens(
     experiment: ExperimentResult,
-) -> int:
+) -> int | None:
     """
-    Total generated tokens.
+    Compute total output tokens.
+
+    Returns None when token accounting is incomplete.
     """
 
-    return sum(
-        example.generation.output_tokens or 0
+    values = [
+        example.generation.output_tokens
         for example in experiment.examples
-    )
+    ]
+
+    if any(
+        value is None
+        for value in values
+    ):
+        return None
+
+    return sum(values)
 
 
 def mean_output_tokens(
     experiment: ExperimentResult,
-) -> float:
+) -> float | None:
     """
-    Mean generated tokens.
+    Compute mean output tokens per example.
+
+    Returns None when token accounting is incomplete.
     """
 
     if experiment.num_examples == 0:
         return 0.0
 
+    total = total_output_tokens(
+        experiment
+    )
+
+    if total is None:
+        return None
+
     return (
-        total_output_tokens(experiment)
+        total
         / experiment.num_examples
     )
 
 
 def median_output_tokens(
     experiment: ExperimentResult,
-) -> float:
+) -> float | None:
     """
-    Median generated tokens.
+    Compute median output tokens per example.
+
+    Returns None when token accounting is incomplete.
     """
 
     if experiment.num_examples == 0:
         return 0.0
 
-    return median(
-        example.generation.output_tokens or 0
+    values = [
+        example.generation.output_tokens
         for example in experiment.examples
-    )
+    ]
+
+    if any(
+        value is None
+        for value in values
+    ):
+        return None
+
+    return median(values)

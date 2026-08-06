@@ -1,16 +1,16 @@
 """
-Evaluation result.
+Evaluation result container.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(slots=True)
 class EvaluationResult:
     """
-    Stores the metrics computed for an experiment.
+    Aggregated evaluation metrics for one experiment.
     """
 
     accuracy: float
@@ -23,19 +23,15 @@ class EvaluationResult:
     runtime_seconds: float
     average_latency: float
 
-    total_input_tokens: int
-    total_output_tokens: int
+    total_input_tokens: int | None
+    total_output_tokens: int | None
 
-    mean_output_tokens: float
-    median_output_tokens: float
+    mean_output_tokens: float | None
+    median_output_tokens: float | None
 
     f1: float
-    
+
     accuracy_per_second: float
-    output_tokens_per_correct_answer: float
+    output_tokens_per_correct_answer: float | None
 
-    pass_at_k: float
-
-    metadata: dict[str, object] = field(
-        default_factory=dict,
-    )
+    pass_at_k: float | None

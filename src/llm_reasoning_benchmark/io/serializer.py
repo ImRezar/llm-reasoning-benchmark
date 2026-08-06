@@ -10,10 +10,6 @@ from pathlib import Path
 
 from ..evaluation import (
     EvaluationResult,
-    accuracy_per_second,
-)
-from ..evaluation.token_metrics import (
-    output_tokens_per_correct_answer,
 )
 from ..experiments import ExperimentResult
 from .paths import ensure_directory
@@ -62,19 +58,48 @@ class ResultSerializer:
             "split": experiment.split,
             "model": experiment.model,
             "backend": experiment.backend,
-            "prompting_strategy": experiment.prompting_strategy,
-            "inference_strategy": experiment.inference_strategy,
-            "runtime_seconds": experiment.runtime_seconds,
-            "num_examples": experiment.num_examples,
+            "prompting_strategy": (
+                experiment.prompting_strategy
+            ),
+            "inference_strategy": (
+                experiment.inference_strategy
+            ),
+            "runtime_seconds": (
+                experiment.runtime_seconds
+            ),
+            "num_examples": (
+                experiment.num_examples
+            ),
             "generation": {
-            "temperature": experiment.metadata.get("temperature"),
-            "top_p": experiment.metadata.get("top_p"),
-            "max_new_tokens": experiment.metadata.get("max_new_tokens"),
-            "do_sample": experiment.metadata.get("do_sample"),
-            "num_samples": experiment.metadata.get("num_samples"),
+                "temperature": (
+                    experiment.metadata.get(
+                        "temperature"
+                    )
+                ),
+                "top_p": (
+                    experiment.metadata.get(
+                        "top_p"
+                    )
+                ),
+                "max_new_tokens": (
+                    experiment.metadata.get(
+                        "max_new_tokens"
+                    )
+                ),
+                "do_sample": (
+                    experiment.metadata.get(
+                        "do_sample"
+                    )
+                ),
+                "num_samples": (
+                    experiment.metadata.get(
+                        "num_samples"
+                    )
+                ),
             },
-
-            "metadata": experiment.metadata,
+            "metadata": (
+                experiment.metadata
+            ),
         }
 
         with path.open(
@@ -97,50 +122,125 @@ class ResultSerializer:
     ) -> None:
 
         data = {
-
             "dataset": experiment.dataset,
             "split": experiment.split,
             "model": experiment.model,
             "backend": experiment.backend,
-            "prompting_strategy": experiment.prompting_strategy,
-            "inference_strategy": experiment.inference_strategy,
-
-            "runtime_seconds": experiment.runtime_seconds,
-            "num_examples": experiment.num_examples,
-
+            "prompting_strategy": (
+                experiment.prompting_strategy
+            ),
+            "inference_strategy": (
+                experiment.inference_strategy
+            ),
+            "runtime_seconds": (
+                experiment.runtime_seconds
+            ),
+            "num_examples": (
+                experiment.num_examples
+            ),
             "generation": {
-                "temperature": experiment.metadata.get("temperature"),
-                "top_p": experiment.metadata.get("top_p"),
-                "max_new_tokens": experiment.metadata.get("max_new_tokens"),
-                "do_sample": experiment.metadata.get("do_sample"),
-                "num_samples": experiment.metadata.get("num_samples"),
+                "temperature": (
+                    experiment.metadata.get(
+                        "temperature"
+                    )
+                ),
+                "top_p": (
+                    experiment.metadata.get(
+                        "top_p"
+                    )
+                ),
+                "max_new_tokens": (
+                    experiment.metadata.get(
+                        "max_new_tokens"
+                    )
+                ),
+                "do_sample": (
+                    experiment.metadata.get(
+                        "do_sample"
+                    )
+                ),
+                "num_samples": (
+                    experiment.metadata.get(
+                        "num_samples"
+                    )
+                ),
             },
-
             "bot": {
-                "enabled": experiment.prompting_strategy == "buffer_of_thought",
-                "embedding_backend": experiment.metadata.get("embedding_backend"),
-                "similarity_threshold": experiment.metadata.get("similarity_threshold"),
-                "top_k": experiment.metadata.get("top_k"),
-                "buffer_size": experiment.metadata.get("buffer_size"),
+                "enabled": (
+                    experiment.prompting_strategy
+                    == "buffer_of_thought"
+                ),
+                "embedding_backend": (
+                    experiment.metadata.get(
+                        "embedding_backend"
+                    )
+                ),
+                "similarity_threshold": (
+                    experiment.metadata.get(
+                        "similarity_threshold"
+                    )
+                ),
+                "top_k": (
+                    experiment.metadata.get(
+                        "top_k"
+                    )
+                ),
+                "buffer_size": (
+                    experiment.metadata.get(
+                        "buffer_size"
+                    )
+                ),
             },
-
             "metrics": {
-                "accuracy": evaluation.accuracy,
-                "exact_match": evaluation.exact_match,
-                "num_examples": evaluation.num_examples,
-                "num_correct": evaluation.num_correct,
-                "num_incorrect": evaluation.num_incorrect,
-                "average_latency": evaluation.average_latency,
-                "runtime_seconds": evaluation.runtime_seconds,
-                "total_input_tokens": evaluation.total_input_tokens,
-                "total_output_tokens": evaluation.total_output_tokens,
-                "mean_output_tokens": evaluation.mean_output_tokens,
-                "median_output_tokens": evaluation.median_output_tokens,
-                "accuracy_per_second": accuracy_per_second(evaluation),
-                "output_tokens_per_correct_answer": output_tokens_per_correct_answer(experiment),
-                },
-
-                "metadata": experiment.metadata,
+                "accuracy": (
+                    evaluation.accuracy
+                ),
+                "exact_match": (
+                    evaluation.exact_match
+                ),
+                "f1": (
+                    evaluation.f1
+                ),
+                "num_examples": (
+                    evaluation.num_examples
+                ),
+                "num_correct": (
+                    evaluation.num_correct
+                ),
+                "num_incorrect": (
+                    evaluation.num_incorrect
+                ),
+                "average_latency": (
+                    evaluation.average_latency
+                ),
+                "runtime_seconds": (
+                    evaluation.runtime_seconds
+                ),
+                "total_input_tokens": (
+                    evaluation.total_input_tokens
+                ),
+                "total_output_tokens": (
+                    evaluation.total_output_tokens
+                ),
+                "mean_output_tokens": (
+                    evaluation.mean_output_tokens
+                ),
+                "median_output_tokens": (
+                    evaluation.median_output_tokens
+                ),
+                "accuracy_per_second": (
+                    evaluation.accuracy_per_second
+                ),
+                "output_tokens_per_correct_answer": (
+                    evaluation.output_tokens_per_correct_answer
+                ),
+                "pass_at_k": (
+                    evaluation.pass_at_k
+                ),
+            },
+            "metadata": (
+                experiment.metadata
+            ),
         }
 
         with path.open(
@@ -167,7 +267,9 @@ class ResultSerializer:
             encoding="utf-8",
         ) as file:
 
-            writer = csv.writer(file)
+            writer = csv.writer(
+                file
+            )
 
             writer.writerow(
                 [
@@ -193,9 +295,14 @@ class ResultSerializer:
 
             for example in experiment.examples:
 
-                generation = example.generation
+                generation = (
+                    example.generation
+                )
 
-                metadata = generation.metadata or {}
+                metadata = (
+                    generation.metadata
+                    or {}
+                )
 
                 writer.writerow(
                     [
@@ -205,16 +312,31 @@ class ResultSerializer:
                         example.question.task,
                         example.question.answer,
                         generation.parsed_answer,
-                        example.question.answer == generation.parsed_answer,
+                        (
+                            example.question.answer
+                            == generation.parsed_answer
+                        ),
                         generation.latency,
                         generation.input_tokens,
                         generation.output_tokens,
-                        experiment.prompting_strategy,
-                        experiment.inference_strategy,
-                        metadata.get("bot_similarity"),
-                        metadata.get("bot_distillation"),
-                        metadata.get("bot_instantiation"),
-                        metadata.get("bot_template"),
+                        (
+                            experiment.prompting_strategy
+                        ),
+                        (
+                            experiment.inference_strategy
+                        ),
+                        metadata.get(
+                            "bot_similarity"
+                        ),
+                        metadata.get(
+                            "bot_distillation"
+                        ),
+                        metadata.get(
+                            "bot_instantiation"
+                        ),
+                        metadata.get(
+                            "bot_template"
+                        ),
                         json.dumps(
                             metadata,
                             ensure_ascii=False,

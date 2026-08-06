@@ -1,0 +1,145 @@
+{
+  "dataset": "logicqa2",
+  "split": null,
+  "version": 1,
+  "ids": [
+    "logicqa2_test_98",
+    "logicqa2_train_10403",
+    "logicqa2_train_10980",
+    "logicqa2_train_488",
+    "logicqa2_train_5820",
+    "logicqa2_train_5925",
+    "logicqa2_train_6543",
+    "logicqa2_train_6916",
+    "logicqa2_train_8179"
+  ],
+  "metadata": {
+    "builder": "BenchmarkBuilder",
+    "seed": 42,
+    "requested_size": 9,
+    "selected_size": 9,
+    "difficulty_summary": {
+      "dataset": "logicqa2",
+      "total_pool_size": 14139,
+      "proxy_kind": "fixed_split",
+      "proxy_field_used": "external_csv_bucket",
+      "selection_strategy": "fixed_external_split",
+      "bucket_counts": {
+        "easy": 10,
+        "medium": 20,
+        "hard": 50,
+        "unmatched": 14059
+      },
+      "category_histogram": {},
+      "proxy_min": null,
+      "proxy_max": null,
+      "proxy_mean": null,
+      "field_missing": true,
+      "notes": [
+        "Question id not present in the fixed-split CSV (logicqa2_final_split_10_20_50.csv); not part of the oracle-filtered benchmark selection.",
+        "14059 question(s) had no entry in the fixed-split CSV and were excluded from the bucket counts."
+      ]
+    },
+    "selected_observations": [
+      {
+        "question_id": "logicqa2_test_98",
+        "dataset": "logicqa2",
+        "split": "test",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_10403",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_10980",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_488",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_5820",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_5925",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_6543",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_6916",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "logicqa2_train_8179",
+        "dataset": "logicqa2",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      }
+    ]
+  }
+}
