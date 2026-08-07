@@ -5,19 +5,27 @@
   "ids": [
     "AttNeg-OWA-D0-5196",
     "AttNeg-OWA-D3-391",
-    "AttNoneg-OWA-D1-1963",
+    "AttNoneg-OWA-D3-1480",
+    "AttNoneg-OWA-D3-863",
+    "AttNeg-OWA-D2-1848",
+    "AttNeg-OWA-D2-2245",
+    "AttNoneg-OWA-D1-1943",
+    "AttNoneg-OWA-D1-2874",
     "AttNoneg-OWA-D2-1260",
     "AttNoneg-OWA-D3-622",
+    "RelNeg-OWA-D2-1836",
     "RelNeg-OWA-D2-367",
-    "RelNeg-OWA-D3-224",
-    "RelNoneg-OWA-D0-4259",
-    "AttNeg-OWA-D5-664"
+    "RelNeg-OWA-D3-1275",
+    "AttNoneg-OWA-D3-545",
+    "RelNoneg-OWA-D3-310",
+    "AttNeg-OWA-D5-664",
+    "AttNonegNatLang-OWA-77"
   ],
   "metadata": {
     "builder": "BenchmarkBuilder",
     "seed": 42,
-    "requested_size": 9,
-    "selected_size": 9,
+    "requested_size": 17,
+    "selected_size": 17,
     "difficulty_summary": {
       "dataset": "proofwriter",
       "total_pool_size": 85468,
@@ -62,7 +70,62 @@
         "notes": []
       },
       {
-        "question_id": "AttNoneg-OWA-D1-1963",
+        "question_id": "AttNoneg-OWA-D3-1480",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 0,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "AttNoneg-OWA-D3-863",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 0,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "AttNeg-OWA-D2-1848",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "AttNeg-OWA-D2-2245",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "AttNoneg-OWA-D1-1943",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "AttNoneg-OWA-D1-2874",
         "dataset": "proofwriter",
         "split": "validation",
         "proxy_kind": "numeric",
@@ -95,6 +158,17 @@
         "notes": []
       },
       {
+        "question_id": "RelNeg-OWA-D2-1836",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "RelNeg-OWA-D2-367",
         "dataset": "proofwriter",
         "split": "validation",
@@ -106,7 +180,7 @@
         "notes": []
       },
       {
-        "question_id": "RelNeg-OWA-D3-224",
+        "question_id": "RelNeg-OWA-D3-1275",
         "dataset": "proofwriter",
         "split": "validation",
         "proxy_kind": "numeric",
@@ -117,18 +191,40 @@
         "notes": []
       },
       {
-        "question_id": "RelNoneg-OWA-D0-4259",
+        "question_id": "AttNoneg-OWA-D3-545",
         "dataset": "proofwriter",
         "split": "validation",
         "proxy_kind": "numeric",
         "proxy_field_used": "proof_depth",
-        "proxy_value": 1,
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "RelNoneg-OWA-D3-310",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 2,
         "secondary_value": null,
         "field_missing": false,
         "notes": []
       },
       {
         "question_id": "AttNeg-OWA-D5-664",
+        "dataset": "proofwriter",
+        "split": "validation",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "proof_depth",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "AttNonegNatLang-OWA-77",
         "dataset": "proofwriter",
         "split": "validation",
         "proxy_kind": "numeric",

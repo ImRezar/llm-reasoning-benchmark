@@ -120,17 +120,26 @@ class LogicQA2Dataset(BaseDataset):
             )
         )
 
+        # Gold answer is the LETTER, matching the A/B/C/D format the
+        # prompt actually presents -- storing the choice text instead
+        # (as before) made every correctly-answered question score as
+        # wrong, since the model naturally answers with a letter.
+        # answer_label already computed this; just use it as the
+        # actual answer instead of leaving it stranded in metadata.
+        answer_letter = chr(65 + answer_index)
+
         return Question(
             id=f"logicqa2_{split}_{index}",
             dataset="logicqa2",
             split=split,
             task="logical_reasoning",
             question=question_text,
-            answer=options[answer_index],
+            answer=answer_letter,
             metadata={
                 "options": options,
                 "answer_index": answer_index,
-                "answer_label": chr(65 + answer_index),
+                "answer_label": answer_letter,
+                "answer_text": options[answer_index],
             },
         )
 

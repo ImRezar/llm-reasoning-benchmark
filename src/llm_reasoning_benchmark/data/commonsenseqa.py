@@ -83,7 +83,7 @@ class CommonsenseQADataset(BaseDataset):
                     split=self.split,
                     task="commonsense_reasoning",
                     question=prompt,
-                    answer=answer_text,
+                    answer=sample["answerKey"],
                     metadata={
                         "answer_key": sample["answerKey"],
                         "choices": choices,

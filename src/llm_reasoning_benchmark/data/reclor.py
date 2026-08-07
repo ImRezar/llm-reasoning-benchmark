@@ -60,6 +60,12 @@ class ReClorDataset(BaseDataset):
             )
         )
 
+        # Gold answer is the LETTER, matching the A/B/C/D format the
+        # prompt actually presents -- storing the choice text instead
+        # (as before) made every correctly-answered question score as
+        # wrong, since the model naturally answers with a letter.
+        answer_letter = chr(65 + label)
+
         return Question(
             id=sample.get(
                 "id_string",
@@ -69,10 +75,11 @@ class ReClorDataset(BaseDataset):
             split=split,
             task="logical_reasoning",
             question=question_text,
-            answer=choices[label],
+            answer=answer_letter,
             metadata={
                 "choices": choices,
                 "label": label,
+                "answer_text": choices[label],
             },
         )
 

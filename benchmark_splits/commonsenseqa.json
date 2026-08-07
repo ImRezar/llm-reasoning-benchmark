@@ -1,0 +1,229 @@
+{
+  "dataset": "commonsenseqa",
+  "split": "validation",
+  "version": 1,
+  "ids": [
+    "0547da29ffab9b441bae8870cd0f9dab",
+    "0c1efb38e023ee9725486fbec4f2d797",
+    "839f3c37622c1ed5eebc9cd0b9d658e8",
+    "8b23cd355ffc8b6e7aa5459ffb21b4e0",
+    "8e7941ce31996ca83cc0a68f7313c96d",
+    "a5097b7f56d20217679f28201801476f",
+    "bee2a6eadfaf7a4fa0a214e341ddbe5b",
+    "c0d75f9fbf30aa3a612f16edb20d6b8d",
+    "e43c4eaa04243ddee30f29171718eb92",
+    "e6586bba9fe96d38792e6e6d4f2703dc",
+    "026cb9c07a583ec933f2c4c67ae73836",
+    "2d33cde5e3987adc8fa2bca0af4dd3dd",
+    "5215e26c99b2a9b376fb1c70096a388a",
+    "57a343d72031b668e5eb91868420e915",
+    "6c36226b23377a0dd0188bf56840e22a",
+    "7bb87c6d8eab57d4e983f60025b1f0dc"
+  ],
+  "metadata": {
+    "builder": "BenchmarkBuilder",
+    "seed": 42,
+    "requested_size": 16,
+    "selected_size": 16,
+    "difficulty_summary": {
+      "dataset": "commonsenseqa",
+      "total_pool_size": 1221,
+      "proxy_kind": "fixed_split",
+      "proxy_field_used": "external_csv_bucket",
+      "selection_strategy": "fixed_external_split",
+      "bucket_counts": {
+        "easy": 10,
+        "medium": 20,
+        "hard": 50,
+        "unmatched": 1141
+      },
+      "category_histogram": {},
+      "proxy_min": null,
+      "proxy_max": null,
+      "proxy_mean": null,
+      "field_missing": true,
+      "notes": [
+        "Question id not present in the fixed-split CSV (commonsenseqa_final_split_10_20_50.csv); not part of the oracle-filtered benchmark selection.",
+        "1141 question(s) had no entry in the fixed-split CSV and were excluded from the bucket counts."
+      ]
+    },
+    "selected_observations": [
+      {
+        "question_id": "0547da29ffab9b441bae8870cd0f9dab",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "0c1efb38e023ee9725486fbec4f2d797",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "839f3c37622c1ed5eebc9cd0b9d658e8",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "8b23cd355ffc8b6e7aa5459ffb21b4e0",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "8e7941ce31996ca83cc0a68f7313c96d",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "a5097b7f56d20217679f28201801476f",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "bee2a6eadfaf7a4fa0a214e341ddbe5b",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "c0d75f9fbf30aa3a612f16edb20d6b8d",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "e43c4eaa04243ddee30f29171718eb92",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "e6586bba9fe96d38792e6e6d4f2703dc",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "026cb9c07a583ec933f2c4c67ae73836",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "2d33cde5e3987adc8fa2bca0af4dd3dd",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "5215e26c99b2a9b376fb1c70096a388a",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "57a343d72031b668e5eb91868420e915",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "6c36226b23377a0dd0188bf56840e22a",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "7bb87c6d8eab57d4e983f60025b1f0dc",
+        "dataset": "commonsenseqa",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      }
+    ]
+  }
+}
