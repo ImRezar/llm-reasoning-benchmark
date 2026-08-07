@@ -9,7 +9,6 @@ from ..inference.registry import INFERENCE_REGISTRY
 from ..models import TransformersModel
 from ..prompting.registry import PROMPT_REGISTRY
 from ..experiments import ExperimentRunner
-from ..parsing import DefaultAnswerParser
 
 # Registry key(s) whose inference strategy relies on voting across
 # multiple sampled generations. If GenerationConfig.num_samples isn't
@@ -53,10 +52,10 @@ class ExperimentFactory:
                 "across multiple generations; got "
                 f"num_samples={config.generation.num_samples}."
             )
-        dataset_name = config.questions[0].dataset
+
         model = TransformersModel(
             config.model,
-            parser=DefaultAnswerParser(dataset=dataset_name),
+            dataset=config.questions[0].dataset,
         )
 
         if config.inference_strategy == "buffer_of_thought":

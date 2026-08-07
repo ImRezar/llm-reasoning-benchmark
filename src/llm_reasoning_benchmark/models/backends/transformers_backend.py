@@ -26,6 +26,7 @@ class TransformersModel(BaseModel):
     def __init__(
         self,
         model_name: str,
+        dataset: str | None = None,
     ) -> None:
 
         self.model_name = model_name
@@ -41,7 +42,11 @@ class TransformersModel(BaseModel):
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
-        self.parser = DefaultAnswerParser()
+        self.parser = (
+            DefaultAnswerParser(dataset=dataset)
+            if dataset is not None
+            else None
+        )
 
     @property
     def name(self) -> str:
@@ -52,6 +57,14 @@ class TransformersModel(BaseModel):
         prompt: str,
         config: GenerationConfig,
     ) -> GenerationResult:
+        
+        if self.parser is None:
+            raise RuntimeError(
+                "TransformersModel.parser is not set — construct with "
+                "TransformersModel(model_name, dataset=...) so answers "
+                "can be parsed correctly for this dataset's format."
+            )
+        
         start = time.perf_counter()
         inputs = self.tokenizer(
             prompt,

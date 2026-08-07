@@ -30,3 +30,5 @@ class ExperimentConfig:
     inference_strategy: str
 
     generation: GenerationConfig
+    
+    dataset: type | str | None = None
