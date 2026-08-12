@@ -1,5 +1,0 @@
-{question}
-
-Do not explain your reasoning.
-Do not show any intermediate steps.
-Respond with only the final answer.

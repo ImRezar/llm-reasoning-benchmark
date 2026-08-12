@@ -1,0 +1,4 @@
+{question}
+
+Let's think step by step, and state your final answer on its own line, formatted as
+\boxed{{answer}}.

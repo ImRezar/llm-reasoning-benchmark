@@ -27,6 +27,27 @@ from .prompts import (
 )
 
 
+def _sum_ignoring_none(
+    values: list[int | float | None],
+) -> int | float:
+    """
+    Sum per-stage cost values, treating None as "this stage didn't
+    run" (contributes 0) rather than "accounting incomplete".
+
+    This is intentionally different from the None-propagates
+    convention used in metrics.py/self_consistency.py: there, None
+    means data that SHOULD exist is missing. Here, None on
+    InstantiationResult specifically and only means the instantiation
+    stage was legitimately skipped (no template retrieved), since
+    TransformersModel.generate() always returns concrete int/float
+    costs for any call that actually happened. Distillation and the
+    final reasoning call always run, so their cost fields should
+    never legitimately be None in practice.
+    """
+
+    return sum(value for value in values if value is not None)
+
+
 class BufferOfThoughtWorkflow:
     """
     Complete BoT workflow.
@@ -60,6 +81,9 @@ class BufferOfThoughtWorkflow:
 
         return DistillationResult(
             text=result.response,
+            input_tokens=result.input_tokens,
+            output_tokens=result.output_tokens,
+            latency=result.latency,
         )
 
     def _retrieve(
@@ -93,6 +117,9 @@ class BufferOfThoughtWorkflow:
 
         if retrieval.template is None:
 
+            # Stage genuinely skipped -- no model call, so cost
+            # fields correctly stay at their None default (see
+            # _sum_ignoring_none).
             return InstantiationResult(
                 text="",
             )
@@ -110,6 +137,9 @@ class BufferOfThoughtWorkflow:
 
         return InstantiationResult(
             text=result.response,
+            input_tokens=result.input_tokens,
+            output_tokens=result.output_tokens,
+            latency=result.latency,
         )
 
     def run(
@@ -145,6 +175,47 @@ class BufferOfThoughtWorkflow:
 
         result.prompt = final_prompt
 
+        # Capture each stage's individual cost BEFORE overwriting
+        # result's own fields with the aggregate, so the breakdown
+        # can still be recorded in metadata below.
+        final_input_tokens = result.input_tokens
+        final_output_tokens = result.output_tokens
+        final_latency = result.latency
+
+        # Aggregate TRUE compute cost across every stage that
+        # actually ran. Reporting only the final stage's cost (the
+        # previous behavior) undercounts BoT's real compute cost by
+        # up to 3x, since distillation always runs and instantiation
+        # runs whenever a template is retrieved -- the same class of
+        # bug fixed for self-consistency.
+        result.input_tokens = _sum_ignoring_none(
+            [
+                distillation.input_tokens,
+                instantiated.input_tokens,
+                final_input_tokens,
+            ]
+        )
+
+        result.output_tokens = _sum_ignoring_none(
+            [
+                distillation.output_tokens,
+                instantiated.output_tokens,
+                final_output_tokens,
+            ]
+        )
+
+        result.latency = _sum_ignoring_none(
+            [
+                distillation.latency,
+                instantiated.latency,
+                final_latency,
+            ]
+        )
+
+        # Defensive: transformers_backend.py constructs GenerationResult
+        # without passing metadata=, so it may be None rather than {}.
+        result.metadata = result.metadata or {}
+
         # Temporary BoT metadata.
         # These attributes will later be moved into
         # experiment serialization.
@@ -166,7 +237,7 @@ class BufferOfThoughtWorkflow:
         result.metadata["bot_instantiation"] = (
             instantiated.text
         )
-    
+
         result.metadata["embedding_backend"] = (
             self.retriever.embedding_backend.__class__.__name__
         )
@@ -182,5 +253,25 @@ class BufferOfThoughtWorkflow:
         result.metadata["buffer_size"] = (
             len(self.retriever.templates)
         )
+
+        # Per-stage cost breakdown, for auditing/debugging the
+        # aggregation above independently of the summed totals.
+        result.metadata["bot_stage_costs"] = {
+            "distillation": {
+                "input_tokens": distillation.input_tokens,
+                "output_tokens": distillation.output_tokens,
+                "latency": distillation.latency,
+            },
+            "instantiation": {
+                "input_tokens": instantiated.input_tokens,
+                "output_tokens": instantiated.output_tokens,
+                "latency": instantiated.latency,
+            },
+            "final_reasoning": {
+                "input_tokens": final_input_tokens,
+                "output_tokens": final_output_tokens,
+                "latency": final_latency,
+            },
+        }
 
         return result

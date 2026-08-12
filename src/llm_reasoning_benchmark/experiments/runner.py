@@ -12,6 +12,8 @@ from ..experiments.experiment_result import ExperimentResult
 from ..experiments.progress import Progress
 from ..inference.single import SingleInferenceRunner
 
+from ..utils.reproducibility import set_global_seed
+
 class ExperimentRunner:
     """
     Execute an experiment over a fixed set of selected questions.
@@ -43,6 +45,12 @@ class ExperimentRunner:
         runner.run() because the fixed benchmark questions are already
         stored in the runner.
         """
+
+        seed = self.metadata.get("random_seed", 42)
+
+        set_global_seed(
+            int(seed)
+        )
 
         if questions is None:
             questions = self.questions

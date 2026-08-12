@@ -1,0 +1,4 @@
+{question}
+
+Provide only your final answer to this problem. Do not include intermediate reasoning steps, explanations, or a derivation
+respond with the answer directly, formatted as \boxed{{answer}}.

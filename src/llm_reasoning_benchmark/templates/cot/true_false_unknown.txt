@@ -1,0 +1,5 @@
+{question}
+
+Answer with one of: True, False, Unknown.
+A: Let's think step by step, and then state your final answer on its own line as:
+Final Answer: <True, False, or Unknown>

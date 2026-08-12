@@ -10,6 +10,8 @@ from ..models import TransformersModel
 from ..prompting.registry import PROMPT_REGISTRY
 from ..experiments import ExperimentRunner
 
+from transformers import set_seed
+
 # Registry key(s) whose inference strategy relies on voting across
 # multiple sampled generations. If GenerationConfig.num_samples isn't
 # actually > 1 for one of these, the strategy would silently run as a
@@ -53,11 +55,16 @@ class ExperimentFactory:
                 f"num_samples={config.generation.num_samples}."
             )
 
+        set_seed(
+            config.generation.random_seed,
+            deterministic=config.generation.deterministic,
+        )
+
         model = TransformersModel(
             config.model,
             dataset=config.questions[0].dataset,
         )
-
+        
         if config.inference_strategy == "buffer_of_thought":
 
             inference_runner = INFERENCE_REGISTRY[
@@ -80,6 +87,8 @@ class ExperimentFactory:
                 prompt_strategy=prompt,
                 config=config.generation,
             )
+
+        model_metadata = model.metadata
 
         runner = ExperimentRunner(
             questions=config.questions,
@@ -109,6 +118,13 @@ class ExperimentFactory:
             "max_new_tokens": config.generation.max_new_tokens,
             "do_sample": config.generation.do_sample,
             "num_samples": config.generation.num_samples,
+            "random_seed": config.generation.random_seed,
+
+            "random_seed": config.generation.random_seed,
+            "deterministic": config.generation.deterministic,
+
+            "model_metadata": model_metadata,
+
             "benchmark_size": len(config.questions),
             "benchmark_dataset": (
                 config.questions[0].dataset
@@ -118,6 +134,8 @@ class ExperimentFactory:
                 question.id
                 for question in config.questions
             ],
+            
+            "model_metadata": model.metadata,
         }
 
         return runner

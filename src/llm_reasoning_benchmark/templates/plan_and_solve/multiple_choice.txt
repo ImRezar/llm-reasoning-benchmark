@@ -1,0 +1,3 @@
+{question}
+
+Begin by identifying what the problem is asking and outlining a plan for solving it. Then execute that plan carefully, working through each part in order, and state your final answer on its own line as: Final Answer: <letter>

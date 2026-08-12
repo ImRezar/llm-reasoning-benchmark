@@ -47,6 +47,11 @@ class ResultSerializer:
             output_directory / "predictions.csv",
         )
 
+        self._save_traces(
+            experiment,
+            output_directory / "traces.jsonl",
+        )
+
     def _save_experiment(
         self,
         experiment: ExperimentResult,
@@ -343,3 +348,89 @@ class ResultSerializer:
                         ),
                     ]
                 )
+
+    def _save_traces(
+        self,
+        experiment: ExperimentResult,
+        path: Path,
+    ) -> None:
+        """
+        Save one JSON object per evaluated example.
+
+        The JSONL file is intended for qualitative analysis and
+        reproducibility-oriented inspection of model behavior.
+        """
+
+        with path.open(
+            "w",
+            encoding="utf-8",
+        ) as file:
+
+            for example in experiment.examples:
+
+                question = example.question
+                generation = example.generation
+
+                generation_metadata = (
+                    generation.metadata or {}
+                )
+
+                self_consistency_metadata = {
+                    key: generation_metadata[key]
+                    for key in (
+                        "self_consistency_num_samples",
+                        "self_consistency_winning_answer",
+                        "self_consistency_vote_counts",
+                        "self_consistency_sample_answers",
+                        "self_consistency_sample_correct",
+                        "self_consistency_per_sample_input_tokens",
+                        "self_consistency_per_sample_output_tokens",
+                        "self_consistency_per_sample_latency",
+                    )
+                    if key in generation_metadata
+                }
+
+                
+                record = {
+                        "question_id": question.id,
+                        "dataset": question.dataset,
+                        "split": question.split,
+                        "task": question.task,
+                        "question": question.question,
+                        "gold_answer": question.answer,
+                        "question_metadata": question.metadata,
+
+                        "prompt": generation.prompt,
+                        "response": generation.response,
+                        "reasoning_trace": generation.reasoning_trace,
+                        "parsed_answer": generation.parsed_answer,
+
+                        "correct": (
+                            question.answer
+                            == generation.parsed_answer
+                        ),
+
+                        "latency_seconds": generation.latency,
+                        "input_tokens": generation.input_tokens,
+                        "output_tokens": generation.output_tokens,
+
+                        "model": experiment.model,
+                        "backend": experiment.backend,
+                        "prompting_strategy": (
+                            experiment.prompting_strategy
+                        ),
+                        "inference_strategy": (
+                            experiment.inference_strategy
+                        ),
+
+                        "metadata": generation_metadata,
+                }
+
+                file.write(
+                    json.dumps(
+                        record,
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
+                        

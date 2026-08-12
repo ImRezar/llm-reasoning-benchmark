@@ -20,8 +20,12 @@ class GenerationConfig:
 
     random_seed: int = 42
 
-    #Used by self-consistency
-    num_samples:int = 1
+    # Whether to force deterministic PyTorch algorithms.
+    # Keep False for performance-sensitive experiments.
+    deterministic: bool = False
+
+    # Used by self-consistency
+    num_samples: int = 1
 
     def __post_init__(self) -> None:
         """

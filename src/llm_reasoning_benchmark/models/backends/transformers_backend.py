@@ -17,6 +17,11 @@ from ..generation_result import GenerationResult
 from ..interface import BaseModel
 from ...parsing import DefaultAnswerParser
 
+from transformers import set_seed
+import platform
+import transformers
+import os
+from huggingface_hub import model_info
 
 class TransformersModel(BaseModel):
     """
@@ -27,16 +32,21 @@ class TransformersModel(BaseModel):
         self,
         model_name: str,
         dataset: str | None = None,
+        revision: str = "main",
     ) -> None:
 
         self.model_name = model_name
 
+        self.revision = revision
+
         self.tokenizer = AutoTokenizer.from_pretrained(
             model_name,
+            revision=revision,
         )
 
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
+            revision=revision,
         )
 
         if self.tokenizer.pad_token is None:
@@ -57,6 +67,8 @@ class TransformersModel(BaseModel):
         prompt: str,
         config: GenerationConfig,
     ) -> GenerationResult:
+
+        set_seed(config.random_seed)
         
         if self.parser is None:
             raise RuntimeError(
@@ -106,6 +118,106 @@ class TransformersModel(BaseModel):
             output_tokens=output_token_count,
             latency=end-start,
         )
+
+    @property
+    def metadata(self) -> dict[str, object]:
+        """
+        Return model and runtime metadata for reproducibility.
+        """
+
+        parameter = next(
+            self.model.parameters(),
+            None,
+        )
+
+        device_map = getattr(
+            self.model,
+            "hf_device_map",
+            None,
+        )
+
+        resolved_revision = getattr(
+            self.model.config,
+            "_commit_hash",
+            None,
+        )
+
+        if resolved_revision is None:
+            try:
+                resolved_revision = model_info(
+                    self.model_name,
+                    revision=self.revision,
+                ).sha
+            except Exception:
+                resolved_revision = None
+
+        if parameter is not None:
+            device = str(parameter.device)
+            dtype = str(parameter.dtype)
+        else:
+            device = "unknown"
+            dtype = "unknown"
+
+        cuda_available = torch.cuda.is_available()
+
+        metadata = {
+            "model_name": self.model_name,
+            "model_revision_requested": self.revision,
+            "model_revision_resolved": resolved_revision,
+
+            "torch_version": torch.__version__,
+            "transformers_version": transformers.__version__,
+            "python_version": platform.python_version(),
+            "platform": platform.platform(),
+            "device": device,
+            "device_map": device_map,
+            "dtype": dtype,
+            "cuda_available": cuda_available,
+            "cuda_version": torch.version.cuda,
+            "cuda_device_capability": (
+                torch.cuda.get_device_capability(0)
+                if cuda_available
+                else None
+            ),
+            "gpu_name": (
+                torch.cuda.get_device_name(0)
+                if cuda_available
+                else None
+            ),
+
+            "tokenizer_name": getattr(
+                self.tokenizer,
+                "name_or_path",
+                None,
+            ),
+            "tokenizer_revision": getattr(
+                self.tokenizer,
+                "_commit_hash",
+                None,
+            ),
+            "tokenizer_class": self.tokenizer.__class__.__name__,
+
+            "model_architecture": self.model.__class__.__name__,
+            "model_config_class": self.model.config.__class__.__name__,
+            "model_config": self.model.config.to_dict(),
+            "device": device,
+            "device_map": device_map,
+            "gpu_count": torch.cuda.device_count(),
+            "cpu_count": os.cpu_count(),
+
+            "torch_deterministic": (
+                torch.are_deterministic_algorithms_enabled()
+            ),
+            "cudnn_deterministic": (
+                torch.backends.cudnn.deterministic
+            ),
+            "cudnn_benchmark": (
+                torch.backends.cudnn.benchmark
+            ),
+
+        }
+
+        return metadata
 
 ModelRegistry.register(
     "transformers",

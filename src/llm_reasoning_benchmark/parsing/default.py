@@ -6,27 +6,14 @@ from __future__ import annotations
 
 import re
 
+from ..answer_types import (
+    MULTIPLE_CHOICE_DATASETS,
+    MULTIPLE_CHOICE_LETTERS,
+    NUMERIC_DATASETS,
+    TRUE_FALSE_UNKNOWN_DATASETS,
+    YES_NO_DATASETS,
+)
 from .base import AnswerParser
-
-
-# Canonical dataset name -> answer format. A dataset's `task` field is
-# NOT a reliable routing key here: "logical_reasoning" covers both
-# ReClor/LogiQA2 (MCQ letters) and ProofWriter (True/False/Unknown),
-# and "commonsense_reasoning" covers both CommonsenseQA (MCQ letters)
-# and StrategyQA/CSQA2 (yes/no). Routing must be per-dataset.
-NUMERIC_DATASETS = {"gsm8k", "gsm_plus", "math"}
-MULTIPLE_CHOICE_DATASETS = {"reclor", "logicqa2", "commonsenseqa"}
-YES_NO_DATASETS = {"strategyqa", "csqa2"}
-TRUE_FALSE_UNKNOWN_DATASETS = {"proofwriter"}
-
-# Valid choice letters per MCQ dataset (ReClor/LogiQA2 are 4-choice,
-# CommonsenseQA is 5-choice). Restricting the letter range reduces
-# false positives from stray capital letters in the reasoning trace.
-MULTIPLE_CHOICE_LETTERS = {
-    "reclor": "ABCD",
-    "logicqa2": "ABCD",
-    "commonsenseqa": "ABCDE",
-}
 
 
 class DefaultAnswerParser(AnswerParser):

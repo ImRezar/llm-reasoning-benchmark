@@ -1,0 +1,4 @@
+{question}
+
+Solve the following problem. As you work through it, write only brief draft-style reasoning steps -- aim for five words or fewer per step -- capturing just the key operations or facts needed.
+This is a guideline, not a strict rule. After your reasoning, output the final answer on its own line following the delimiter ####, as True, False, or Unknown.
