@@ -28,12 +28,23 @@ class DefaultAnswerParser(AnswerParser):
     to pass dataset context on every parse() call.
     """
 
-    FINAL_PATTERNS = (
-        r"Final\s*Answer\s*:\s*(.+)",
-        r"Answer\s*:\s*(.+)",
-        r"####\s*(.+)",
-        r"The answer is\s*(.+)",
-        r"The final answer is\s*(.+)",
+    EXPLICIT_FINAL_PATTERNS = (
+        re.compile(
+            r"^\s*Final\s+Answer\s*:\s*(?P<answer>.+?)\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
+        re.compile(
+            r"^\s*The\s+final\s+answer\s+is\s*:?\s*(?P<answer>.+?)\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
+        re.compile(
+            r"^\s*Answer\s*:\s*(?P<answer>.+?)\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
+        re.compile(
+            r"^\s*####\s*(?P<answer>.+?)\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
     )
 
     # Matches comma-grouped integers/decimals (e.g. "1,234.5"), unlike
@@ -79,12 +90,93 @@ class DefaultAnswerParser(AnswerParser):
             rf"\b([{self.valid_letters}])\b"
         )
 
+    def _extract_explicit_final_answer(
+        self,
+        response: str,
+    ) -> tuple[bool, str | None]:
+        """
+        Extract an explicitly stated final answer.
+
+        Returns:
+            (True, answer):
+                An explicit final-answer marker was found.
+                ``answer`` is the parsed answer, or None if the
+                marker was present but its answer could not be parsed.
+
+            (False, None):
+                No explicit final-answer marker was found.
+
+        The distinction between "marker not found" and
+        "marker found but invalid" is important. Once a model
+        explicitly states a final answer, we must not fall back to
+        arbitrary letters/numbers elsewhere in the reasoning trace,
+        because those may belong to the reasoning itself.
+        """
+
+        matches = []
+
+        for pattern in self.EXPLICIT_FINAL_PATTERNS:
+            matches.extend(
+                pattern.finditer(response)
+            )
+
+        if not matches:
+            return False, None
+
+        # Use the final explicit-answer marker in the response.
+        match = max(
+            matches,
+            key=lambda item: item.start(),
+        )
+
+        answer = match.group("answer").strip()
+
+        if self.dataset in MULTIPLE_CHOICE_DATASETS:
+            return True, self._extract_letter(answer)
+
+        if self.dataset in YES_NO_DATASETS:
+            match_yes_no = self.YES_NO_PATTERN.search(
+                answer
+            )
+
+            if match_yes_no:
+                return True, match_yes_no.group(1).lower()
+
+            return True, None
+
+        if self.dataset in TRUE_FALSE_UNKNOWN_DATASETS:
+            match_tfu = self.TRUE_FALSE_UNKNOWN_PATTERN.search(
+                answer
+            )
+
+            if match_tfu:
+                return True, match_tfu.group(1).capitalize()
+
+            return True, None
+
+        # Numeric datasets.
+        number = self._extract_number(answer)
+
+        if number is not None:
+            return True, number
+
+        return True, answer
+
     def parse(
         self,
         response: str,
     ) -> str | None:
 
         response = response.strip()
+
+        explicit_found, explicit_answer = (
+            self._extract_explicit_final_answer(
+                response
+            )
+        )
+
+        if explicit_found:
+            return explicit_answer
 
         if self.dataset in MULTIPLE_CHOICE_DATASETS:
             return self._parse_multiple_choice(response)
@@ -95,15 +187,7 @@ class DefaultAnswerParser(AnswerParser):
         if self.dataset in TRUE_FALSE_UNKNOWN_DATASETS:
             return self._parse_true_false_unknown(response)
 
-        # NUMERIC_DATASETS, and the fallback for any dataset not yet
-        # in one of the sets above -- matches the original parser's
-        # behavior, so unrecognized datasets degrade gracefully
-        # rather than silently returning None for everything.
         return self._parse_numeric(response)
-
-    # ------------------------------------------------------------------
-    # Numeric (GSM8K, GSM-Plus, MATH)
-    # ------------------------------------------------------------------
 
     def _extract_number(
         self,
@@ -123,29 +207,6 @@ class DefaultAnswerParser(AnswerParser):
     ) -> str | None:
 
         #
-        # First try explicit answer formats.
-        #
-
-        for pattern in self.FINAL_PATTERNS:
-
-            match = re.search(
-                pattern,
-                response,
-                flags=re.IGNORECASE,
-            )
-
-            if match:
-
-                answer = match.group(1).strip()
-
-                number = self._extract_number(answer)
-
-                if number is not None:
-                    return number
-
-                return answer
-
-        #
         # If the whole response is just a number, return it.
         #
 
@@ -158,7 +219,10 @@ class DefaultAnswerParser(AnswerParser):
             return stripped_for_fullmatch
 
         #
-        # Otherwise return the LAST number appearing in the response.
+        # No explicit final-answer marker was found.
+        #
+        # As a fallback, return the LAST number appearing in the
+        # generated response.
         #
 
         numbers = self.NUMBER_PATTERN.findall(response)
@@ -178,34 +242,16 @@ class DefaultAnswerParser(AnswerParser):
     ) -> str | None:
 
         #
-        # First try explicit answer formats, same prefixes as the
-        # numeric parser, but extracting a letter instead of a number.
+        # No explicit final-answer marker was found.
+        #
+        # Only accept a response that is itself a valid choice letter.
+        # Do NOT scan arbitrary reasoning text because letters occurring
+        # in the reasoning/options can be mistaken for the answer.
         #
 
-        for pattern in self.FINAL_PATTERNS:
-
-            match = re.search(
-                pattern,
-                response,
-                flags=re.IGNORECASE,
-            )
-
-            if match:
-
-                answer = match.group(1).strip()
-
-                letter = self._extract_letter(answer)
-
-                if letter is not None:
-                    return letter
-
-        #
-        # If the whole response is just a letter (optionally wrapped
-        # in parentheses/punctuation, e.g. "(B)", "B.", "B"), return
-        # it directly.
-        #
-
-        bare = response.strip().strip("().: \t\n")
+        bare = response.strip().strip(
+            "().: \t\n"
+        )
 
         if (
             len(bare) == 1
@@ -213,34 +259,55 @@ class DefaultAnswerParser(AnswerParser):
         ):
             return bare.upper()
 
-        #
-        # Otherwise return the LAST standalone valid letter appearing
-        # in the response (mirrors the numeric parser's "last number"
-        # fallback).
-        #
-
-        letters = self._letter_pattern.findall(response.upper())
-
-        if letters:
-            return letters[-1]
-
         return None
 
     def _extract_letter(
         self,
         text: str,
     ) -> str | None:
+        """
+        Extract a valid multiple-choice letter from an explicit
+        answer expression.
+
+        Handles forms such as:
+            E
+            E.
+            (E)
+            [E]
+            $\boxed{E}$
+            \\boxed{E}
+            The answer is E
+        """
 
         text = text.strip()
 
-        # "(B)" / "B." / "B)" / "B" immediately at the start of the
-        # captured text is the strongest signal.
-        leading = text.strip("().: \t\n")[:1].upper()
+        # Normalize common LaTeX wrappers.
+        normalized = text.replace(
+            r"\boxed",
+            "",
+        )
 
-        if leading in self.valid_letters:
-            return leading
+        normalized = normalized.replace(
+            "$",
+            "",
+        )
 
-        match = self._letter_pattern.search(text.upper())
+        normalized = normalized.strip()
+
+        # Remove common surrounding punctuation/brackets.
+        normalized = normalized.strip(
+            "().[]{}: \t\n"
+        )
+
+        if (
+            len(normalized) == 1
+            and normalized.upper() in self.valid_letters
+        ):
+            return normalized.upper()
+
+        match = self._letter_pattern.search(
+            normalized.upper()
+        )
 
         if match:
             return match.group(1)
@@ -256,24 +323,9 @@ class DefaultAnswerParser(AnswerParser):
         response: str,
     ) -> str | None:
 
-        for pattern in self.FINAL_PATTERNS:
-
-            match = re.search(
-                pattern,
-                response,
-                flags=re.IGNORECASE,
-            )
-
-            if match:
-
-                yes_no = self.YES_NO_PATTERN.search(
-                    match.group(1)
-                )
-
-                if yes_no:
-                    return yes_no.group(1).lower()
-
-        matches = self.YES_NO_PATTERN.findall(response)
+        matches = self.YES_NO_PATTERN.findall(
+            response
+        )
 
         if matches:
             return matches[-1].lower()
@@ -289,24 +341,11 @@ class DefaultAnswerParser(AnswerParser):
         response: str,
     ) -> str | None:
 
-        for pattern in self.FINAL_PATTERNS:
-
-            match = re.search(
-                pattern,
-                response,
-                flags=re.IGNORECASE,
+        matches = (
+            self.TRUE_FALSE_UNKNOWN_PATTERN.findall(
+                response
             )
-
-            if match:
-
-                tfu = self.TRUE_FALSE_UNKNOWN_PATTERN.search(
-                    match.group(1)
-                )
-
-                if tfu:
-                    return tfu.group(1).capitalize()
-
-        matches = self.TRUE_FALSE_UNKNOWN_PATTERN.findall(response)
+        )
 
         if matches:
             return matches[-1].capitalize()

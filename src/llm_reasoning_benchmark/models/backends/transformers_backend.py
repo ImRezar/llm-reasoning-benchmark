@@ -49,6 +49,14 @@ class TransformersModel(BaseModel):
             revision=revision,
         )
 
+        self.device = (
+            torch.device("cuda")
+            if torch.cuda.is_available()
+            else torch.device("cpu")
+        )
+
+        self.model.to(self.device)
+
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
@@ -82,6 +90,12 @@ class TransformersModel(BaseModel):
             prompt,
             return_tensors="pt",
         )
+
+        inputs = {
+            key: value.to(self.device)
+            for key, value in inputs.items()
+        }
+
         input_token_count = inputs["input_ids"].shape[1]
 
         with torch.no_grad():
@@ -103,12 +117,16 @@ class TransformersModel(BaseModel):
             if output_token_count < 0:
                 output_token_count = 0
 
+
+        generated_tokens = outputs[0][input_token_count:]
+
         response = self.tokenizer.decode(
-            outputs[0],
+            generated_tokens,
             skip_special_tokens=True,
         )
 
         parsed = self.parser.parse(response)
+
         end = time.perf_counter()
         return GenerationResult(
             prompt=prompt,
