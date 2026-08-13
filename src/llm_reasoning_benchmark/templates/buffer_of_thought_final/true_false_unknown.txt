@@ -1,0 +1,7 @@
+{question}
+
+{thought_template}
+
+Given the distilled task description and the retrieved thought-template below, produce a specific, detailed solution to the task.
+Adapt the template's structure to the particular parameters of this problem rather than applying it generically.
+Give your final answer on its own line as: Final Answer: <True, False, or Unknown>

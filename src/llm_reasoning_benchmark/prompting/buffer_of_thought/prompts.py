@@ -3,15 +3,11 @@ Buffer-of-Thought prompts.
 """
 
 DISTILLATION_PROMPT = """
-You are the Problem Distiller.
-
-Analyze the problem.
-
-Produce exactly three sections.
-
-Key information:
-Restrictions:
-Distilled task:
+You are an expert at distilling problems down to their essential
+  components. Given the task below, extract: (1) the core variables
+  and parameters involved, (2) the objective and any constraints, and
+  (3) a generalized, abstracted restatement of the problem suitable
+  for matching against a library of solution strategies.
 
 Do not solve the problem.
 """
