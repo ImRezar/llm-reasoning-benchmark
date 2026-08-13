@@ -14,7 +14,7 @@ from ..models import (
     GenerationResult,
 )
 from ..prompting.base import PromptStrategy
-
+from ..evaluation.answer_matching import answers_match
 
 def _sum_or_none(
     values: list[int | float | None],
@@ -48,7 +48,8 @@ class SelfConsistencyAggregator:
     def aggregate(
         self,
         generations: list[GenerationResult],
-        gold_answer: str | None = None,
+        gold_answer: object | None = None,
+        dataset: str | None = None,
     ) -> GenerationResult:
 
         if not generations:
@@ -88,7 +89,14 @@ class SelfConsistencyAggregator:
         ]
 
         per_sample_correct = (
-            [answer == gold_answer for answer in per_sample_answers]
+            [
+                answers_match(
+                    gold_answer,
+                    answer,
+                    dataset,
+                )
+                for answer in per_sample_answers
+            ]
             if gold_answer is not None
             else None
         )
@@ -174,4 +182,5 @@ class SelfConsistencyRunner:
         return self.aggregator.aggregate(
             generations,
             gold_answer=question.answer,
+            dataset=question.dataset,
         )

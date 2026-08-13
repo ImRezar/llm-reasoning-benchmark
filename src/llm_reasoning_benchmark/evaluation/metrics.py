@@ -10,17 +10,20 @@ from collections import Counter
 from statistics import mean, median
 
 from ..experiments import ExperimentResult
+from .answer_matching import answers_match
 
-
-def _normalize_for_f1(value: str | None) -> str:
+def _normalize_for_f1(
+    value: object,
+) -> str:
     """
     Normalize an answer before token-level F1 calculation.
-
-    This normalization is intentionally limited. Exact-match accuracy
-    remains the primary correctness metric and is not changed here.
     """
 
-    text = (value or "").strip().lower()
+    text = str(
+        value
+        if value is not None
+        else ""
+    ).strip().lower()
 
     text = text.translate(
         str.maketrans(
@@ -43,12 +46,15 @@ def num_correct(
     experiment: ExperimentResult,
 ) -> int:
     """
-    Count exact-match correct predictions.
+    Count correct predictions using dataset-aware answer comparison.
     """
 
     return sum(
-        example.question.answer
-        == example.generation.parsed_answer
+        answers_match(
+            example.question.answer,
+            example.generation.parsed_answer,
+            example.question.dataset,
+        )
         for example in experiment.examples
     )
 

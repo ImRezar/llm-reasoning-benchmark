@@ -13,7 +13,7 @@ from ..evaluation import (
 )
 from ..experiments import ExperimentResult
 from .paths import ensure_directory
-
+from ..evaluation.answer_matching import answers_match
 
 class ResultSerializer:
     """
@@ -318,8 +318,11 @@ class ResultSerializer:
                         example.question.answer,
                         generation.parsed_answer,
                         (
-                            example.question.answer
-                            == generation.parsed_answer
+                            answers_match(
+                                example.question.answer,
+                                generation.parsed_answer,
+                                example.question.dataset,
+                            ),
                         ),
                         generation.latency,
                         generation.input_tokens,

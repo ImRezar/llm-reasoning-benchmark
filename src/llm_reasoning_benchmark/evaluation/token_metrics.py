@@ -3,6 +3,7 @@ Efficiency-oriented evaluation metrics.
 """
 
 from __future__ import annotations
+from .answer_matching import answers_match
 
 from ..experiments import ExperimentResult
 
@@ -41,17 +42,17 @@ def output_tokens_per_correct_answer(
     """
     Compute total output tokens consumed per correct answer.
 
-    All generated output tokens are included, including tokens spent on
-    incorrect answers. This measures the total generation effort needed
-    to obtain one correct answer.
-
-    Returns None when:
-    - no answers are correct, or
-    - output-token accounting is incomplete.
+    All generated output tokens are included, including tokens
+    generated for incorrect examples.
     """
 
-    correct_count = num_correct(
-        experiment
+    correct_count = sum(
+        answers_match(
+            example.question.answer,
+            example.generation.parsed_answer,
+            example.question.dataset,
+        )
+        for example in experiment.examples
     )
 
     if correct_count == 0:

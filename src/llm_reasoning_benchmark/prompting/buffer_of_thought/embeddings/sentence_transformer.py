@@ -6,9 +6,6 @@ Phase-2 implementation used by Buffer-of-Thought.
 
 from __future__ import annotations
 
-import transformers
-
-
 from sentence_transformers import SentenceTransformer
 
 from ..interfaces import EmbeddingBackend

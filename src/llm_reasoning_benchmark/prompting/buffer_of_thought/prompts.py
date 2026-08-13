@@ -29,13 +29,11 @@ for this problem.
 Do not solve the problem.
 """
 
-FINAL_REASONING_PROMPT = """
-Solve the original problem.
-
-Use the instantiated thought template
-as your reasoning guide.
-
-Finish with
-
-Final Answer: <answer>
-"""
+# FINAL_REASONING_PROMPT removed: the final-reasoning stage now loads
+# an answer-type-aware template (templates/buffer_of_thought_final/
+# {numeric,multiple_choice,yes_no,true_false_unknown}.txt) via
+# workflow.py, matching how the other four prompting strategies
+# select their template. Distillation and instantiation stay as
+# single constants above since neither depends on answer format --
+# only the final stage needs to end in a dataset-appropriate,
+# parseable answer.

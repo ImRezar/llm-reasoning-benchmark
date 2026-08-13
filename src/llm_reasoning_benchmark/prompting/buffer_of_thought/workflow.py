@@ -5,6 +5,8 @@ Buffer-of-Thought workflow.
 from __future__ import annotations
 
 from ..base import PromptStrategy
+from ..template_loader import load_template
+from ...answer_types import answer_type_for_dataset
 from ...data.question import Question
 from ...models import (
     BaseModel,
@@ -23,7 +25,6 @@ from .retriever import TemplateRetriever
 from .prompts import (
     DISTILLATION_PROMPT,
     INSTANTIATION_PROMPT,
-    FINAL_REASONING_PROMPT,
 )
 
 
@@ -117,9 +118,11 @@ class BufferOfThoughtWorkflow:
 
         if retrieval.template is None:
 
-            # Stage genuinely skipped -- no model call, so cost
-            # fields correctly stay at their None default (see
-            # _sum_ignoring_none).
+            # Only reachable if the buffer has zero general-fallback
+            # templates configured (see retriever.py) -- with at
+            # least one is_general=True entry present, this stage
+            # always has some template to instantiate, matching the
+            # paper's guaranteed fallback for novel tasks.
             return InstantiationResult(
                 text="",
             )
@@ -142,6 +145,24 @@ class BufferOfThoughtWorkflow:
             latency=result.latency,
         )
 
+    def _embedding_backend_metadata(
+        self,
+    ) -> dict[str, object]:
+        """
+        Prefer the backend's own .metadata property (model name,
+        embedding dimension, device, etc.) when it exposes one --
+        e.g. SentenceTransformerEmbeddingBackend -- falling back to
+        just the class name for backends that don't (e.g. a simple
+        dummy backend used for testing).
+        """
+
+        backend = self.retriever.embedding_backend
+
+        if hasattr(backend, "metadata"):
+            return dict(backend.metadata)
+
+        return {"backend": backend.__class__.__name__}
+
     def run(
         self,
         question: Question,
@@ -160,12 +181,18 @@ class BufferOfThoughtWorkflow:
             distillation,
         )
 
-        final_prompt = (
-            f"{FINAL_REASONING_PROMPT}\n\n"
-            f"Question:\n"
-            f"{question.question}\n\n"
-            f"Thought Template:\n"
-            f"{instantiated.text}"
+        answer_type = answer_type_for_dataset(
+            question.dataset
+        )
+
+        final_template = load_template(
+            "buffer_of_thought_final",
+            answer_type,
+        )
+
+        final_prompt = final_template.format(
+            question=question.question,
+            thought_template=instantiated.text,
         )
 
         result = self.model.generate(
@@ -234,12 +261,18 @@ class BufferOfThoughtWorkflow:
             else retrieval.template.template
         )
 
+        result.metadata["bot_used_general_fallback"] = (
+            None
+            if retrieval.template is None
+            else retrieval.template.is_general
+        )
+
         result.metadata["bot_instantiation"] = (
             instantiated.text
         )
 
         result.metadata["embedding_backend"] = (
-            self.retriever.embedding_backend.__class__.__name__
+            self._embedding_backend_metadata()
         )
 
         result.metadata["similarity_threshold"] = (

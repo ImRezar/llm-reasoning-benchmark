@@ -41,6 +41,10 @@ class BufferLoader:
                     description=item["description"],
                     category=item["category"],
                     template=item["template"],
+                    is_general=item.get(
+                        "is_general",
+                        False,
+                    ),
                 )
 
             )

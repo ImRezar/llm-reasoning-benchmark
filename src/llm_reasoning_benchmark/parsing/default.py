@@ -38,6 +38,14 @@ class DefaultAnswerParser(AnswerParser):
             flags=re.IGNORECASE | re.MULTILINE,
         ),
         re.compile(
+            r"^\s*The\s+correct\s+answer\s+is\s*:?\s*(?P<answer>.+?)\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
+        re.compile(
+            r"^\s*Correct\s+answer\s*:\s*(?P<answer>.+?)\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
+        re.compile(
             r"^\s*Answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
@@ -266,17 +274,17 @@ class DefaultAnswerParser(AnswerParser):
         text: str,
     ) -> str | None:
         """
-        Extract a valid multiple-choice letter from an explicit
-        answer expression.
+        Extract a valid multiple-choice letter from an answer expression.
 
         Handles forms such as:
-            E
-            E.
-            (E)
-            [E]
-            $\boxed{E}$
-            \\boxed{E}
-            The answer is E
+            B
+            B.
+            (B)
+            [B]
+            B. remorse
+            $\boxed{B}$
+            \\boxed{B}
+            The answer is B
         """
 
         text = text.strip()
@@ -290,21 +298,32 @@ class DefaultAnswerParser(AnswerParser):
         normalized = normalized.replace(
             "$",
             "",
+        ).strip()
+
+        # Look first at the beginning of the answer expression.
+        #
+        # This is important for:
+        #     B. remorse
+        #     B) remorse
+        #     (B) remorse
+        #     [B] remorse
+        #
+        leading_match = re.match(
+            r"^[\s(\[\{]*([A-Z])(?=[\s.)\]}:,]|$)",
+            normalized,
+            flags=re.IGNORECASE,
         )
 
-        normalized = normalized.strip()
+        if leading_match:
+            letter = leading_match.group(1).upper()
 
-        # Remove common surrounding punctuation/brackets.
-        normalized = normalized.strip(
-            "().[]{}: \t\n"
-        )
+            if letter in self.valid_letters:
+                return letter
 
-        if (
-            len(normalized) == 1
-            and normalized.upper() in self.valid_letters
-        ):
-            return normalized.upper()
+            # An explicit answer began with an invalid letter.
+            return None
 
+        # Handle a response that contains a valid standalone letter.
         match = self._letter_pattern.search(
             normalized.upper()
         )
