@@ -33,9 +33,14 @@ class BufferOfThoughtRunner:
         config: GenerationConfig,
     ) -> None:
 
-        loader = BufferLoader(
-            Path("resources/bot/Buffer.json"),
+        buffer_path = (
+            Path(__file__).resolve().parent.parent
+            / "prompting"
+            / "buffer_of_thought"
+            / "buffer.json"
         )
+
+        loader = BufferLoader(buffer_path)
 
         templates = loader.load()
 

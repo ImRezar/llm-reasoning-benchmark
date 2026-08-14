@@ -6,14 +6,15 @@
     "math_test_969",
     "math_test_149",
     "math_test_1426",
+    "math_test_1620",
     "math_test_1872",
     "math_test_2271"
   ],
   "metadata": {
     "builder": "BenchmarkBuilder",
     "seed": 42,
-    "requested_size": 5,
-    "selected_size": 5,
+    "requested_size": 6,
+    "selected_size": 6,
     "difficulty_summary": {
       "dataset": "math",
       "total_pool_size": 3199,
@@ -69,6 +70,19 @@
         "proxy_kind": "numeric",
         "proxy_field_used": "difficulty",
         "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1620",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
         "secondary_value": null,
         "field_missing": true,
         "notes": [
