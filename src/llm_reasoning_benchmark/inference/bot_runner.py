@@ -40,6 +40,9 @@ class BufferOfThoughtRunner:
             / "buffer.json"
         )
 
+        print("Looking for buffer at:", buffer_path)
+        print("Exists:", buffer_path.exists())
+
         loader = BufferLoader(buffer_path)
 
         templates = loader.load()

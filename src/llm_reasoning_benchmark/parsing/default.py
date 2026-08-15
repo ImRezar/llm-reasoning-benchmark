@@ -28,29 +28,37 @@ class DefaultAnswerParser(AnswerParser):
     to pass dataset context on every parse() call.
     """
 
+    # NOTE: these patterns intentionally do NOT anchor the trigger
+    # phrase to the start of a line (no `^`). An earlier version did,
+    # and it silently failed on the majority of real model output,
+    # where the trigger phrase sits mid-sentence -- e.g. "Therefore,
+    # the correct answer is B." never matched "^...The correct answer
+    # is", since "Therefore, " precedes it on the same line. `$` (with
+    # MULTILINE) still bounds the capture to the rest of that line, so
+    # this doesn't risk bleeding into unrelated later lines.
     EXPLICIT_FINAL_PATTERNS = (
         re.compile(
-            r"^\s*Final\s+Answer\s*:\s*(?P<answer>.+?)\s*$",
+            r"Final\s+Answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
         re.compile(
-            r"^\s*The\s+final\s+answer\s+is\s*:?\s*(?P<answer>.+?)\s*$",
+            r"The\s+final\s+answer\s+is\s*:?\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
         re.compile(
-            r"^\s*The\s+correct\s+answer\s+is\s*:?\s*(?P<answer>.+?)\s*$",
+            r"The\s+correct\s+answer\s+is\s*:?\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
         re.compile(
-            r"^\s*Correct\s+answer\s*:\s*(?P<answer>.+?)\s*$",
+            r"Correct\s+answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
         re.compile(
-            r"^\s*Answer\s*:\s*(?P<answer>.+?)\s*$",
+            r"Answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
         re.compile(
-            r"^\s*####\s*(?P<answer>.+?)\s*$",
+            r"####\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
     )
@@ -60,6 +68,16 @@ class DefaultAnswerParser(AnswerParser):
     # comma and would have silently truncated any answer >= 1000.
     NUMBER_PATTERN = re.compile(
         r"-?[\d,]*\d(?:\.\d+)?"
+    )
+
+    # Matches step-heading numbers ("Step 10:", "## Step 15:") so they
+    # can be excluded from the numeric fallback scan below. Without
+    # this, "## Step 15:" with no stated final answer (e.g. a
+    # truncated generation) gets mistaken for the answer, since 15 is
+    # otherwise the last number in the text.
+    STEP_HEADING_PATTERN = re.compile(
+        r"^\s*#{0,6}\s*step\s+\d+\s*:?",
+        flags=re.IGNORECASE | re.MULTILINE,
     )
 
     YES_NO_PATTERN = re.compile(
@@ -230,10 +248,24 @@ class DefaultAnswerParser(AnswerParser):
         # No explicit final-answer marker was found.
         #
         # As a fallback, return the LAST number appearing in the
-        # generated response.
+        # generated response -- but first mask out step-heading
+        # numbers ("Step 10:", "## Step 15:"), which are not answers
+        # and would otherwise be mistaken for one whenever the
+        # response has no real stated conclusion (e.g. it was cut off
+        # by max_new_tokens before finishing). This does NOT recover
+        # answers from genuinely truncated generations -- if the real
+        # answer was never generated, no text-level fix can produce
+        # it; see GenerationResult.metadata["truncated"] for a
+        # reliable, generation-time signal of that case instead of
+        # trying to guess it from the text here.
         #
 
-        numbers = self.NUMBER_PATTERN.findall(response)
+        masked_response = self.STEP_HEADING_PATTERN.sub(
+            "",
+            response,
+        )
+
+        numbers = self.NUMBER_PATTERN.findall(masked_response)
 
         if numbers:
             return numbers[-1].replace(",", "")
