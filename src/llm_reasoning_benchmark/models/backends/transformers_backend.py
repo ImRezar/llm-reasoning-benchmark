@@ -70,6 +70,57 @@ class TransformersModel(BaseModel):
     def name(self) -> str:
         return self.model_name
 
+    def _build_model_inputs(
+        self,
+        prompt: str,
+    ) -> tuple[dict, bool]:
+        """
+        Build model inputs from the raw strategy-built prompt,
+        wrapping it in the model's chat template when one is
+        available.
+
+        Without this, an instruction-tuned model is fed raw,
+        unformatted text -- input it was never trained on -- and has
+        no reliable learned signal for when a response is "done".
+        Generation can then run to max_new_tokens with the model
+        repeating its already-stated answer indefinitely (the "####
+        D" / "The final answer is: Unknown" repeating-until-max-
+        tokens behavior observed during development testing).
+
+        Uses apply_chat_template's own tokenize=True / return_dict=True
+        path, rather than tokenize=False followed by a separate
+        self.tokenizer(...) call, specifically to avoid double-
+        inserting special tokens (e.g. a duplicate BOS) -- a known
+        pitfall of manually re-tokenizing an already-templated string.
+
+        Falls back to plain tokenization of the raw prompt if the
+        tokenizer has no chat template configured (apply_chat_template
+        raises in that case) -- e.g. a base, non-instruct model.
+        """
+
+        if getattr(self.tokenizer, "chat_template", None) is None:
+            return (
+                self.tokenizer(
+                    prompt,
+                    return_tensors="pt",
+                ),
+                False,
+            )
+
+        messages = [
+            {"role": "user", "content": prompt},
+        ]
+
+        inputs = self.tokenizer.apply_chat_template(
+            messages,
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+            return_dict=True,
+        )
+
+        return inputs, True
+
     def generate(
         self,
         prompt: str,
@@ -77,18 +128,18 @@ class TransformersModel(BaseModel):
     ) -> GenerationResult:
 
         set_seed(config.random_seed)
-        
+
         if self.parser is None:
             raise RuntimeError(
                 "TransformersModel.parser is not set — construct with "
                 "TransformersModel(model_name, dataset=...) so answers "
                 "can be parsed correctly for this dataset's format."
             )
-        
+
         start = time.perf_counter()
-        inputs = self.tokenizer(
-            prompt,
-            return_tensors="pt",
+
+        inputs, used_chat_template = self._build_model_inputs(
+            prompt
         )
 
         inputs = {
@@ -97,6 +148,11 @@ class TransformersModel(BaseModel):
         }
 
         input_token_count = inputs["input_ids"].shape[1]
+
+        formatted_prompt_text = self.tokenizer.decode(
+            inputs["input_ids"][0],
+            skip_special_tokens=False,
+        )
 
         with torch.no_grad():
 
@@ -128,14 +184,38 @@ class TransformersModel(BaseModel):
         parsed = self.parser.parse(response)
 
         end = time.perf_counter()
-        return GenerationResult(
-            prompt=prompt,
+
+        # Reliable truncation signal, independent of text-level
+        # guessing: generate() only produces fewer than
+        # max_new_tokens output tokens if it stopped early via a
+        # recognized eos_token_id. Hitting the cap exactly means
+        # generation was cut off regardless of whether the model had
+        # already stated its answer. Note this flag is only
+        # meaningful once the chat template above is actually being
+        # applied (used_chat_template=True) -- without it, EOS may
+        # never fire correctly and this would be True for nearly
+        # every example, telling you nothing.
+        truncated = (
+            output_token_count >= config.max_new_tokens
+        )
+
+        result = GenerationResult(
+            prompt=formatted_prompt_text,
             response=response,
             parsed_answer=parsed,
             input_tokens=input_token_count,
             output_tokens=output_token_count,
             latency=end-start,
         )
+
+        result.metadata = result.metadata or {}
+        result.metadata["raw_prompt"] = prompt
+        result.metadata["chat_template_applied"] = (
+            used_chat_template
+        )
+        result.metadata["truncated"] = truncated
+
+        return result
 
     @property
     def metadata(self) -> dict[str, object]:
@@ -214,6 +294,10 @@ class TransformersModel(BaseModel):
                 None,
             ),
             "tokenizer_class": self.tokenizer.__class__.__name__,
+            "tokenizer_has_chat_template": (
+                getattr(self.tokenizer, "chat_template", None)
+                is not None
+            ),
 
             "model_architecture": self.model.__class__.__name__,
             "model_config_class": self.model.config.__class__.__name__,
