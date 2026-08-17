@@ -3,77 +3,70 @@
   "split": null,
   "version": 1,
   "ids": [
-    "test_170",
     "train_1295",
     "train_1310",
     "train_1791",
     "train_2152",
+    "train_2166",
     "train_3112",
     "train_3758",
     "train_584",
     "train_744",
     "train_912",
-    "test_757",
-    "test_835",
     "train_1273",
-    "train_1876",
-    "train_2059",
-    "train_2253",
-    "train_2401",
-    "train_2988",
+    "train_1716",
+    "train_2276",
+    "train_2584",
+    "train_26",
+    "train_2787",
     "train_3113",
+    "train_3126",
     "train_3456",
     "train_375",
-    "train_4467",
-    "train_458",
-    "train_569",
+    "train_3786",
+    "train_4139",
+    "train_4464",
+    "train_4532",
+    "train_4597",
     "train_712",
-    "train_767",
-    "train_913",
+    "train_938",
     "val_199",
-    "val_243",
     "val_352",
-    "test_128",
-    "test_2",
-    "test_279",
-    "test_405",
-    "test_434",
-    "test_436",
-    "test_446",
-    "test_461",
-    "test_499",
-    "test_581",
-    "test_611",
-    "test_633",
-    "test_69",
-    "test_743",
-    "test_766",
-    "test_895",
-    "test_929",
-    "test_936",
-    "test_964",
-    "test_981",
+    "val_91",
+    "train_1143",
     "train_1307",
     "train_1575",
     "train_1805",
+    "train_1907",
     "train_2006",
     "train_204",
     "train_2169",
     "train_2185",
     "train_2187",
     "train_2211",
+    "train_2404",
+    "train_2577",
+    "train_260",
     "train_2656",
     "train_2757",
+    "train_2962",
+    "train_3100",
     "train_3108",
     "train_3271",
+    "train_3286",
     "train_3458",
     "train_3509",
+    "train_355",
     "train_3679",
     "train_4042",
     "train_4089",
     "train_4158",
+    "train_4334",
     "train_4375",
+    "train_4398",
     "train_4562",
+    "train_520",
+    "train_53",
     "train_542",
     "train_645",
     "train_759",
@@ -81,8 +74,15 @@
     "train_839",
     "train_871",
     "train_898",
+    "train_94",
     "val_142",
-    "val_189"
+    "val_150",
+    "val_189",
+    "val_247",
+    "val_293",
+    "val_428",
+    "val_484",
+    "val_8"
   ],
   "metadata": {
     "builder": "BenchmarkBuilder",
@@ -91,7 +91,7 @@
     "selected_size": 80,
     "difficulty_summary": {
       "dataset": "reclor",
-      "total_pool_size": 6138,
+      "total_pool_size": 5138,
       "proxy_kind": "fixed_split",
       "proxy_field_used": "external_csv_bucket",
       "selection_strategy": "fixed_external_split",
@@ -99,7 +99,7 @@
         "easy": 10,
         "medium": 20,
         "hard": 50,
-        "unmatched": 6058
+        "unmatched": 5058
       },
       "category_histogram": {},
       "proxy_min": null,
@@ -108,21 +108,10 @@
       "field_missing": true,
       "notes": [
         "Question id not present in the fixed-split CSV (reclor_final_split_10_20_50.csv); not part of the oracle-filtered benchmark selection.",
-        "6058 question(s) had no entry in the fixed-split CSV and were excluded from the bucket counts."
+        "5058 question(s) had no entry in the fixed-split CSV and were excluded from the bucket counts."
       ]
     },
     "selected_observations": [
-      {
-        "question_id": "test_170",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "easy",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
       {
         "question_id": "train_1295",
         "dataset": "reclor",
@@ -158,6 +147,17 @@
       },
       {
         "question_id": "train_2152",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "easy",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_2166",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -223,28 +223,6 @@
         "notes": []
       },
       {
-        "question_id": "test_757",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "medium",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_835",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "medium",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
         "question_id": "train_1273",
         "dataset": "reclor",
         "split": "train",
@@ -256,7 +234,7 @@
         "notes": []
       },
       {
-        "question_id": "train_1876",
+        "question_id": "train_1716",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -267,7 +245,7 @@
         "notes": []
       },
       {
-        "question_id": "train_2059",
+        "question_id": "train_2276",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -278,7 +256,7 @@
         "notes": []
       },
       {
-        "question_id": "train_2253",
+        "question_id": "train_2584",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -289,7 +267,7 @@
         "notes": []
       },
       {
-        "question_id": "train_2401",
+        "question_id": "train_26",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -300,7 +278,7 @@
         "notes": []
       },
       {
-        "question_id": "train_2988",
+        "question_id": "train_2787",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -312,6 +290,17 @@
       },
       {
         "question_id": "train_3113",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_3126",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -344,7 +333,7 @@
         "notes": []
       },
       {
-        "question_id": "train_4467",
+        "question_id": "train_3786",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -355,7 +344,7 @@
         "notes": []
       },
       {
-        "question_id": "train_458",
+        "question_id": "train_4139",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -366,7 +355,29 @@
         "notes": []
       },
       {
-        "question_id": "train_569",
+        "question_id": "train_4464",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_4532",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "medium",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_4597",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -388,18 +399,7 @@
         "notes": []
       },
       {
-        "question_id": "train_767",
-        "dataset": "reclor",
-        "split": "train",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "medium",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "train_913",
+        "question_id": "train_938",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -421,17 +421,6 @@
         "notes": []
       },
       {
-        "question_id": "val_243",
-        "dataset": "reclor",
-        "split": "validation",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "medium",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
         "question_id": "val_352",
         "dataset": "reclor",
         "split": "validation",
@@ -443,218 +432,20 @@
         "notes": []
       },
       {
-        "question_id": "test_128",
+        "question_id": "val_91",
         "dataset": "reclor",
-        "split": "test",
+        "split": "validation",
         "proxy_kind": "fixed_split",
         "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
+        "proxy_value": "medium",
         "secondary_value": null,
         "field_missing": false,
         "notes": []
       },
       {
-        "question_id": "test_2",
+        "question_id": "train_1143",
         "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_279",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_405",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_434",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_436",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_446",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_461",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_499",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_581",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_611",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_633",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_69",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_743",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_766",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_895",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_929",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_936",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_964",
-        "dataset": "reclor",
-        "split": "test",
-        "proxy_kind": "fixed_split",
-        "proxy_field_used": "external_csv_bucket",
-        "proxy_value": "hard",
-        "secondary_value": null,
-        "field_missing": false,
-        "notes": []
-      },
-      {
-        "question_id": "test_981",
-        "dataset": "reclor",
-        "split": "test",
+        "split": "train",
         "proxy_kind": "fixed_split",
         "proxy_field_used": "external_csv_bucket",
         "proxy_value": "hard",
@@ -686,6 +477,17 @@
       },
       {
         "question_id": "train_1805",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_1907",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -762,6 +564,39 @@
         "notes": []
       },
       {
+        "question_id": "train_2404",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_2577",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_260",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "train_2656",
         "dataset": "reclor",
         "split": "train",
@@ -774,6 +609,28 @@
       },
       {
         "question_id": "train_2757",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_2962",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_3100",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -806,6 +663,17 @@
         "notes": []
       },
       {
+        "question_id": "train_3286",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "train_3458",
         "dataset": "reclor",
         "split": "train",
@@ -818,6 +686,17 @@
       },
       {
         "question_id": "train_3509",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_355",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -872,6 +751,17 @@
         "notes": []
       },
       {
+        "question_id": "train_4334",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "train_4375",
         "dataset": "reclor",
         "split": "train",
@@ -883,7 +773,40 @@
         "notes": []
       },
       {
+        "question_id": "train_4398",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "train_4562",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_520",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "train_53",
         "dataset": "reclor",
         "split": "train",
         "proxy_kind": "fixed_split",
@@ -971,6 +894,17 @@
         "notes": []
       },
       {
+        "question_id": "train_94",
+        "dataset": "reclor",
+        "split": "train",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "val_142",
         "dataset": "reclor",
         "split": "validation",
@@ -982,7 +916,73 @@
         "notes": []
       },
       {
+        "question_id": "val_150",
+        "dataset": "reclor",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
         "question_id": "val_189",
+        "dataset": "reclor",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "val_247",
+        "dataset": "reclor",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "val_293",
+        "dataset": "reclor",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "val_428",
+        "dataset": "reclor",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "val_484",
+        "dataset": "reclor",
+        "split": "validation",
+        "proxy_kind": "fixed_split",
+        "proxy_field_used": "external_csv_bucket",
+        "proxy_value": "hard",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "val_8",
         "dataset": "reclor",
         "split": "validation",
         "proxy_kind": "fixed_split",

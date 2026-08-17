@@ -22,11 +22,18 @@ class ReClorDataset(BaseDataset):
 
     HF_DATASET = "sxiong/ReClor"
 
-    # Splits actually present in the oracle-filtered candidate pool /
-    # the final difficulty-split CSV. Loaded by default (split=None)
-    # so that .load() always has everything the CSV's ids could refer
-    # to, without callers needing to know to call a separate method.
-    POOL_SPLITS = ["train", "validation", "test"]
+    # "test" deliberately excluded: ReClor's test split has label=-1
+    # for every item (hidden/placeholder gold answers, standard
+    # practice so the split can be used for leaderboard submission
+    # rather than local scoring). Confirmed empirically: all 36
+    # test-split items in the oracle-filtering candidate pool showed
+    # gold_answer='D' -- not because D happened to be correct 36/36
+    # times, but because two different pieces of downstream code
+    # mishandled label=-1 in two different ways (chr(65 + -1) = '@'
+    # here; Python's letters[-1] negative-index wraparound produced a
+    # constant 'D' in an earlier pipeline stage). Only train and
+    # validation have real, usable labels.
+    POOL_SPLITS = ["train", "validation"]
 
     DIFFICULTY_SPLIT_CSV = "reclor_final_split_10_20_50.csv"
 
@@ -35,9 +42,13 @@ class ReClorDataset(BaseDataset):
         split: str | None = None,
     ) -> None:
 
-        # None (the default) means "load every pool split combined".
-        # Pass an explicit split (e.g. "validation") to load just that
-        # one split, matching the old single-split behavior.
+        # None (the default) means "load every pool split combined"
+        # (train + validation only -- see POOL_SPLITS). Pass an
+        # explicit split to load just that one; passing "test" is
+        # allowed but every returned Question will have label=-1
+        # filtered out by _build_question, so it will yield nothing
+        # usable -- there is no way to get real ReClor test-split
+        # labels from this dataset.
         self.split = split
         self._questions: list[Question] | None = None
 
@@ -46,9 +57,20 @@ class ReClorDataset(BaseDataset):
         sample: dict,
         split: str,
         index: int,
-    ) -> Question:
-        choices = sample["answers"]
+    ) -> Question | None:
+
         label = int(sample["label"])
+
+        # Defensive guard: label=-1 means no real gold answer is
+        # available for this item (see POOL_SPLITS note above). Skip
+        # it rather than silently producing a bogus answer -- this
+        # should only ever trigger for split="test" (excluded by
+        # default already), but guards against any unexpected
+        # invalid-label items surfacing in train/validation too.
+        if label < 0:
+            return None
+
+        choices = sample["answers"]
         question_text = (
             sample["context"]
             + "\n\n"
@@ -95,19 +117,29 @@ class ReClorDataset(BaseDataset):
         )
 
         questions: list[Question] = []
+        skipped_invalid_label = 0
+
         for split in splits_to_load:
             dataset = load_dataset(
                 self.HF_DATASET,
                 split=split,
             )
             for index, sample in enumerate(dataset):
-                questions.append(
-                    self._build_question(
-                        sample,
-                        split,
-                        index,
-                    )
+                question = self._build_question(
+                    sample,
+                    split,
+                    index,
                 )
+                if question is None:
+                    skipped_invalid_label += 1
+                    continue
+                questions.append(question)
+
+        if skipped_invalid_label:
+            print(
+                f"ReClorDataset: skipped {skipped_invalid_label} "
+                "item(s) with label=-1 (no usable gold answer)."
+            )
 
         self._questions = questions
         return questions
