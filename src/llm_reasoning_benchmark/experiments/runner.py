@@ -5,12 +5,17 @@ Experiment runner.
 from __future__ import annotations
 
 import time
+from unittest import result
 
 from .experiment_example import ExperimentExample
 from ..data.question import Question
 from ..experiments.experiment_result import ExperimentResult
 from ..experiments.progress import Progress
 from ..inference.single import SingleInferenceRunner
+from datetime import datetime, timezone
+from ..logging import (
+    ReproducibilityLogger,
+)
 
 from ..utils.reproducibility import set_global_seed
 
@@ -46,7 +51,9 @@ class ExperimentRunner:
         stored in the runner.
         """
 
-        seed = self.metadata.get("random_seed", 42)
+        runner_metadata = getattr(self, "metadata", {})
+
+        seed = runner_metadata.get("random_seed", 42)
 
         set_global_seed(
             int(seed)
@@ -104,6 +111,12 @@ class ExperimentRunner:
                 self.metadata
             )
 
+        execution_started_at = (
+            datetime.now(
+                timezone.utc
+            ).isoformat()
+        )
+
         start = time.perf_counter()
 
         for question in questions:
@@ -127,8 +140,36 @@ class ExperimentRunner:
             end - start
         )
 
+        execution_finished_at = (
+            datetime.now(
+                timezone.utc
+            ).isoformat()
+        )
+
+        result.metadata[
+            "execution_started_at"
+        ] = execution_started_at
+
+        result.metadata[
+            "execution_finished_at"
+        ] = execution_finished_at
+
+        result.metadata[
+            "execution_timestamp"
+        ] = execution_started_at
+
         result.metadata["examples"] = (
             progress.total
+        )
+
+        log_path = ReproducibilityLogger().log(
+            result
+        )
+
+        result.metadata[
+            "reproducibility_log"
+        ] = str(
+            log_path
         )
 
         return result

@@ -42,9 +42,20 @@ class ProofWriterDataset(BaseDataset):
             split=self.split,
         )
 
-        questions = []
+        questions: list[Question] = []
 
         for sample in dataset:
+
+            sample_id = str(
+                sample["id"]
+            )
+
+            # In tasksource/proofwriter, the current Hugging Face
+            # schema does not expose OWA/CWA as a dedicated field.
+            # The world-assumption marker is encoded in the example ID,
+            # e.g. "...-OWA-D0-..." or "...-CWA-D0-...".
+            if "-OWA-" not in sample_id.upper():
+                continue
 
             prompt = (
                 "Context:\n"
@@ -59,9 +70,8 @@ class ProofWriterDataset(BaseDataset):
             )
 
             questions.append(
-
                 Question(
-                    id=sample["id"],
+                    id=sample_id,
                     dataset="proofwriter",
                     split=self.split,
                     task="logical_reasoning",
@@ -75,13 +85,19 @@ class ProofWriterDataset(BaseDataset):
                         "proof_length": sample["QLen"],
                         "proofs": sample["allProofs"],
                         "configuration": sample["config"],
+                        "world_assumption": "OWA",
                     },
                 )
-
             )
 
         self._questions = questions
 
+        if not questions:
+            raise ValueError(
+                f"No OWA ProofWriter questions were loaded "
+                f"for split={self.split!r}."
+            )
+        
         return questions
 
     def sample(

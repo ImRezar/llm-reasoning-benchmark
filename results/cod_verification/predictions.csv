@@ -1,7 +1,0 @@
-question_id,dataset,split,task,gold_answer,predicted_answer,correct,latency,input_tokens,output_tokens,prompting_strategy,inference_strategy,bot_similarity,bot_distillation,bot_instantiation,bot_template,metadata
-AttNeg-OWA-D3-391,proofwriter,validation,logical_reasoning,Unknown,,False,1.6723705003969371,236,512,cod,single,,,,,{}
-AttNeg-OWA-D1-865,proofwriter,validation,logical_reasoning,Unknown,,False,1.3853454999625683,202,512,cod,single,,,,,{}
-AttNoneg-OWA-D3-645,proofwriter,validation,logical_reasoning,Unknown,,False,1.4160182001069188,218,512,cod,single,,,,,{}
-RelNeg-OWA-D2-367,proofwriter,validation,logical_reasoning,Unknown,,False,1.4124608999118209,247,512,cod,single,,,,,{}
-RelNeg-OWA-D3-224,proofwriter,validation,logical_reasoning,Unknown,,False,1.0788775002583861,242,512,cod,single,,,,,{}
-RelNoneg-OWA-D0-4259,proofwriter,validation,logical_reasoning,Unknown,,False,0.9968448998406529,205,512,cod,single,,,,,{}

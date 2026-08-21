@@ -27,6 +27,8 @@ class GenerationConfig:
     # Used by self-consistency
     num_samples: int = 1
 
+    enable_thinking: bool = False
+
     def __post_init__(self) -> None:
         """
         Guard against self-consistency being silently degraded to a

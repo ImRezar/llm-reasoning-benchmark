@@ -17,11 +17,15 @@ from ..generation_result import GenerationResult
 from ..interface import BaseModel
 from ...parsing import DefaultAnswerParser
 
+from transformers import BitsAndBytesConfig 
+
 from transformers import set_seed
 import platform
 import transformers
 import os
 from huggingface_hub import model_info
+import logging
+import gc
 
 class TransformersModel(BaseModel):
     """
@@ -33,10 +37,13 @@ class TransformersModel(BaseModel):
         model_name: str,
         dataset: str | None = None,
         revision: str = "main",
+        cleanup_every_n_calls: int = 20
     ) -> None:
 
-        self.model_name = model_name
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
 
+        self.model_name = model_name
         self.revision = revision
 
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -44,18 +51,28 @@ class TransformersModel(BaseModel):
             revision=revision,
         )
 
+        bnb_config = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_use_double_quant=True,
+        )
+
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
             revision=revision,
+            quantization_config=bnb_config,
+            device_map="auto",
+            torch_dtype=torch.bfloat16,
+            low_cpu_mem_usage=True,
         )
 
-        self.device = (
-            torch.device("cuda")
-            if torch.cuda.is_available()
-            else torch.device("cpu")
-        )
-
-        self.model.to(self.device)
+        # device_map="auto" places the model itself; self.device now needs
+        # to reflect where its parameters actually live, for correctly
+        # placing input tensors. Do NOT call self.model.to(self.device)
+        # after this -- calling .to() again on an accelerate-dispatched,
+        # quantized model is redundant at best, and can error.
+        self.device = next(self.model.parameters()).device
 
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
@@ -66,6 +83,9 @@ class TransformersModel(BaseModel):
             else None
         )
 
+        self._generate_call_count = 0
+        self._cleanup_every_n_calls = 20 # new constructor param, default 20
+
     @property
     def name(self) -> str:
         return self.model_name
@@ -73,6 +93,7 @@ class TransformersModel(BaseModel):
     def _build_model_inputs(
         self,
         prompt: str,
+        config: GenerationConfig
     ) -> tuple[dict, bool]:
         """
         Build model inputs from the raw strategy-built prompt,
@@ -117,6 +138,7 @@ class TransformersModel(BaseModel):
             add_generation_prompt=True,
             return_tensors="pt",
             return_dict=True,
+            enable_thinking=config.enable_thinking
         )
 
         return inputs, True
@@ -138,8 +160,11 @@ class TransformersModel(BaseModel):
 
         start = time.perf_counter()
 
-        inputs, used_chat_template = self._build_model_inputs(
-            prompt
+        inputs, used_chat_template = self._build_model_inputs(prompt, config)
+
+        formatted_prompt_text = self.tokenizer.decode(
+            inputs["input_ids"][0],
+            skip_special_tokens=False,
         )
 
         inputs = {
@@ -149,12 +174,7 @@ class TransformersModel(BaseModel):
 
         input_token_count = inputs["input_ids"].shape[1]
 
-        formatted_prompt_text = self.tokenizer.decode(
-            inputs["input_ids"][0],
-            skip_special_tokens=False,
-        )
-
-        with torch.no_grad():
+        with torch.inference_mode():
 
             outputs = self.model.generate(
                 **inputs,
@@ -214,6 +234,12 @@ class TransformersModel(BaseModel):
             used_chat_template
         )
         result.metadata["truncated"] = truncated
+
+        self._generate_call_count += 1
+        if self._generate_call_count % self._cleanup_every_n_calls == 0:
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
         return result
 

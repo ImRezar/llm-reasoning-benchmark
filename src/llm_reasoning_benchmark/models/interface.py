@@ -9,6 +9,8 @@ from abc import ABC, abstractmethod
 from .generation_config import GenerationConfig
 from .generation_result import GenerationResult
 
+from dataclasses import replace
+
 
 class BaseModel(ABC):
     """
@@ -31,7 +33,7 @@ class BaseModel(ABC):
         """
         Generate one response.
         """
-
+     ### Here is generate_many()
     def generate_many(
         self,
         prompt: str,
@@ -42,6 +44,9 @@ class BaseModel(ABC):
         """
 
         return [
-            self.generate(prompt, config)
-            for _ in range(config.num_samples)
+            self.generate(
+                prompt,
+                replace(config, random_seed=config.random_seed + i),
+            )
+            for i in range(config.num_samples)
         ]

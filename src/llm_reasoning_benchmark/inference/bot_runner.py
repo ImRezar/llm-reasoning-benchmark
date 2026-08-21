@@ -4,6 +4,8 @@ Buffer-of-Thought inference runner.
 
 from __future__ import annotations
 
+from llm_reasoning_benchmark.prompting.buffer_of_thought.embeddings.sentence_transformer import SentenceTransformerEmbeddingBackend
+
 from ..data.question import Question
 from ..models import (
     BaseModel,
@@ -49,7 +51,7 @@ class BufferOfThoughtRunner:
 
         retriever = TemplateRetriever(
             templates=templates,
-            embedding_backend=DummyEmbeddingBackend(),
+            embedding_backend=SentenceTransformerEmbeddingBackend(),
             similarity_threshold=0.6,
             top_k=1,
         )

@@ -59,6 +59,11 @@ class ResultSerializer:
     ) -> None:
 
         data = {
+            "experiment_id": (
+                experiment.metadata.get(
+                    "experiment_id"
+                )
+            ),
             "dataset": experiment.dataset,
             "split": experiment.split,
             "model": experiment.model,
@@ -127,6 +132,11 @@ class ResultSerializer:
     ) -> None:
 
         data = {
+            "experiment_id": (
+                experiment.metadata.get(
+                    "experiment_id"
+                )
+            ),
             "dataset": experiment.dataset,
             "split": experiment.split,
             "model": experiment.model,
@@ -278,6 +288,7 @@ class ResultSerializer:
 
             writer.writerow(
                 [
+                    "experiment_id",
                     "question_id",
                     "dataset",
                     "split",
@@ -311,6 +322,9 @@ class ResultSerializer:
 
                 writer.writerow(
                     [
+                        experiment.metadata.get(
+                            "experiment_id"
+                        ),
                         example.question.id,
                         example.question.dataset,
                         example.question.split,
@@ -395,6 +409,11 @@ class ResultSerializer:
 
                 
                 record = {
+                        "experiment_id": (
+                            experiment.metadata.get(
+                                "experiment_id"
+                            )
+                        ),
                         "question_id": question.id,
                         "dataset": question.dataset,
                         "split": question.split,
@@ -408,9 +427,10 @@ class ResultSerializer:
                         "reasoning_trace": generation.reasoning_trace,
                         "parsed_answer": generation.parsed_answer,
 
-                        "correct": (
-                            question.answer
-                            == generation.parsed_answer
+                        "correct": answers_match(
+                            question.answer,
+                            generation.parsed_answer,
+                            question.dataset,
                         ),
 
                         "latency_seconds": generation.latency,

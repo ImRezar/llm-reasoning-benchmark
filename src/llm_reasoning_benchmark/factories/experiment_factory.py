@@ -3,6 +3,7 @@ Experiment factory.
 """
 
 from __future__ import annotations
+import uuid
 
 from ..config import ExperimentConfig
 from ..inference.registry import INFERENCE_REGISTRY
@@ -43,6 +44,10 @@ class ExperimentFactory:
             raise ValueError(
                 "ExperimentConfig.questions cannot be empty."
             )
+        
+        experiment_id = str(
+            uuid.uuid4()
+        )
 
         if (
             config.inference_strategy in SELF_CONSISTENCY_STRATEGIES
@@ -113,12 +118,13 @@ class ExperimentFactory:
         )
 
         runner.metadata = {
+            "experiment_id": experiment_id,
+
             "temperature": config.generation.temperature,
             "top_p": config.generation.top_p,
             "max_new_tokens": config.generation.max_new_tokens,
             "do_sample": config.generation.do_sample,
             "num_samples": config.generation.num_samples,
-            "random_seed": config.generation.random_seed,
 
             "random_seed": config.generation.random_seed,
             "deterministic": config.generation.deterministic,
@@ -136,6 +142,9 @@ class ExperimentFactory:
             ],
             
             "model_metadata": model.metadata,
+
+            "config_file": config.config_file,
+            "prompt_version": config.prompt_version,
         }
 
         return runner

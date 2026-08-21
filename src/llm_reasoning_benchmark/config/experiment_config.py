@@ -32,3 +32,7 @@ class ExperimentConfig:
     generation: GenerationConfig
     
     dataset: type | str | None = None
+
+    config_file: str | None = None
+
+    prompt_version: str | None = None

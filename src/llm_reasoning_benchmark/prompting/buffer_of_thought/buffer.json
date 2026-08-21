@@ -1,12 +1,137 @@
 [
   {
-    "description": "Applies to narrative word problems that describe a sequence of additions, subtractions, or simple multiplicative operations on one or more named quantities (e.g., items gained, spent, given away, combined) and ask for a final resulting amount after all operations are applied in order.",
-    "template": "Task Type: Multi-step arithmetic word problem with sequential quantity changes.\nApplies When: The problem describes one or more starting quantities that change over a sequence of narrated events (purchases, gifts, losses, combinations), and asks for a final quantity.\nSolution Strategy: Track each named quantity as a running value and update it operation-by-operation in the exact order events are narrated, rather than trying to combine all operations into one expression at once.\nTemplate:\n1. List every named quantity mentioned in the problem and its starting value (0 if not explicitly given).\n2. Read the narrative in order and, for each event, identify: (a) which quantity it affects, (b) whether it increases or decreases that quantity, and (c) the amount of change.\n3. Update the running value of the affected quantity immediately after processing each event, before moving to the next.\n4. After processing all events, identify which quantity (or combination of quantities, e.g. a sum or difference) the question is actually asking for.\n5. Compute that final requested value from the updated running totals.\n6. State the final numeric answer, double-checking that units match what was asked (e.g., total items, money, or people).",
+    "description": "Applies to arithmetic word problems that involve calculating the new balance on a credit card after a series of transactions, including returns and discounted purchases.",
+    "template": "1. Identify the initial balance on the credit card. 2. Calculate the balance after returning an item by subtracting the item's cost from the initial balance. 3. Calculate the discounted price for each new purchase by applying the discount percentage to the original price. 4. Sum the discounted prices of all new purchases to find the total cost of the new purchases. 5. Add the total cost of the new purchases to the balance after the return to find the new credit card balance. 6. State the final credit card balance.",
     "category": "math.arithmetic_word_problem"
   },
   {
-    "description": "Applies to word problems involving rates (speed, price-per-unit, work-per-time), ratios, or explicit comparisons between two or more entities' quantities (e.g., 'twice as many', 'X more than Y'), where the answer requires first setting up a relationship between quantities before computing.",
-    "template": "Task Type: Rate/ratio/comparison word problem.\nApplies When: The problem defines a relationship between quantities (a rate such as units-per-time or price-per-item, a ratio, or a comparison like 'A has k times as many as B' or 'A has n more/fewer than B') and asks for a derived value.\nSolution Strategy: Explicitly name each entity's quantity as a variable, translate every comparison or rate statement in the problem into an equation or expression relating those variables, then solve the resulting small system before computing the final requested value.\nTemplate:\n1. Assign a variable to each distinct entity or unknown quantity mentioned.\n2. Translate each rate, ratio, or comparison sentence into an explicit equation (e.g., 'A is twice B' -> A = 2*B; 'a widgets per hour for h hours' -> total = a*h).\n3. Identify the target quantity the question asks for, and express it in terms of the variables already defined.\n4. Substitute known values and solve the equation(s) step by step, showing each algebraic simplification.\n5. Compute the final numeric value and verify it satisfies all original relationship statements.\n6. State the final answer with correct units.",
+    "description": "Applies to problems that present a scenario with a logical discrepancy and asks which statement most helps resolve it by addressing the underlying mechanism or behavior.",
+    "template": "Task Type: Argumentative reading comprehension resolution.\nApplies When: The problem presents a scenario with a logical discrepancy and provides several answer choices, exactly one of which best resolves the discrepancy by addressing the underlying mechanism or behavior.\nSolution Strategy: Identify the central scenario, recognize the discrepancy, list the answer choices, evaluate each choice's potential to resolve the discrepancy, eliminate choices that do not logically resolve the discrepancy, select the choice that most logically resolves the discrepancy, and state the selected choice as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to symbolic derivation problems that involve simplifying exponential equations to find the value of a variable.",
+    "template": "1. Rewrite the right side of the equation as a power of the base on the left side. 2. Simplify the equation by equating the exponents. 3. Solve for the variable by isolating it on one side of the equation. 4. Compute the value of the variable. 5. State the final answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to problems that require identifying the unstated assumption(s) on which an argument depends, typically in the context of reading comprehension or logical reasoning.",
+    "template": "Task Type: Identifying unstated assumptions in an argument.\nApplies When: The problem presents an argument and asks for the unstated assumption(s) that the argument relies on.\nSolution Strategy: Explicitly identify the unstated assumption(s) that the argument depends on, ensuring that each assumption is necessary for the argument to hold true.\nTemplate:\n1. Carefully read the argument to understand its structure and the conclusion it aims to reach.\n2. Identify the unstated assumption(s) that are necessary for the argument to be valid.\n3. Verify that each identified assumption is indeed necessary for the argument to hold true.\n4. State the identified assumption(s) clearly and concisely.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to the same rule-and-fact deductive reasoning problems as forward and backward chaining, but as an efficiency-oriented strategy that searches shallow (low-depth) derivations first before attempting deeper multi-step chains, useful when the required proof depth is not known in advance.",
+    "template": "Task Type: Iterative-deepening deductive search.\nApplies When: The proof depth needed to resolve the query is not known ahead of time, and committing immediately to a full exhaustive forward chain or a deep backward search would waste effort on problems that are actually resolvable in one or two steps.\nSolution Strategy: Attempt to resolve the query at increasing depth limits (first check depth 0, i.e. a direct fact match; then depth 1, i.e. one rule application; then depth 2; and so on), stopping as soon as a depth succeeds, only escalating to deeper search when a shallower attempt fails to resolve the query.\nTemplate:\n1. Set the current depth limit to 0 (direct fact match only).\n2. Attempt to resolve the target query using only derivations up to the current depth limit.\n3. If resolved (True or False derived), stop and report that answer along with the depth at which it was found.\n4. If not resolved, increase the depth limit by one step and repeat from step 2.\n5. If a known maximum depth for the problem is reached without resolving the query, conclude Unknown (open-world) or False by negation-as-failure (closed-world), per the problem's stated convention.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to symbolic derivation problems that involve simplifying trigonometric expressions using basic trigonometric identities.",
+    "template": "1. Convert each trigonometric function in the expression to its sine and cosine equivalents. 2. Simplify the expression by combining like terms and applying basic algebraic manipulations. 3. Use trigonometric identities to further simplify the expression. 4. Check the final result to ensure it is in the simplest form.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to yes/no strategy questions phrased hypothetically or counterfactually (e.g. 'if X had been different, would Y have happened'), requiring reasoning about a changed precondition rather than the actual, factual state of the world.",
+    "template": "Task Type: Counterfactual/hypothetical implicit reasoning.\nApplies When: The question explicitly or implicitly asks about a scenario where some precondition is changed from its actual, factual state, and asks what would follow under that changed precondition.\nSolution Strategy: Explicitly separate the actual factual state of the world from the hypothetical changed precondition, then reason forward from the changed precondition using the same causal/factual relationships that hold in reality, rather than accidentally answering based on the real, unchanged state of the world.\nTemplate:\n1. Identify the actual, factual state of the relevant precondition in the real world.\n2. Identify exactly how the question's hypothetical changes that precondition.\n3. Recall the causal or factual relationship that would normally connect that precondition to the outcome being asked about.\n4. Apply that same relationship to the CHANGED precondition (not the real one) to determine the hypothetical outcome.\n5. State the final Yes/No answer strictly with respect to the hypothetical scenario, not the real one.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to factual lookup questions that ask whether a general statement about a group of entities is true or false, by evaluating the definition and applicability of key terms in the statement.",
+    "template": "1. Identify the general statement or claim being evaluated. 2. Determine the definition or meaning of the key term(s) in the statement. 3. Assess whether the definition applies to the entity or group mentioned in the statement. 4. Based on the definition and the entity's characteristics, decide whether the statement is true or false. 5. State the final answer (True or False).",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the total value of a collection of coins by summing their individual values.",
+    "template": "1. Identify the value of each type of coin in the collection. 2. Calculate the total value of each type of coin by multiplying the number of coins by the value of each coin. 3. Sum the total values of all types of coins to find the total amount of money.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the total distance around a rectangular shape and then determining the time it takes to traverse that distance at a given speed.",
+    "template": "Task Type: Arithmetic word problem involving perimeter calculation and time determination.\nApplies When: The problem involves calculating the perimeter of a rectangle and determining the time it takes to walk that perimeter at a given speed.\nSolution Strategy: Calculate the lengths of the rectangle's sides, sum them to find the total perimeter, and then divide the total perimeter by the walking speed to find the time spent walking.\nTemplate:\n1. Identify the dimensions of the rectangle (length and width).\n2. Calculate the length of the two long sides: L * 2.\n3. Calculate the length of the two short sides: W * 2.\n4. Sum the lengths of the long and short sides to find the total perimeter: (L * 2) + (W * 2).\n5. Divide the total perimeter by the walking speed to find the time spent walking: Total Perimeter / Speed.\n6. State the final time spent walking.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the number of items to remove from a total weight to achieve a specific target weight.",
+    "template": "1. Calculate the total weight of the items to be removed. 2. Determine the remaining weight to be removed after removing the items. 3. Calculate the number of additional items needed to achieve the target weight.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to yes/no strategy questions whose answer depends on a physical or material property of an object or substance (density, hardness, buoyancy, thermal or chemical behavior) rather than a living organism's biological capability, requiring recall of that property before answering.",
+    "template": "Task Type: Material/physical property implicit reasoning.\nApplies When: The question's answer hinges on a physical or material property of an object or substance - e.g. whether it would float, melt, break, or conduct - rather than a living being's biological or anatomical capability.\nSolution Strategy: Identify the specific material(s) or object(s) involved, recall their relevant physical property (density relative to water, melting point, hardness, conductivity), and apply that property directly to answer the yes/no question.\nTemplate:\n1. Identify the specific object(s) or material(s) whose physical behavior the question hinges on.\n2. Identify which physical property is actually relevant (e.g. density/buoyancy, thermal tolerance, hardness, conductivity).\n3. Recall the typical value or behavior of that property for the material(s) in question, using general knowledge.\n4. Compare that property against whatever threshold or condition the question implies (e.g. 'would it float' requires comparing density to water).\n5. State the final Yes/No answer along with the specific physical property that determined it.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to closed-world deductive reasoning problems where anything that cannot be proven true from the given facts and rules is automatically treated as false, without a separate 'Unknown' category - the negation-as-failure convention.",
+    "template": "Task Type: Closed-world negation-as-failure determination (True / False only).\nApplies When: The problem's convention is that a statement is True only if it can be explicitly derived, and is otherwise simply False - there is no Unknown category, unlike the open-world case.\nSolution Strategy: Attempt to derive the target statement via forward or backward chaining; if that attempt fails after exhausting all applicable rules, conclude False directly, without separately trying to derive an explicit negation first.\nTemplate:\n1. Attempt to derive the target statement using the given facts and rules, via forward or backward chaining.\n2. If the statement is derived, the answer is True.\n3. If every avenue of derivation is exhausted (no more rules apply, or no rule's conclusion matches, going backward) without deriving the statement, conclude the answer is False by negation-as-failure - do not search for an explicit negated fact, since none may exist under this convention.\n4. State the final answer, and note which convention (closed-world) justifies concluding False from failure-to-derive rather than from an explicit negation.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to argumentative reading comprehension questions that require evaluating the strength of a given statement in support of a conservationist's argument about the endangerment of a species due to non-native predators.",
+    "template": "1. Identify the key claim of the argument. 2. Evaluate each option to see which one directly supports the claim by showing a lack of adaptation or defense against a specific threat. 3. Select the option that most directly supports the claim. 4. State the selected option as the answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to deductive reasoning questions that require determining the truth value of a statement based on a set of given premises. The solution involves using logical rules to infer the truth value of the statement by applying the premises step-by-step.",
+    "template": "Task Type: Deductive reasoning.\nApplies When: The question asks to determine the truth value of a statement based on a set of given premises.\nSolution Strategy: Use logical rules to infer the truth value of the statement by applying the premises step-by-step.\nTemplate:\n1. Identify the statement to be proven.\n2. List the given premises.\n3. Apply logical rules to derive the truth value of the statement from the premises.\n4. State the final answer.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to problems that ask to identify a statement or scenario that does not conform to a given definition or concept, by evaluating each option against the definition's criteria.",
+    "template": "Task Type: Argumentative reading comprehension for non-conformity to a definition.\nApplies When: The problem provides a definition and a set of statements, asking which one does not fit the definition.\nSolution Strategy: Analyze each statement against the definition's criteria, identifying the one that does not conform.\nTemplate:\n1. Identify the key criteria or characteristics of the definition.\n2. For each statement, determine if it matches the definition's criteria.\n3. Eliminate statements that match the definition's criteria.\n4. The remaining statement is the one that does not conform to the definition.\n5. State the non-conforming statement as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to logic-based argumentative reading comprehension questions that ask to predict the most likely topic to be discussed in an article based on its introduction. The solution involves identifying the central theme and key concepts from the introduction and matching them to the provided answer choices.",
+    "template": "1. Identify the central theme or main topic of the introduction. 2. Analyze the introduction to determine the key concepts and issues it highlights. 3. Match the highlighted concepts and issues to the provided answer choices. 4. Select the answer choice that best aligns with the central theme and key concepts. 5. State the selected answer as the most likely topic to be discussed in the article.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to problems that present a statement and ask for its truth value based on common knowledge or factual information.",
+    "template": "1. Identify the statement to be evaluated. 2. Determine the type of statement. 3. Recall or research common knowledge or facts relevant to the statement. 4. Compare the statement against the known facts. 5. Determine the truth value of the statement based on the comparison. 6. State the final truth value of the statement.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to multiple-choice commonsense questions phrased in the negative, asking which candidate would NOT fit, would NOT be expected, or is explicitly excluded from a described situation, relationship, or location - as opposed to asking which candidate best fits.",
+    "template": "Task Type: Negative/exclusion-based commonsense selection.\nApplies When: The question is phrased to ask which option does NOT belong, would NOT be expected, or should be avoided, rather than which option best fits.\nSolution Strategy: Explicitly invert the framing - for each option, judge whether it WOULD normally fit the situation, then select the option for which that positive fit is weakest or absent, rather than accidentally selecting the best-fitting option by habit.\nTemplate:\n1. Reread the question carefully and confirm it is asking for the option that does NOT fit or is excluded, not the one that does fit.\n2. For each answer choice, judge independently whether it would normally and plausibly fit the described situation or relationship.\n3. Identify the choice(s) that clearly WOULD fit under typical circumstances - these are the ones to eliminate.\n4. Select the remaining choice: the one that would NOT typically fit, or that stands out as excluded or out of place.\n5. State the selected choice as the final answer, and double-check it against the negative/exclusion framing of the original question before finalizing.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to yes/no commonsense questions that state a single claim and ask whether it is true, based on typical everyday facts, without requiring multi-step decomposition into separate sub-questions.",
+    "template": "Task Type: Binary (yes/no) commonsense claim verification.\nApplies When: The question poses a single factual-style claim (e.g., 'Would a typical X be able to Y?') that can be judged largely directly, using one or two pieces of everyday knowledge, rather than needing to be broken into an explicit chain of unrelated sub-facts.\nSolution Strategy: Restate the claim's core assertion precisely, recall the most directly relevant everyday fact(s) that bear on it, and weigh whether that evidence supports or contradicts the claim under typical/default real-world conditions (rather than unusual edge cases), before answering yes or no.\nTemplate:\n1. Restate the claim in your own words as a precise true/false assertion.\n2. Identify the one or two most relevant everyday facts, properties, or typical scenarios that bear directly on this assertion.\n3. Consider whether, under normal/default real-world conditions (not rare exceptions), those facts support or contradict the claim.\n4. If evidence is mixed, weigh which side is true for the typical/common case rather than an edge case.\n5. Decide Yes or No based on which side the evidence favors under typical conditions.\n6. State the final Yes/No answer with a one-line justification.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to logic-based argumentative reading comprehension problems that ask to identify the most plausible explanation for a discrepancy in economic data between two countries.",
+    "template": "1. Identify the key economic indicators and data points provided in the problem. 2. Compare the economic indicators between the two countries to understand the differences. 3. Consider the potential explanations provided in the choices. 4. Evaluate each explanation by checking if it logically accounts for the discrepancy in the economic data. 5. Select the explanation that best explains the discrepancy.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to yes/no questions whose answer requires reasoning through several unstated intermediate facts or sub-questions that are not explicitly mentioned in the question itself, before the final yes/no answer can be determined.",
+    "template": "Task Type: Implicit multi-hop strategy question (yes/no).\nApplies When: The question cannot be answered from a single fact; answering it requires first figuring out what implicit chain of sub-questions or facts would need to be resolved, none of which are stated explicitly in the question.\nSolution Strategy: Explicitly invent and write out the hidden chain of sub-questions that bridge the question to an answerable fact, answer each sub-question independently using general knowledge, and then combine the sub-answers using the logical relationship (AND/OR/comparison) that connects them back to the original yes/no question.\nTemplate:\n1. Identify what final yes/no claim the question is really asking, in your own words.\n2. Break this claim down into an explicit sequence of unstated sub-questions whose answers, once known, would let you determine the final answer (state each sub-question clearly).\n3. Answer each sub-question independently using general/everyday knowledge, one at a time.\n4. Determine the logical relationship connecting the sub-answers to the original question (e.g., the answer is Yes only if ALL sub-answers point one way, or only if a comparison between two sub-answers holds).\n5. Combine the sub-answers via that relationship to reach the final Yes/No conclusion.\n6. State the final answer along with the chain of sub-questions and sub-answers used to reach it.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the total number of goals scored by multiple entities based on given relationships between their scores.",
+    "template": "1. Identify the total quantity T of goals scored by the first entity based on a given percentage and additional goals scored compared to a second entity. 2. Calculate the goals scored by the second entity using the total quantity T of goals scored by the first entity. 3. Identify the additional goals scored by the first entity compared to a third entity. 4. Calculate the goals scored by the third entity using the total quantity T of goals scored by the first entity and the additional goals. 5. Sum the goals scored by all three entities to find the total number of goals scored.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to logic-based questions that require evaluating multiple hypotheses to explain experimental results. The task is to identify which hypothesis best accounts for the finding that subjects who performed best in pattern recognition tasks had the lowest energy expenditure in their brains.",
+    "template": "Task Type: Hypothesis validation for experimental results. Applies When: The problem presents experimental results and asks to select the best hypothesis that explains those results. Solution Strategy: Identify the key relationship between the experimental results and the subjects' abilities or characteristics. Evaluate each hypothesis to determine if it logically explains the relationship identified in step 1. Select the hypothesis that best explains the relationship between the experimental results and the subjects' abilities or characteristics. State the selected hypothesis as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to yes/no strategy questions whose answer depends on knowing a specific historical, cultural, or religious custom or convention, rather than a physical, biological, or straightforwardly causal fact.",
+    "template": "Task Type: Cultural/historical convention reasoning.\nApplies When: The question's answer hinges on knowledge of a specific social custom, historical practice, or religious/cultural convention that was or is followed by a particular group, rather than a universal physical or biological fact.\nSolution Strategy: Identify the specific group, era, or tradition the question concerns, recall the relevant custom or convention associated with that group specifically (not a generic or modern assumption), and apply it directly to answer.\nTemplate:\n1. Identify the specific group, culture, era, or tradition the question is actually asking about.\n2. Recall the specific custom, practice, or convention associated with that group, being careful not to substitute a generic or present-day assumption in its place.\n3. Check whether the scenario described in the question is consistent or inconsistent with that specific custom.\n4. Note any exceptions or variations within the group that might affect the answer.\n5. State the final Yes/No answer, naming the specific custom or convention relied on.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to arithmetic word problems that require calculating the total number of people by summing the number of entities (employees, tour guides, etc.) and additional entities.",
+    "template": "1. Identify the number of groups (G) and the number of entities per group (E).\n2. Calculate the total number of entities (T) by multiplying the number of groups (G) by the number of entities per group (E).\n3. Identify the number of additional entities (A) that are not part of the groups.\n4. Calculate the total number of people (P) by adding the total number of entities (T) and the number of additional entities (A).\n5. State the final total number of people (P) as the answer.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the number of students in a specific class based on given percentages and counts of students in other classes.",
+    "template": "1. Calculate the total number of students in the school by multiplying the number of classes by the number of students per class. 2. Determine the total number of girls in the school by multiplying the total number of students by the percentage of girls. 3. Subtract the number of girls in the first and second classes from the total number of girls to find the number of girls in the third class. 4. Subtract the number of girls in the third class from the total number of students in the third class to find the number of boys in the third class. 5. State the final number of boys in the third class.",
     "category": "math.arithmetic_word_problem"
   },
   {
@@ -15,24 +140,244 @@
     "category": "math.symbolic_derivation"
   },
   {
-    "description": "Applies to mathematics problems (combinatorics, probability, number theory) whose solution requires splitting into distinct, mutually exclusive cases or systematically enumerating possibilities, then combining the per-case results into a final answer.",
-    "template": "Task Type: Case-based enumeration or combinatorial counting.\nApplies When: The problem cannot be solved by a single direct formula because different scenarios, configurations, or value ranges must be handled separately (e.g., counting problems, divisibility/parity cases, geometric configurations with multiple sub-cases).\nSolution Strategy: Partition the problem into an exhaustive, non-overlapping set of cases, solve each case independently using the appropriate counting or algebraic rule, and combine results with the correct operation (sum for mutually exclusive alternatives, product for independent sequential choices).\nTemplate:\n1. Identify the condition or variable that naturally splits the problem into distinct cases (e.g., parity, a specific digit's value, a geometric configuration, presence/absence of a constraint).\n2. List all cases explicitly, and verify they are mutually exclusive and collectively exhaustive (every valid scenario falls into exactly one case).\n3. For each case, solve the resulting sub-problem independently, using direct counting, a combinatorial formula, or symbolic derivation as appropriate.\n4. Combine the per-case results with the correct operation: add results across mutually exclusive cases; multiply across independent sequential choices within a case.\n5. Sanity-check the combined result against a simple bound or a small manual example if possible.\n6. State the final numeric answer.",
+    "description": "Applies to problems that involve identifying the number of prime numbers in a specific row of Pascal's Triangle, given the first two elements of that row.",
+    "template": "1. Identify the first two elements of the specified row in Pascal's Triangle. 2. Calculate the binomial coefficients for the row using the formula $\\binom{n}{k} = \\frac{n!}{k!(n-k)!}$ for each $k$ from 0 to $n$. 3. Check if any of the calculated binomial coefficients are prime numbers. 4. Count the number of prime coefficients. 5. State the total count of prime numbers in the row.",
     "category": "math.symbolic_derivation"
   },
   {
-    "description": "Applies to multiple-choice logical reasoning questions that ask to identify an assumption, weaken an argument, strengthen an argument, or spot a flaw in a short argumentative passage, where the core task is finding the unstated logical gap between the passage's evidence and its conclusion.",
-    "template": "Task Type: Assumption / strengthen / weaken / flaw analysis in a short argument.\nApplies When: The passage presents evidence and a conclusion drawn from it, and the question asks which answer choice serves as an assumption, would strengthen/weaken the argument, or identifies a reasoning flaw.\nSolution Strategy: Separate the passage explicitly into its premises (evidence) and its conclusion, articulate the unstated logical gap or leap between them, and evaluate every answer choice against whether it fills, exploits, closes, or is irrelevant to exactly that gap.\nTemplate:\n1. Read the passage and explicitly separate it into: (a) the premises/evidence stated, and (b) the conclusion being drawn.\n2. Identify the logical gap: what additional unstated claim would be needed for the premises to fully support the conclusion?\n3. Restate this gap as a single clear sentence (the 'missing link').\n4. For each answer choice, determine its relationship to the gap: does it fill it (assumption), make it more/less plausible (strengthen/weaken), or is it irrelevant/off-topic?\n5. Eliminate choices that address a different part of the passage, introduce new unsupported claims, or are true-but-irrelevant to the specific gap identified.\n6. Select the choice whose relationship to the gap best matches what the question asks for (assumption/strengthen/weaken/flaw), and state it as the final answer.",
+    "description": "Applies to rule-and-fact deductive reasoning problems where the given theory includes explicit negative facts (e.g. 'the cow is not big') alongside positive ones, requiring the solver to track both polarities directly rather than assuming everything not stated positively is automatically negative.",
+    "template": "Task Type: Explicit negative-fact tracking.\nApplies When: The theory's fact list contains statements that are explicitly negative, not just positive facts and if-then rules - so a property being 'unmentioned' is different from a property being 'explicitly stated as false'.\nSolution Strategy: Maintain positive and negative facts as two explicitly separate sets from the start, and check both sets (not just the positive one) whenever evaluating a rule condition or the final query, since a rule's condition may specifically require a negative fact to hold.\nTemplate:\n1. Read through the given facts and sort each one into a 'positive facts' set or a 'negative facts' set, based on whether it asserts a property or explicitly denies it.\n2. When checking whether a rule's condition is satisfied, check the relevant clause against whichever set (positive or negative) it actually requires - do not assume an unmentioned property is automatically in the negative set.\n3. Apply rules and add newly derived facts to the correct set (positive or negative) based on what the rule's conclusion actually states.\n4. Repeat until no more rules apply, then check the target query against both sets directly.\n5. State the final answer, and if it is False, note explicitly whether that came from an explicit negative fact/derivation or from failure-to-derive (negation-as-failure).",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to problems that require inferring a statement from a given text, where the answer is derived from understanding the main points and implications of the text.",
+    "template": "Task Type: Argumentative reading comprehension.\nApplies When: The problem presents a text and asks for a statement that can be inferred from it.\nSolution Strategy: Identify the main points and implications of the text, then determine which statement logically follows from those points.\nTemplate:\n1. Read the text carefully to understand its main points and implications.\n2. Identify the statement that logically follows from the main points and implications.\n3. Verify that the inferred statement is explicitly stated or implied by the text.\n4. State the inferred statement.",
     "category": "logic.argumentative_reading_comprehension"
   },
   {
-    "description": "Applies to logical reasoning questions that ask what must be true, what can be inferred, or what the main conclusion of a passage is, without asking to critique or complete an argument's logical gap.",
-    "template": "Task Type: Valid inference / must-be-true / main-point extraction.\nApplies When: The question asks which statement is best supported by, follows logically from, or correctly summarizes the passage, rather than asking to evaluate an argument's assumptions or flaws.\nSolution Strategy: Build an explicit list of only the facts and claims directly stated or logically entailed by the passage, then test each answer choice strictly against that list, rejecting any choice that requires information, degree, or certainty beyond what the passage actually supports.\nTemplate:\n1. List the individual factual claims and relationships explicitly stated in the passage.\n2. Derive any claims that follow directly and necessarily from combining the stated facts (valid entailments only, not plausible-but-unstated assumptions).\n3. If the question asks for the main point, identify which stated claim the other sentences in the passage are evidence for or leading toward.\n4. For each answer choice, check whether it is fully supported by the list from steps 1-2: reject choices that overstate certainty, introduce unsupported comparisons, or require information not given.\n5. Prefer the answer choice that is most directly and narrowly supported, avoiding choices that go further than the passage justifies.\n6. State the selected choice as the final answer.",
+    "description": "Applies to arithmetic word problems that involve tracking the distribution of items among multiple entities to determine the initial quantity of items the original owner had.",
+    "template": "1. Identify the total quantity of items given to the final recipient. 2. Determine the quantity of items the penultimate recipient gave to the final recipient. 3. Calculate the total quantity of items the penultimate recipient had initially. 4. Determine the quantity of items the initial recipient gave to the penultimate recipient. 5. Calculate the total quantity of items the initial recipient had initially. 6. Determine the quantity of items the original owner gave to the initial recipient. 7. Calculate the total quantity of items the original owner had initially.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to logic puzzles that require deductive reasoning to determine the truth value of a given statement based on a set of premises.",
+    "template": "Task Type: Deductive reasoning puzzle. Applies When: The problem presents a statement to be proven and a set of premises. Solution Strategy: Use deductive reasoning to infer intermediate conclusions from the premises, combine them to reach the final conclusion, and verify the conclusion's logical validity.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to questions that require looking up factual information from a given set of options to determine the correct answer.",
+    "template": "1. Identify the question's requirement for factual information. 2. Review the given options to determine which one matches the required information. 3. Select the option that best fits the requirement.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the total time required for all eligible students to try an escape room, given the number of students per grade, the number of students per group, and the duration each group has to try the escape room.",
+    "template": "1. Identify the total number of students eligible to try the escape room by multiplying the number of grades by the fraction of students per grade who are eligible. 2. Determine the number of groups needed by dividing the total number of eligible students by the number of students per group. 3. Calculate the total time required by multiplying the number of groups by the duration each group has to try the escape room. 4. State the final time required for all students to try the escape room.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to questions that ask for the most accurate expression of the main conclusion of an argument presented in a text. The solution requires understanding the argument's structure and identifying the key points that support the conclusion.",
+    "template": "1. Identify the main conclusion of the argument presented in the text. 2. Break down the argument into its key points and supporting evidence. 3. Determine if there are any unstated or overlooked pieces of evidence that could affect the conclusion. 4. Formulate a statement that accurately reflects the main conclusion of the argument, taking into account any overlooked evidence. 5. State the final answer that accurately expresses the main conclusion of the argument.",
     "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to symbolic derivation problems in modular arithmetic where the task is to determine the remainder when the sum of two numbers, each of which has a specific remainder when divided by a given divisor, is divided by the same divisor.",
+    "template": "1. Express each number in terms of its remainder when divided by the divisor, using the form $a = kd + r$. 2. Sum the expressions for each number to get $a + b = (kd + r) + (ld + s)$. 3. Simplify the sum to the form $a + b = (k + l)d + (r + s)$. 4. Determine the remainder when the sum is divided by the divisor by considering the value of $r + s$ modulo $d$. 5. If $r + s$ is less than $d$, the remainder is $r + s$. If $r + s$ is greater than or equal to $d$, subtract $d$ from $r + s$ until the result is less than $d$ to find the remainder. 6. State the remainder as the final answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the average loss over multiple races based on the amounts won and lost in each race.",
+    "template": "1. Identify the amounts won and lost in each race. 2. Calculate the total amount lost by summing the losses from each race. 3. Calculate the total number of races. 4. Divide the total amount lost by the total number of races to find the average loss per race. 5. State the average loss per race as the final answer.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the total cost of purchasing a fleet of items, including the cost of the items themselves, taxes, registration fees, and decoration costs.",
+    "template": "1. Identify the total quantity T of items and the cost per item C. 2. Calculate the total cost of the items: T * C. 3. Identify the tax rate R and calculate the tax on the items: (T * C) * R. 4. Identify the additional cost per item for registration and decoration, and calculate the total additional costs: (T * registration_cost) + (T * decoration_cost). 5. Sum the total cost of the items, the tax, and the additional costs to find the final total cost: (T * C) + ((T * C) * R) + (T * registration_cost) + (T * decoration_cost).",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to symbolic derivation problems that involve finding the number of multiples of a given power of a number that fall within a specified range.",
+    "template": "1. Express the given range in terms of the base number and its powers. 2. Simplify the range to a set of integers. 3. Count the number of integers within the simplified range. 4. State the final count as the answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the total savings from buying multiple items at discounted prices.",
+    "template": "Task Type: Total savings calculation from item discounts.\nApplies When: The problem involves calculating the total savings from buying multiple items at discounted prices.\nSolution Strategy: Calculate the discount for each item, multiply the discount by the quantity of each item, and sum the total discounts to find the overall savings.\nTemplate:\n1. Identify the discount for each item.\n2. Multiply the discount by the quantity of each item to find the total discount for that item.\n3. Sum the total discounts for all items to find the overall savings.\n4. State the overall savings as the final answer.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to arithmetic word problems that require calculating the number of trucks needed to transport a certain quantity of flagstones, given the weight capacity of different types of trucks.",
+    "template": "1. Calculate the total weight of the flagstones (T) using the weight per flagstone (W) and the total number of flagstones (N).\n2. Determine the number of trucks needed for the first half of the flagstones (T/2) by dividing by the weight capacity of Type A trucks (C_A).\n3. Determine the number of trucks needed for the second half of the flagstones (T/2) by dividing by the weight capacity of Type B trucks (C_B).\n4. Sum the number of trucks needed for both halves to find the total number of trucks required.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to open-world deductive reasoning problems where the correct answer may be 'Unknown' rather than strictly True or False, requiring the solver to exhaustively apply all rules to a fixed point before concluding that neither the statement nor its negation can be derived.",
+    "template": "Task Type: Open-world exhaustive-closure determination (True / False / Unknown).\nApplies When: The problem explicitly allows an 'Unknown' answer for statements that can neither be proven nor disproven from the given facts and rules (open-world assumption), rather than assuming anything unproven is automatically false.\nSolution Strategy: Apply every rule repeatedly to the fact set until no rule can add any new fact (a fixed point / full closure), then check the target statement and its negation against that final closure - only after reaching the fixed point is 'Unknown' a valid conclusion.\nTemplate:\n1. Build the full closure: repeatedly apply every rule to the current fact set, adding any newly derivable fact, until an entire pass adds nothing new.\n2. Check whether the target statement appears in this final closure - if so, the answer is True.\n3. Check whether the explicit negation of the target statement appears in this final closure - if so, the answer is False.\n4. Only if neither the statement nor its negation appears anywhere in the full closure, conclude Unknown - do not conclude Unknown from an incomplete or partial derivation attempt.\n5. State the final answer (True/False/Unknown) together with the closure step that justifies it, or the absence of one for Unknown.",
+    "category": "logic.formal_deductive"
   },
   {
     "description": "Applies to problems that provide an explicit set of facts and if-then rules and ask whether a specific statement is true, false, or unknown, where the answer can be found by repeatedly applying rules to known facts to derive new facts.",
     "template": "Task Type: Rule-based deductive entailment via forward chaining.\nApplies When: The problem gives an explicit list of facts (e.g., 'X is Y') and rules (e.g., 'if A then B'), and asks whether a target statement is True, False, or cannot be determined (Unknown).\nSolution Strategy: Maintain an explicit, growing set of known facts, and repeatedly scan the rules for any whose conditions are now fully satisfied by the known facts, adding each rule's conclusion as a new fact, until no more rules apply or the target statement (or its negation) has been derived.\nTemplate:\n1. Write out the full initial set of known facts and the full set of if-then rules exactly as given.\n2. Repeat: scan every rule; if all of its conditions are present in the current fact set and its conclusion is not already present, add the conclusion as a new fact.\n3. Stop this loop when no rule adds any new fact (a fixed point is reached), or as soon as the target statement or its explicit negation appears in the fact set.\n4. If the target statement is now in the fact set, the answer is True. If its explicit negation is in the fact set (and the problem uses a closed-world/negation-as-failure convention, state which), the answer is False.\n5. If neither the target statement nor its negation can be derived after the fixed point is reached, the answer is Unknown/Cannot Be Determined.\n6. State the final True/False/Unknown answer, and briefly list the chain of rule applications that produced it.",
     "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to problems that involve finding the sum of specific terms in an arithmetic progression given the sum of all terms up to a certain point. The solution strategy involves defining two sums, recognizing the difference between them, and combining these to find the desired sum.",
+    "template": "1. Define two sums, $S$ and $T$, where $S$ is the sum of the terms with odd indices and $T$ is the sum of the terms with even indices. 2. Identify the given sum of all terms up to a certain point, $S + T$. 3. Recognize that the difference between $T$ and $S$ is the sum of the common differences. 4. Combine the given sum and the difference to form a new equation. 5. Solve the new equation to find the value of $T$. 6. State the final answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to yes/no strategy questions that require comparing two distinct named entities on a shared quantitative or qualitative dimension (e.g. population, size, speed, price), where both values must be recalled separately before comparing, as distinct from questions specifically comparing time periods or dates.",
+    "template": "Task Type: Comparative magnitude reasoning between two entities.\nApplies When: The question requires comparing two specific, named entities against each other on some shared dimension (size, population, speed, cost, strength) that is not a date or time period.\nSolution Strategy: Recall the relevant magnitude for each of the two entities separately using general knowledge, then explicitly compare the two recalled values against each other (or against whatever relationship the question implies) before answering.\nTemplate:\n1. Identify the two entities being compared and the specific dimension the comparison is on.\n2. Recall the typical or approximate magnitude of entity A on that dimension.\n3. Recall the typical or approximate magnitude of entity B on that dimension, independently.\n4. Explicitly compare the two magnitudes against each other, or against the specific relationship (greater than, sufficient for, capable of) the question implies.\n5. State the final Yes/No answer along with both recalled magnitudes as justification.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to multiple-choice commonsense questions where the correct answer is the opposite, contrasting, or antonymous property/concept relative to a given concept, rather than a similar or associated one.",
+    "template": "Task Type: Antonym/property-contrast selection.\nApplies When: The question asks for a concept, property, or word that CONTRASTS with or is the OPPOSITE of a given concept, rather than one that is similar to or associated with it.\nSolution Strategy: Explicitly identify the key property or dimension the given concept sits on (e.g. size, temperature, speed, formality), then look for the answer choice that sits at the opposite end of that same dimension, rather than a choice that is merely a different but non-contrasting association.\nTemplate:\n1. Identify the given concept and the specific property or dimension the question is asking about (e.g. size, temperature, emotional valence, speed).\n2. For each answer choice, determine where it would sit on that same dimension relative to the given concept.\n3. Eliminate choices that are merely different from the given concept without being its opposite (e.g. an unrelated concept, or a near-synonym).\n4. Select the choice that most directly and specifically contrasts with the given concept on the identified dimension.\n5. State the selected choice as the final answer.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to rule-and-fact deductive reasoning problems where at least one rule has multiple conditions that must ALL hold simultaneously before its conclusion can be applied (a conjunctive antecedent), as opposed to simple single-condition if-then rules.",
+    "template": "Task Type: Conjunctive multi-condition rule application.\nApplies When: A rule's condition is a conjunction of two or more sub-conditions (e.g. 'if X is big AND X is red, then X is dangerous'), so the rule cannot fire until every one of its sub-conditions is independently confirmed.\nSolution Strategy: For each conjunctive rule, check every sub-condition separately against the current fact set before applying the rule's conclusion - a rule with even one unmet sub-condition does not fire, regardless of how many of its other sub-conditions are satisfied.\nTemplate:\n1. List every rule whose condition contains more than one clause joined by 'and'.\n2. For each such rule, check each individual clause against the current fact set separately, marking each as satisfied or not yet satisfied.\n3. Only when every clause of a rule is marked satisfied does that rule's conclusion become a new derivable fact - add it to the fact set.\n4. Repeat across all rules (including newly enabled ones) until no more conjunctive or simple rules can fire.\n5. Check the target statement against the final fact set and state the answer, listing which conjunctive rule(s), if any, were needed.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to logic-based questions that test the understanding of an argument's reasoning process. It asks which principle, if valid, most helps to justify the reasoning presented in an argument about the evolution of a new medium.",
+    "template": "Task Type: Justification of an argument's reasoning. Applies When: The problem presents an argument and asks which principle, if valid, most helps to justify the reasoning presented. Solution Strategy: Identify the key claim or conclusion of the argument presented, then evaluate each provided principle to determine which one most directly supports or explains the reasoning behind the claim. Template: 1. Identify the main claim or conclusion of the argument presented. 2. For each provided principle, assess whether it directly supports or explains the reasoning behind the main claim. 3. Select the principle that most directly supports or explains the reasoning behind the main claim. 4. State the selected principle as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to logic-based questions that require understanding and interpreting a series of statements about entities and their attributes over time, and then determining which statement must be true based on the given information.",
+    "template": "Task Type: Logic-based argumentative reading comprehension.\nApplies When: The problem involves interpreting a series of statements about entities and their attributes over time, and asks for a statement that must be true based on the given information.\nSolution Strategy: Identify the main entities and their relationships described in the problem, analyze the trend statements to understand how each entity's attribute has changed over time, determine the logical implications of these trends on the entities' attributes, evaluate each answer choice to see if it logically follows from the given statements, and select the answer choice that is the only one that must be true based on the logical implications of the given statements.\nTemplate:\n1. Identify the main entities and their relationships described in the problem (e.g., entities A and B, and their attributes X and Y).\n2. Analyze the trend statements to understand how each entity's attribute has changed over time.\n3. Determine the logical implications of these trends on the entities' attributes.\n4. Evaluate each answer choice to see if it logically follows from the given statements.\n5. Select the answer choice that is the only one that must be true based on the logical implications of the given statements.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to commonsense questions that require answering a question by asking and answering a related question, which may not be explicitly stated in the problem.",
+    "template": "Task Type: Implicit multi-hop reasoning. Applies When: The problem requires answering a question by asking and answering a related question, which may not be explicitly stated in the problem. Solution Strategy: Identify the original question and the related question that can be used to answer it. Answer the related question. Use the answer to the related question to determine the answer to the original question. State the final answer.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to rule-and-fact deductive reasoning problems where the target query itself is phrased as a negation (e.g. 'X is not big'), requiring the solver to correctly determine which side (the positive or the negative form) needs to be proven or disproven, rather than defaulting to proving the positive form.",
+    "template": "Task Type: Negated-query deductive entailment.\nApplies When: The question asks about the truth of a negative statement rather than a positive one, so care is needed about exactly what must be derived to answer True, False, or Unknown.\nSolution Strategy: Explicitly rewrite the negated query as its own target statement (not as 'the opposite of the positive form'), then apply the same forward/backward chaining procedure to that explicit target - treating negation as a first-class statement to prove, not as a post-hoc flip of the positive answer.\nTemplate:\n1. Identify the query's stated polarity (is it asking about the positive form or the explicit negative form of the property?).\n2. Rewrite the query as an explicit target statement matching that exact polarity.\n3. Attempt to derive that exact target statement (not its opposite) using the given facts and rules, via forward or backward chaining.\n4. If the exact target statement is derived, the answer is True; if its opposite is derived, the answer is False; if neither can be derived, apply the dataset's stated convention for undecided cases (Unknown under an open-world assumption, or False under a closed-world assumption).\n5. State the final answer, quoting the exact derived statement as justification.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to problems that require evaluating the strength of an argument or conclusion based on given premises, identifying which premise, if true, would weaken or invalidate the argument.",
+    "template": "Task Type: Argumentative reading comprehension. Applies When: The problem presents a conclusion and a set of premises, and asks to identify which premise, if true, would weaken or invalidate the argument. Solution Strategy: Analyze the argument's conclusion and the given premises, then identify which premise, if true, would contradict the conclusion or weaken the argument's logic. Template: 1. Identify the argument's conclusion. 2. List the given premises. 3. Analyze the conclusion and each premise to understand their logical relationship. 4. Identify which premise, if true, would contradict the conclusion or weaken the argument's logic. 5. State the premise that, if true, would weaken or invalidate the argument.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to questions that ask for a known fact from general knowledge.",
+    "template": "1. Identify the type of question (factual lookup). 2. Recognize that the question is asking for a known fact. 3. Retrieve the fact from general knowledge. 4. State the fact as the answer.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to commonsense factual lookup questions where the answer requires identifying a specific location based on a given fact about the subject's future behavior.",
+    "template": "1. Identify the subject's future behavior or characteristic described in the question. 2. Determine the location where this behavior or characteristic is most likely to be observed or practiced. 3. Select the option that corresponds to this location.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to problems that involve finding the greatest prime factor of the sum of an arithmetic sequence using the formula for the sum of the first $n$ natural numbers.",
+    "template": "1. Identify the formula for the sum of the first $n$ natural numbers, $S = n(n + 1)/2$.\n2. Apply the formula to the given sequence's upper limit, $n = 80$, to find the sum $S$.\n3. Factorize the sum $S$ into its prime components.\n4. Identify the greatest prime factor among the components.\n5. State the greatest prime factor as the final answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to yes/no questions whose answer requires recognizing a well-known fact or reference, such as a famous album, book, or historical event.",
+    "template": "Task Type: Commonsense factual lookup (yes/no).\nApplies When: The question asks about a well-known fact or reference that can be answered by recognizing a common piece of information.\nSolution Strategy: Identify the statement or question being asked, recognize the reference or fact being asked about, determine if the reference or fact is a well-known piece of information, and answer the question based on the known fact.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to problems that require inferring a conclusion from a given argument or statement, based on logical reasoning and understanding of the relationships between entities and their properties.",
+    "template": "Task Type: Argumentative reading comprehension.\nApplies When: The problem presents a statement or argument and asks for a conclusion that logically follows from it.\nSolution Strategy: Identify the key entities and their properties mentioned in the statement, then infer the logical conclusion that follows from these entities and properties.\nTemplate:\n1. Identify the entities and their properties mentioned in the statement.\n2. Determine the logical relationship between these entities and properties.\n3. Infer the conclusion that logically follows from these relationships.\n4. State the inferred conclusion as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to problems that ask to identify the roles of two statements within an argument, where one statement is a general rule and the other is the resolution of a paradox.",
+    "template": "1. Identify the two statements within the argument. 2. Determine the role of the first statement: Is it a general rule or a specific observation? 3. Determine the role of the second statement: Is it a resolution of a paradox or a new observation? 4. Compare the roles of the two statements to the options provided in the problem. 5. Select the option that correctly describes the roles of the two statements.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating the difference in quantities of two types of items over a period of time, such as the number of pink and white flamingos.",
+    "template": "1. Identify the initial quantity of a certain type of item (e.g., pink flamingos).\n2. Calculate the number of items of that type that are modified (e.g., painted white) and the number of items of that type that remain.\n3. Determine the number of additional items of the same type added later.\n4. Calculate the total number of items of the first type present at the end.\n5. Calculate the total number of items of the second type present at the end.\n6. Determine the difference between the total number of items of the first type and the total number of items of the second type.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to questions that ask for a specific goal or destination based on a given starting point and direction, where the answer is a simple factual lookup.",
+    "template": "Task Type: Factual destination lookup.\nApplies When: The question asks for a specific goal or destination based on a given starting point and direction.\nSolution Strategy: Identify the starting point and the direction of travel, then look up the destination that logically follows from that direction.\nTemplate:\n1. Identify the starting point and the direction of travel.\n2. Look up the destination that logically follows from that direction.\n3. State the destination as the final answer.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to word problems where two or more agents, machines, or processes work at different individual rates toward the same task and the question asks how long the task takes when they act together (or how much one saves by combining them), e.g. two workers, two pipes, or two machines completing a job jointly.",
+    "template": "Task Type: Combined/relative rate word problem (work-together or work-against).\nApplies When: Two or more entities each have a known individual rate (time-per-task, units-per-hour) and the problem asks for a combined completion time, combined output, or a comparison of combined vs. individual performance - distinct from a single-entity rate problem or a simple ratio/comparison between two static quantities.\nSolution Strategy: Convert every individual rate into a common 'fraction of the task per unit time' form, sum (or subtract, if working against each other) these rates to get a combined rate, then invert to find the combined time, or multiply by the given time to find combined output.\nTemplate:\n1. For each entity, express its rate as (1 task) / (time to complete task alone), or as units produced per unit time if given directly.\n2. Confirm whether the entities work together (rates add) or against each other, e.g. one filling and one draining (rates subtract).\n3. Combine the individual rates into a single combined rate via addition or subtraction.\n4. If the question asks for combined time: invert the combined rate (time = 1 / combined rate). If it asks for combined output over a given time: multiply the combined rate by that time.\n5. State the final answer with correct units, double-checking it against a rough sanity bound (combined time should be less than the fastest individual time when working together).",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to arithmetic word problems that involve calculating a total quantity by summing distances run over multiple days, where the number of days and distances are specified.",
+    "template": "1. Identify the total quantity T of days in the week. 2. Calculate the distance D1 run on a subset of days, where the number of days is a specific quantity N1. 3. Calculate the distance D2 run on the remaining days, where the number of days is a specific quantity N2. 4. Sum the distances D1 and D2 to find the total distance TOTAL_DISTANCE run over the entire week. 5. State the total distance TOTAL_DISTANCE as the final answer.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to narrative word problems that describe a sequence of additions, subtractions, or simple multiplicative operations on one or more named quantities (e.g., items gained, spent, given away, combined) and ask for a final resulting amount after all operations are applied in order.",
+    "template": "Task Type: Multi-step arithmetic word problem with sequential quantity changes.\nApplies When: The problem describes one or more starting quantities that change over a sequence of narrated events (purchases, gifts, losses, combinations), and asks for a final quantity.\nSolution Strategy: Track each named quantity as a running value and update it operation-by-operation in the exact order events are narrated, rather than trying to combine all operations into one expression at once.\nTemplate:\n1. List every named quantity mentioned in the problem and its starting value (0 if not explicitly given).\n2. Read the narrative in order and, for each event, identify: (a) which quantity it affects, (b) whether it increases or decreases that quantity, and (c) the amount of change.\n3. Update the running value of the affected quantity immediately after processing each event, before moving to the next.\n4. After processing all events, identify which quantity (or combination of quantities, e.g. a sum or difference) the question is actually asking for.\n5. Compute that final requested value from the updated running totals.\n6. State the final numeric answer, double-checking that units match what was asked (e.g., total items, money, or people).",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to commonsense factual lookup questions that ask for a location where multiple items can be bought. The solution involves identifying the most plausible location for all listed items.",
+    "template": "1. Identify the list of items mentioned in the question. 2. Determine the most plausible location where all the listed items can be bought. 3. Select the answer choice that matches the identified location.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to commonsense reasoning problems that involve implicit multi-hop reasoning, where the solution requires understanding the relationship between two pieces of information and making a logical inference based on that relationship.",
+    "template": "1. Identify the implicit question about a specific entity (e.g., a day of the week).\n2. Identify the characteristic or attribute of another entity (e.g., an animal).\n3. Check for overlap between the two pieces of information.\n4. Make a logical inference based on the overlap.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to logic-based argumentative reading comprehension problems where the occupation of the author is inferred from their experiences and reflections.",
+    "template": "1. Identify the occupation type suggested by the author's experiences and reflections. 2. List the specific experiences or reflections that hint at the occupation. 3. Determine which occupation type matches the listed experiences or reflections. 4. Select the most plausible occupation that fits the author's role and experiences. 5. State the occupation as the answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to symbolic algebraic manipulation problems that involve solving a system of linear equations to compute a specific expression.",
+    "template": "1. Identify the target expression to compute, $E$.\n2. Recognize that $E$ can be expressed as a linear combination of the given equations, $E = a(A) - b(B)$, where $A$ and $B$ are the given equations.\n3. Multiply the first equation by $a$ and the second equation by $b$.\n4. Subtract the second result from the first to obtain $E$.\n5. Simplify the result to find the value of $E$.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to logic-based questions that require understanding the main argument presented in a passage and identifying which of the given choices best fits the context of that argument.",
+    "template": "Task Type: Argumentative reading comprehension.\nApplies When: The problem presents a passage with a main argument and asks which of several choices best fits the context of that argument.\nSolution Strategy: Identify the main theme of the passage, then select the choice that directly relates to this theme.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to symbolic modular arithmetic problems that require finding an integer within a specified range that satisfies a given congruence relation. The solution involves recognizing useful congruences and simplifying the number step-by-step.",
+    "template": "1. Identify the modulus M and the number N given in the problem. 2. Recognize any useful congruences or simplifications involving M (e.g., M-1 ≡ -1 (mod M)). 3. Break down N into smaller parts that can be simplified using the recognized congruences. 4. Apply the recognized congruences to simplify each part of N. 5. Combine the simplified parts to find the final result modulo M. 6. State the final result as the answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to factual lookup questions that ask for a specific item, concept, or entity that fits a given description or context, where the answer is a common, well-known fact.",
+    "template": "Task Type: Factual lookup question.\nApplies When: The problem presents a description or context and asks for a specific item, concept, or entity that fits that description, where the answer is a common, well-known fact.\nSolution Strategy: Identify the key descriptive elements in the problem, recall the relevant common fact that fits those elements, and select the answer that matches that fact.\nTemplate:\n1. Identify the key descriptive elements in the problem.\n2. Recall the relevant common fact that fits those elements.\n3. Select the answer that matches that fact.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to yes/no strategy questions where correctly answering requires breaking a compound term, name, or concept down into its literal components and reasoning about each component separately, before recombining.",
+    "template": "Task Type: Definitional/compositional decomposition.\nApplies When: The key term in the question is a compound word, phrase, or named concept whose literal components carry the information needed to answer, rather than a single atomic concept.\nSolution Strategy: Explicitly break the compound term into its component parts, recall what each part individually means or implies, and recombine that component-level knowledge to answer the question - rather than treating the compound term as a single opaque unit.\nTemplate:\n1. Identify the compound term, name, or concept the question's answer hinges on.\n2. Break it down into its literal components (e.g. word roots, named parts, constituent elements).\n3. Recall what each individual component means or implies on its own, using general knowledge.\n4. Recombine the component-level meanings to determine what the compound term as a whole implies for the question being asked.\n5. State the final Yes/No answer, showing the component breakdown that led to it.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to mathematics problems (combinatorics, probability, number theory) whose solution requires splitting into distinct, mutually exclusive cases or systematically enumerating possibilities, then combining the per-case results into a final answer.",
+    "template": "Task Type: Case-based enumeration or combinatorial counting.\nApplies When: The problem cannot be solved by a single direct formula because different scenarios, configurations, or value ranges must be handled separately (e.g., counting problems, divisibility/parity cases, geometric configurations with multiple sub-cases).\nSolution Strategy: Partition the problem into an exhaustive, non-overlapping set of cases, solve each case independently using the appropriate counting or algebraic rule, and combine results with the correct operation (sum for mutually exclusive alternatives, product for independent sequential choices).\nTemplate:\n1. Identify the condition or variable that naturally splits the problem into distinct cases (e.g., parity, a specific digit's value, a geometric configuration, presence/absence of a constraint).\n2. List all cases explicitly, and verify they are mutually exclusive and collectively exhaustive (every valid scenario falls into exactly one case).\n3. For each case, solve the resulting sub-problem independently, using direct counting, a combinatorial formula, or symbolic derivation as appropriate.\n4. Combine the per-case results with the correct operation: add results across mutually exclusive cases; multiply across independent sequential choices within a case.\n5. Sanity-check the combined result against a simple bound or a small manual example if possible.\n6. State the final numeric answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to logic-based reading comprehension questions that test the understanding of relationships between concepts and labels, requiring interpretation of given statements to determine the correct conclusion.",
+    "template": "1. Identify the key concepts and their definitions from the problem statement. 2. Recognize the relationship between the key concepts and the labels mentioned. 3. Determine the correct conclusion based on the relationship between the key concepts and the labels. 4. Verify that the conclusion is consistent with the information provided in the problem statement. 5. State the final conclusion.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to yes/no strategy questions whose answer requires tracing a two-step (or more) general cause-and-effect mechanism between two ordinary entities or phenomena, distinct from questions specifically about a historical figure's documented actions.",
+    "template": "Task Type: General causal-mechanism chaining.\nApplies When: The question's answer depends on a cause-and-effect relationship that must be traced through an unstated intermediate mechanism (X affects Y, which in turn affects Z), in an everyday, biological, or physical context rather than a historical-figure-specific one.\nSolution Strategy: Explicitly name the intermediate causal link connecting the two things the question asks about, verify each individual causal step using general knowledge, and only then combine them into a final answer about the end-to-end relationship.\nTemplate:\n1. Identify the starting cause (X) and the final effect being asked about (Z) in the question.\n2. Identify or hypothesize the unstated intermediate step (Y) that would connect X to Z.\n3. Verify, using general knowledge, whether X plausibly causes or affects Y.\n4. Verify, using general knowledge, whether Y plausibly causes or affects Z.\n5. If both links hold, answer Yes to the implied causal chain from X to Z; if either link fails, answer No, and state which link broke the chain.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to multiple-choice logical reasoning questions that ask to identify an assumption, weaken an argument, strengthen an argument, or spot a flaw in a short argumentative passage, where the core task is finding the unstated logical gap between the passage's evidence and its conclusion.",
+    "template": "Task Type: Assumption / strengthen / weaken / flaw analysis in a short argument.\nApplies When: The passage presents evidence and a conclusion drawn from it, and the question asks which answer choice serves as an assumption, would strengthen/weaken the argument, or identifies a reasoning flaw.\nSolution Strategy: Separate the passage explicitly into its premises (evidence) and its conclusion, articulate the unstated logical gap or leap between them, and evaluate every answer choice against whether it fills, exploits, closes, or is irrelevant to exactly that gap.\nTemplate:\n1. Read the passage and explicitly separate it into: (a) the premises/evidence stated, and (b) the conclusion being drawn.\n2. Identify the logical gap: what additional unstated claim would be needed for the premises to fully support the conclusion?\n3. Restate this gap as a single clear sentence (the 'missing link').\n4. For each answer choice, determine its relationship to the gap: does it fill it (assumption), make it more/less plausible (strengthen/weaken), or is it irrelevant/off-topic?\n5. Eliminate choices that address a different part of the passage, introduce new unsupported claims, or are true-but-irrelevant to the specific gap identified.\n6. Select the choice whose relationship to the gap best matches what the question asks for (assumption/strengthen/weaken/flaw), and state it as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
   },
   {
     "description": "Applies to the same rule-and-fact style deductive reasoning problems as forward chaining, but is more efficient when the goal is to check one specific target statement directly, by working backward from the query to see which facts or sub-goals would need to hold.",
@@ -45,13 +390,68 @@
     "category": "commonsense.factual_lookup"
   },
   {
-    "description": "Applies to yes/no commonsense questions that state a single claim and ask whether it is true, based on typical everyday facts, without requiring multi-step decomposition into separate sub-questions.",
-    "template": "Task Type: Binary (yes/no) commonsense claim verification.\nApplies When: The question poses a single factual-style claim (e.g., 'Would a typical X be able to Y?') that can be judged largely directly, using one or two pieces of everyday knowledge, rather than needing to be broken into an explicit chain of unrelated sub-facts.\nSolution Strategy: Restate the claim's core assertion precisely, recall the most directly relevant everyday fact(s) that bear on it, and weigh whether that evidence supports or contradicts the claim under typical/default real-world conditions (rather than unusual edge cases), before answering yes or no.\nTemplate:\n1. Restate the claim in your own words as a precise true/false assertion.\n2. Identify the one or two most relevant everyday facts, properties, or typical scenarios that bear directly on this assertion.\n3. Consider whether, under normal/default real-world conditions (not rare exceptions), those facts support or contradict the claim.\n4. If evidence is mixed, weigh which side is true for the typical/common case rather than an edge case.\n5. Decide Yes or No based on which side the evidence favors under typical conditions.\n6. State the final Yes/No answer with a one-line justification.",
+    "description": "Applies to combinatorial counting problems that involve calculating the number of distinct paths from one point to another on a grid, where each step must be either down or to the right.",
+    "template": "1. Identify the total number of steps required to move from the starting point to the ending point on the grid, where each step is either down or to the right. 2. Calculate the number of steps in each direction (e.g., d steps down and r steps right). 3. Determine the total number of steps, T = d + r. 4. Use the binomial coefficient formula C(T, r) = T! / r!(T-r)! to calculate the number of distinct paths. 5. Compute the binomial coefficient C(T, r). 6. State the final answer as the computed number of paths.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to word problems involving rates (speed, price-per-unit, work-per-time), ratios, or explicit comparisons between two or more entities' quantities (e.g., 'twice as many', 'X more than Y'), where the answer requires first setting up a relationship between quantities before computing.",
+    "template": "Task Type: Rate/ratio/comparison word problem.\nApplies When: The problem defines a relationship between quantities (a rate such as units-per-time or price-per-item, a ratio, or a comparison like 'A has k times as many as B' or 'A has n more/fewer than B') and asks for a derived value.\nSolution Strategy: Explicitly name each entity's quantity as a variable, translate every comparison or rate statement in the problem into an equation or expression relating those variables, then solve the resulting small system before computing the final requested value.\nTemplate:\n1. Assign a variable to each distinct entity or unknown quantity mentioned.\n2. Translate each rate, ratio, or comparison sentence into an explicit equation (e.g., 'A is twice B' -> A = 2*B; 'a widgets per hour for h hours' -> total = a*h).\n3. Identify the target quantity the question asks for, and express it in terms of the variables already defined.\n4. Substitute known values and solve the equation(s) step by step, showing each algebraic simplification.\n5. Compute the final numeric value and verify it satisfies all original relationship statements.\n6. State the final answer with correct units.",
+    "category": "math.arithmetic_word_problem"
+  },
+  {
+    "description": "Applies to problems that involve setting up and solving an equation based on the total number of squares of different sizes in a rectangular grid.",
+    "template": "1. Identify the number of squares of each size in the grid, using the given formula for each type of square. 2. Set up an equation that sums the number of squares of each size to equal the total number of squares. 3. Solve the equation for the unknown dimension $n$. 4. State the final value of $n$ as the solution.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to logic-based questions that test the ability to draw a valid inference from a given set of statements. The task involves identifying a conclusion that logically follows from the provided information.",
+    "template": "1. Identify the central concept or relationship the question is asking about. 2. Recall the key statements or facts provided in the problem. 3. For each answer choice, check consistency with the provided statements: does it logically follow from the given information? 4. Eliminate choices that are not logically consistent with the provided statements. 5. Among the remaining choices, select the one that is most logically consistent with the given statements. 6. State the selected choice as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to multiple-choice commonsense questions that ask for the typical result, effect, or outcome that follows from a described action or situation - forward-looking consequence prediction, as opposed to questions asking for the reason or cause behind a behavior.",
+    "template": "Task Type: Consequence/outcome prediction.\nApplies When: The question asks what typically happens AS A RESULT of a described action or situation (e.g. 'what is the result of doing X', 'what would happen after Y'), rather than asking why someone did something or what caused a prior event.\nSolution Strategy: Identify the described action or situation, recall the typical immediate or eventual effect it produces in everyday experience, and match that effect against the answer choices - keeping the direction of reasoning strictly forward (cause to effect), not backward.\nTemplate:\n1. Identify the specific action, event, or situation described in the question.\n2. Recall the typical, everyday consequence or effect that follows from that action or situation under normal circumstances.\n3. For each answer choice, judge whether it describes a plausible forward consequence of the described action, rather than a cause, an unrelated fact, or a coincidental detail.\n4. Eliminate choices that describe causes, motivations, or unrelated situations rather than results.\n5. Select the choice that best matches the typical forward consequence, and state it as the final answer.",
     "category": "commonsense.factual_lookup"
   },
   {
-    "description": "Applies to yes/no questions whose answer requires reasoning through several unstated intermediate facts or sub-questions that are not explicitly mentioned in the question itself, before the final yes/no answer can be determined.",
-    "template": "Task Type: Implicit multi-hop strategy question (yes/no).\nApplies When: The question cannot be answered from a single fact; answering it requires first figuring out what implicit chain of sub-questions or facts would need to be resolved, none of which are stated explicitly in the question.\nSolution Strategy: Explicitly invent and write out the hidden chain of sub-questions that bridge the question to an answerable fact, answer each sub-question independently using general knowledge, and then combine the sub-answers using the logical relationship (AND/OR/comparison) that connects them back to the original yes/no question.\nTemplate:\n1. Identify what final yes/no claim the question is really asking, in your own words.\n2. Break this claim down into an explicit sequence of unstated sub-questions whose answers, once known, would let you determine the final answer (state each sub-question clearly).\n3. Answer each sub-question independently using general/everyday knowledge, one at a time.\n4. Determine the logical relationship connecting the sub-answers to the original question (e.g., the answer is Yes only if ALL sub-answers point one way, or only if a comparison between two sub-answers holds).\n5. Combine the sub-answers via that relationship to reach the final Yes/No conclusion.\n6. State the final answer along with the chain of sub-questions and sub-answers used to reach it.",
+    "description": "Applies to problems that involve finding the distance between two points on a graph, specifically the vertex of a parabola and a given point, using the equation of the parabola.",
+    "template": "1. Identify the equation of the parabola. 2. Complete the square to transform the equation into vertex form. 3. Determine the vertex coordinates from the vertex form. 4. Identify the target point. 5. Apply the distance formula to calculate the distance between the vertex and the target point. 6. Compute the distance. 7. State the final answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to rule-and-fact deductive reasoning problems where a single theory (shared set of facts and rules) is used to answer several different target queries, making it more efficient to derive the full set of consequences once rather than re-deriving from scratch for each query.",
+    "template": "Task Type: Precomputed-closure batch query answering.\nApplies When: Multiple separate questions are asked about the exact same underlying theory (same facts and rules), so answering each one independently from scratch would repeat the same rule-chaining work many times over.\nSolution Strategy: Compute the full closure of derivable facts (and, under an open-world convention, note which statements remain undecided) once for the whole theory, then answer every individual query as a simple lookup against that single precomputed closure.\nTemplate:\n1. Before looking at any individual query, build the full closure of the shared theory: repeatedly apply every rule to the fact set until no rule adds anything new.\n2. For each individual query in turn, check the target statement and its negation against this single precomputed closure - do not re-run the rule-chaining process per query.\n3. Classify each query as True, False, or Unknown/unresolved based solely on whether the statement, its negation, or neither appears in the shared closure.\n4. State each answer alongside a brief note that it was resolved via the shared closure rather than a fresh derivation.\n5. If a query introduces information not in the original theory, treat it as a new theory and recompute the closure only for that case.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to problems that involve finding the smallest integer $n > 3$ such that the square of the sum of the first $n$ natural numbers is a perfect fourth power.",
+    "template": "1. Identify the formula for the sum of the first $n$ natural numbers, $S = \frac{n(n+1)}{2}$. 2. Determine the condition for $S^2$ to be a perfect fourth power, noting that $n$ and $n+1$ are relatively prime. 3. Recognize that one of $n$ or $n+1$ must be a perfect square, and the other must be twice a perfect square. 4. Check specific values for $n$ to find the smallest $n$ that satisfies the condition. 5. Verify the solution by substituting $n$ back into the formula and confirming that $S^2$ is indeed a perfect fourth power. 6. State the smallest $n$ that satisfies the condition.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to problems that involve transforming a sequence of numbers through a series of arithmetic operations to determine the number of elements in the sequence.",
+    "template": "Task Type: Symbolic sequence transformation.\nApplies When: The problem provides a sequence of numbers and asks for the number of elements in the sequence after a series of arithmetic operations.\nSolution Strategy: Reverse the sequence, add a constant to each number, divide each number by a constant, and count the resulting elements.\nTemplate:\n1. Reverse the sequence of numbers.\n2. Add a constant to each number in the reversed sequence.\n3. Divide each number in the modified sequence by a constant.\n4. Count the number of elements in the resulting sequence.\n5. State the final count as the answer.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to logical reasoning questions that ask what must be true, what can be inferred, or what the main conclusion of a passage is, without asking to critique or complete an argument's logical gap.",
+    "template": "Task Type: Valid inference / must-be-true / main-point extraction.\nApplies When: The question asks which statement is best supported by, follows logically from, or correctly summarizes the passage, rather than asking to evaluate an argument's assumptions or flaws.\nSolution Strategy: Build an explicit list of only the facts and claims directly stated or logically entailed by the passage, then test each answer choice strictly against that list, rejecting any choice that requires information, degree, or certainty beyond what the passage actually supports.\nTemplate:\n1. List the individual factual claims and relationships explicitly stated in the passage.\n2. Derive any claims that follow directly and necessarily from combining the stated facts (valid entailments only, not plausible-but-unstated assumptions).\n3. If the question asks for the main point, identify which stated claim the other sentences in the passage are evidence for or leading toward.\n4. For each answer choice, check whether it is fully supported by the list from steps 1-2: reject choices that overstate certainty, introduce unsupported comparisons, or require information not given.\n5. Prefer the answer choice that is most directly and narrowly supported, avoiding choices that go further than the passage justifies.\n6. State the selected choice as the final answer.",
+    "category": "logic.argumentative_reading_comprehension"
+  },
+  {
+    "description": "Applies to factual lookup questions that ask for a specific characteristic or component of a given entity, such as identifying a component of a republic like the USA.",
+    "template": "1. Identify the type of entity described in the problem. 2. Recall the known characteristics or components of that type of entity. 3. Compare the given choices against the known characteristics. 4. Select the choice that matches one of the known characteristics of the entity. 5. State the selected choice as the answer.",
+    "category": "commonsense.factual_lookup"
+  },
+  {
+    "description": "Applies to rule-and-fact deductive reasoning problems where the target query is directly stated as one of the given facts (no rule chaining is actually needed), so the correct strategy is to check for a direct match before attempting any inference.",
+    "template": "Task Type: Zero-hop (direct fact lookup) deductive query.\nApplies When: Before attempting any rule chaining, the target statement or its exact negation already appears verbatim in the given list of facts - proof depth zero, requiring no inference at all.\nSolution Strategy: Always check the raw fact list for a direct or directly-negated match to the query FIRST, before invoking forward or backward chaining - applying a multi-step chaining procedure to a zero-hop query wastes effort and risks an error-prone detour.\nTemplate:\n1. Write out the target query exactly as stated.\n2. Scan the given fact list for an entry that matches the query's subject and predicate exactly (ignoring only surface phrasing, not meaning).\n3. If an exact positive match exists, the answer is True; if an exact negated match exists, the answer is False.\n4. Only if no direct match exists, proceed to a rule-chaining strategy (forward or backward chaining) instead.\n5. State the answer, noting explicitly that it required zero inference steps.",
+    "category": "logic.formal_deductive"
+  },
+  {
+    "description": "Applies to commonsense reasoning problems that involve understanding the impact of a historical figure's actions on a significant event, specifically whether the absence of their contributions would have altered the outcome.",
+    "template": "1. Identify the key contributions of entity A to event B. 2. Formulate a hypothetical scenario where entity A's contributions are absent. 3. Evaluate the impact of this absence on event B. 4. Determine whether the absence of entity A's contributions would significantly alter the outcome of event B. 5. State the final conclusion based on the evaluation.",
     "category": "commonsense.implicit_multihop"
   },
   {
@@ -60,59 +460,49 @@
     "category": "commonsense.implicit_multihop"
   },
   {
-    "description": "Applies to argumentative reading comprehension problems that present premises and ask for the conclusion that logically follows from those premises.",
-    "template": "Task Type: Argumentative reading comprehension. Applies When: The problem presents an argument with premises and asks for the conclusion that logically follows from those premises. Solution Strategy: Identify the premises and the conclusion stated in the argument. Determine the logical connection between the premises and the conclusion. The conclusion is the answer that logically follows from the given premises. Template: 1. Identify the premises presented in the argument. 2. Identify the conclusion stated in the argument. 3. Determine the logical connection between the premises and the conclusion. 4. Verify that the conclusion logically follows from the premises. 5. State the conclusion as the answer.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to questions that ask for the most accurate expression of the main conclusion of an argument presented in a text. The solution requires understanding the argument's structure and identifying the key points that support the conclusion.",
-    "template": "1. Identify the main conclusion of the argument presented in the text. 2. Break down the argument into its key points and supporting evidence. 3. Determine if there are any unstated or overlooked pieces of evidence that could affect the conclusion. 4. Formulate a statement that accurately reflects the main conclusion of the argument, taking into account any overlooked evidence. 5. State the final answer that accurately expresses the main conclusion of the argument.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to logic-based questions that require understanding and interpreting a series of statements about entities and their attributes over time, and then determining which statement must be true based on the given information.",
-    "template": "Task Type: Logic-based argumentative reading comprehension.\nApplies When: The problem involves interpreting a series of statements about entities and their attributes over time, and asks for a statement that must be true based on the given information.\nSolution Strategy: Identify the main entities and their relationships described in the problem, analyze the trend statements to understand how each entity's attribute has changed over time, determine the logical implications of these trends on the entities' attributes, evaluate each answer choice to see if it logically follows from the given statements, and select the answer choice that is the only one that must be true based on the logical implications of the given statements.\nTemplate:\n1. Identify the main entities and their relationships described in the problem (e.g., entities A and B, and their attributes X and Y).\n2. Analyze the trend statements to understand how each entity's attribute has changed over time.\n3. Determine the logical implications of these trends on the entities' attributes.\n4. Evaluate each answer choice to see if it logically follows from the given statements.\n5. Select the answer choice that is the only one that must be true based on the logical implications of the given statements.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to argumentative reading comprehension questions that require evaluating the strength of a given statement in support of a conservationist's argument about the endangerment of a species due to non-native predators.",
-    "template": "1. Identify the key claim of the argument. 2. Evaluate each option to see which one directly supports the claim by showing a lack of adaptation or defense against a specific threat. 3. Select the option that most directly supports the claim. 4. State the selected option as the answer.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to problems that require evaluating the strength of an argument or conclusion based on given premises, identifying which premise, if true, would weaken or invalidate the argument.",
-    "template": "Task Type: Argumentative reading comprehension. Applies When: The problem presents a conclusion and a set of premises, and asks to identify which premise, if true, would weaken or invalidate the argument. Solution Strategy: Analyze the argument's conclusion and the given premises, then identify which premise, if true, would contradict the conclusion or weaken the argument's logic. Template: 1. Identify the argument's conclusion. 2. List the given premises. 3. Analyze the conclusion and each premise to understand their logical relationship. 4. Identify which premise, if true, would contradict the conclusion or weaken the argument's logic. 5. State the premise that, if true, would weaken or invalidate the argument.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to problems that ask to identify the roles of two statements within an argument, where one statement is a general rule and the other is the resolution of a paradox.",
-    "template": "1. Identify the two statements within the argument. 2. Determine the role of the first statement: Is it a general rule or a specific observation? 3. Determine the role of the second statement: Is it a resolution of a paradox or a new observation? 4. Compare the roles of the two statements to the options provided in the problem. 5. Select the option that correctly describes the roles of the two statements.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
     "description": "Applies to arguments that use character attacks to question the validity of scientific findings. The solution strategy involves identifying the argument's logical structure and assessing whether the attack on the scientist's character is relevant to the scientific findings.",
     "template": "1. Identify the argument's main claim. 2. Determine the type of attack used against the scientist's character. 3. Assess whether the attack is logically relevant to the scientific findings. 4. Decide whether the argument's conclusion follows logically from the attack and the scientific findings. 5. State the final conclusion based on the logical assessment.",
     "category": "logic.argumentative_reading_comprehension"
   },
   {
-    "description": "Applies to problems that present a scenario with a logical discrepancy and asks which statement most helps resolve it by addressing the underlying mechanism or behavior.",
-    "template": "Task Type: Argumentative reading comprehension resolution.\nApplies When: The problem presents a scenario with a logical discrepancy and provides several answer choices, exactly one of which best resolves the discrepancy by addressing the underlying mechanism or behavior.\nSolution Strategy: Identify the central scenario, recognize the discrepancy, list the answer choices, evaluate each choice's potential to resolve the discrepancy, eliminate choices that do not logically resolve the discrepancy, select the choice that most logically resolves the discrepancy, and state the selected choice as the final answer.",
+    "description": "Applies to mathematical probability questions that ask for the probability of an event involving the divisibility of a product of numbers, such as the product of the numbers on visible faces of a die.",
+    "template": "1. Identify the event whose probability is being asked for. 2. Consider the possible outcomes of the event, especially those that affect the divisibility by a specific number. 3. Determine the probability of each outcome that affects the event's divisibility. 4. Sum the probabilities of all outcomes that make the event divisible by the specific number. 5. If the event is always divisible by the specific number, the probability is 1. 6. State the final probability.",
+    "category": "math.symbolic_derivation"
+  },
+  {
+    "description": "Applies to yes/no strategy questions where the answer depends on recognizing that one entity or situation is structurally analogous to another familiar one, and transferring a known property of the familiar case to the case in question.",
+    "template": "Task Type: Analogical/structural-similarity reasoning.\nApplies When: The question's subject is unfamiliar or unusual, but shares a clear structural or functional similarity to a more familiar entity or situation whose relevant property is well known.\nSolution Strategy: Explicitly identify the more familiar analog, confirm the specific respect in which the analogy holds (the shared structural or functional feature), and only transfer the property that depends on that specific shared feature - not every property of the familiar analog.\nTemplate:\n1. Identify the unfamiliar or unusual entity/situation the question is about.\n2. Identify a more familiar entity or situation that shares a clear structural or functional similarity with it.\n3. State explicitly what specific feature the two share (the basis of the analogy).\n4. Confirm that the property the question asks about actually depends on that shared feature, not on some other property where the analogy would not hold.\n5. Transfer the familiar analog's known status on that property to the original case, and state the final Yes/No answer.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to argumentative reading comprehension problems that present premises and ask for the conclusion that logically follows from those premises.",
+    "template": "Task Type: Argumentative reading comprehension. Applies When: The problem presents an argument with premises and asks for the conclusion that logically follows from those premises. Solution Strategy: Identify the premises and the conclusion stated in the argument. Determine the logical connection between the premises and the conclusion. The conclusion is the answer that logically follows from the given premises. Template: 1. Identify the premises presented in the argument. 2. Identify the conclusion stated in the argument. 3. Determine the logical connection between the premises and the conclusion. 4. Verify that the conclusion logically follows from the premises. 5. State the conclusion as the answer.",
     "category": "logic.argumentative_reading_comprehension"
   },
   {
-    "description": "Applies to logic-based questions that test the ability to draw a valid inference from a given set of statements. The task involves identifying a conclusion that logically follows from the provided information.",
-    "template": "1. Identify the central concept or relationship the question is asking about. 2. Recall the key statements or facts provided in the problem. 3. For each answer choice, check consistency with the provided statements: does it logically follow from the given information? 4. Eliminate choices that are not logically consistent with the provided statements. 5. Among the remaining choices, select the one that is most logically consistent with the given statements. 6. State the selected choice as the final answer.",
-    "category": "logic.argumentative_reading_comprehension"
+    "description": "Applies to yes/no strategy questions whose answer depends on whether an entity belongs to a category that is subject to a known social, legal, religious, or dietary rule or prohibition, requiring both category membership and rule-lookup as separate implicit steps.",
+    "template": "Task Type: Category membership + rule/prohibition implicit reasoning.\nApplies When: The question's answer depends on first determining whether something belongs to a particular category (a food type, an activity type, a group), and then separately recalling whether that category is subject to some known rule, restriction, or prohibition.\nSolution Strategy: Treat category membership and rule applicability as two separate implicit sub-questions - first confirm what category the subject belongs to, then separately recall whether members of that category are typically restricted, before combining both into the final answer.\nTemplate:\n1. Identify the specific entity, food, or activity the question is about.\n2. Determine what broader category it belongs to (e.g. a specific dish belongs to the category of meat dishes, dairy, a particular practice).\n3. Recall whether that broader category is subject to any well-known restriction, rule, or prohibition relevant to the context implied by the question.\n4. Combine the category membership and the rule to determine whether the specific case is permitted or restricted.\n5. State the final Yes/No answer, naming both the category and the rule that determined it.",
+    "category": "commonsense.implicit_multihop"
   },
   {
-    "description": "Applies to logic-based questions that require evaluating multiple hypotheses to explain experimental results. The task is to identify which hypothesis best accounts for the finding that subjects who performed best in pattern recognition tasks had the lowest energy expenditure in their brains.",
-    "template": "Task Type: Hypothesis validation for experimental results. Applies When: The problem presents experimental results and asks to select the best hypothesis that explains those results. Solution Strategy: Identify the key relationship between the experimental results and the subjects' abilities or characteristics. Evaluate each hypothesis to determine if it logically explains the relationship identified in step 1. Select the hypothesis that best explains the relationship between the experimental results and the subjects' abilities or characteristics. State the selected hypothesis as the final answer.",
-    "category": "logic.argumentative_reading_comprehension"
+    "description": "Applies to commonsense factual lookup problems where the task is to select the correct answer from a list of options based on a given context or question, using general knowledge and common sense.",
+    "template": "Task Type: Commonsense factual lookup.\nApplies When: The problem presents a context or question and a list of options, asking for the correct answer based on general knowledge and common sense.\nSolution Strategy: Use general knowledge and common sense to evaluate each option against the context or question, and select the most appropriate answer.\nTemplate:\n1. Understand the context or question presented in the problem.\n2. Evaluate each option against the context or question using general knowledge and common sense.\n3. Select the option that best fits the context or question and is the most reasonable answer.",
+    "category": "commonsense.factual_lookup"
   },
   {
-    "description": "Applies to problems that require inferring a statement from a given text, where the answer is derived from understanding the main points and implications of the text.",
-    "template": "Task Type: Argumentative reading comprehension.\nApplies When: The problem presents a text and asks for a statement that can be inferred from it.\nSolution Strategy: Identify the main points and implications of the text, then determine which statement logically follows from those points.\nTemplate:\n1. Read the text carefully to understand its main points and implications.\n2. Identify the statement that logically follows from the main points and implications.\n3. Verify that the inferred statement is explicitly stated or implied by the text.\n4. State the inferred statement.",
-    "category": "logic.argumentative_reading_comprehension"
+    "description": "Applies to commonsense reasoning questions that require understanding the body structure of an entity and determining if a specific injury can occur in a given context.",
+    "template": "1. Identify the body structure of entity A. 2. Identify the location of entity B in entity A. 3. Determine if entity B is present in entity A. 4. Identify the common injuries to entity B in typical activities. 5. Assess if entity A can cause entity B injuries in the context of the activity. 6. Decide if the injury is possible based on the presence of entity B in entity A and the common injuries to entity B.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to commonsense questions that require multi-step reasoning to determine if a given route or path is dominated by a certain type of entity (e.g., states) based on historical data.",
+    "template": "Task Type: Multi-step commonsense reasoning to determine dominance.\nApplies When: The problem asks if a given route or path is dominated by a certain type of entity (e.g., states) based on historical data.\nSolution Strategy: Identify the entities the route passes through, count the number of each type of entity, and compare the counts to determine dominance.\nTemplate:\n1. Identify the entities the route passes through.\n2. Count the number of each type of entity.\n3. Compare the counts to determine if the route is dominated by a certain type of entity.\n4. State the result.",
+    "category": "commonsense.implicit_multihop"
+  },
+  {
+    "description": "Applies to yes/no strategy questions where the answer requires verifying whether ALL, SOME, or NONE of an implied group or set of entities share a given property, rather than inferring a brand-new general statement about the group from their behaviors.",
+    "template": "Task Type: Multi-entity aggregate property verification.\nApplies When: The question implies a group or set of entities (e.g. all members of a profession, all animals of a species) and asks whether the group collectively, entirely, or partially satisfies some property - a checking task, not an inductive generalization task.\nSolution Strategy: Explicitly enumerate or characterize the members of the implied group, check the relevant property against each member (or against the group's defining characteristic if individual enumeration is impractical), and combine using the specific quantifier (all/some/none) the question implies.\nTemplate:\n1. Identify the implied group of entities and the property being checked against them.\n2. Determine which quantifier the question implies: does it ask about ALL members, SOME member, or the group's typical/majority case?\n3. Recall the property's typical status for the group's defining characteristic, or for a few representative members if individual enumeration is impractical.\n4. Combine this per-member or characteristic-level information according to the identified quantifier (all requires every case to hold, some requires at least one, typical requires the majority case).\n5. State the final Yes/No answer, naming the quantifier used.",
+    "category": "commonsense.implicit_multihop"
   },
   {
     "description": "Applies to logic-based questions that require reasoning through a series of statements about the identities of individuals to determine the correct arrangement of their characteristics (e.g., nationalities).",
@@ -125,204 +515,9 @@
     "category": "logic.argumentative_reading_comprehension"
   },
   {
-    "description": "Applies to logic-based questions that require understanding the main argument presented in a passage and identifying which of the given choices best fits the context of that argument.",
-    "template": "Task Type: Argumentative reading comprehension.\nApplies When: The problem presents a passage with a main argument and asks which of several choices best fits the context of that argument.\nSolution Strategy: Identify the main theme of the passage, then select the choice that directly relates to this theme.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to problems that require inferring a conclusion from a given argument or statement, based on logical reasoning and understanding of the relationships between entities and their properties.",
-    "template": "Task Type: Argumentative reading comprehension.\nApplies When: The problem presents a statement or argument and asks for a conclusion that logically follows from it.\nSolution Strategy: Identify the key entities and their properties mentioned in the statement, then infer the logical conclusion that follows from these entities and properties.\nTemplate:\n1. Identify the entities and their properties mentioned in the statement.\n2. Determine the logical relationship between these entities and properties.\n3. Infer the conclusion that logically follows from these relationships.\n4. State the inferred conclusion as the final answer.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to logic-based argumentative reading comprehension problems that ask to identify the most plausible explanation for a discrepancy in economic data between two countries.",
-    "template": "1. Identify the key economic indicators and data points provided in the problem. 2. Compare the economic indicators between the two countries to understand the differences. 3. Consider the potential explanations provided in the choices. 4. Evaluate each explanation by checking if it logically accounts for the discrepancy in the economic data. 5. Select the explanation that best explains the discrepancy.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to logic-based argumentative reading comprehension questions that ask to predict the most likely topic to be discussed in an article based on its introduction. The solution involves identifying the central theme and key concepts from the introduction and matching them to the provided answer choices.",
-    "template": "1. Identify the central theme or main topic of the introduction. 2. Analyze the introduction to determine the key concepts and issues it highlights. 3. Match the highlighted concepts and issues to the provided answer choices. 4. Select the answer choice that best aligns with the central theme and key concepts. 5. State the selected answer as the most likely topic to be discussed in the article.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to logic-based argumentative reading comprehension problems where the occupation of the author is inferred from their experiences and reflections.",
-    "template": "1. Identify the occupation type suggested by the author's experiences and reflections. 2. List the specific experiences or reflections that hint at the occupation. 3. Determine which occupation type matches the listed experiences or reflections. 4. Select the most plausible occupation that fits the author's role and experiences. 5. State the occupation as the answer.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to logic-based reading comprehension questions that test the understanding of relationships between concepts and labels, requiring interpretation of given statements to determine the correct conclusion.",
-    "template": "1. Identify the key concepts and their definitions from the problem statement. 2. Recognize the relationship between the key concepts and the labels mentioned. 3. Determine the correct conclusion based on the relationship between the key concepts and the labels. 4. Verify that the conclusion is consistent with the information provided in the problem statement. 5. State the final conclusion.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to problems that require identifying the unstated assumption(s) on which an argument depends, typically in the context of reading comprehension or logical reasoning.",
-    "template": "Task Type: Identifying unstated assumptions in an argument.\nApplies When: The problem presents an argument and asks for the unstated assumption(s) that the argument relies on.\nSolution Strategy: Explicitly identify the unstated assumption(s) that the argument depends on, ensuring that each assumption is necessary for the argument to hold true.\nTemplate:\n1. Carefully read the argument to understand its structure and the conclusion it aims to reach.\n2. Identify the unstated assumption(s) that are necessary for the argument to be valid.\n3. Verify that each identified assumption is indeed necessary for the argument to hold true.\n4. State the identified assumption(s) clearly and concisely.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to logic-based questions that test the understanding of an argument's reasoning process. It asks which principle, if valid, most helps to justify the reasoning presented in an argument about the evolution of a new medium.",
-    "template": "Task Type: Justification of an argument's reasoning. Applies When: The problem presents an argument and asks which principle, if valid, most helps to justify the reasoning presented. Solution Strategy: Identify the key claim or conclusion of the argument presented, then evaluate each provided principle to determine which one most directly supports or explains the reasoning behind the claim. Template: 1. Identify the main claim or conclusion of the argument presented. 2. For each provided principle, assess whether it directly supports or explains the reasoning behind the main claim. 3. Select the principle that most directly supports or explains the reasoning behind the main claim. 4. State the selected principle as the final answer.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to problems that ask to identify a statement or scenario that does not conform to a given definition or concept, by evaluating each option against the definition's criteria.",
-    "template": "Task Type: Argumentative reading comprehension for non-conformity to a definition.\nApplies When: The problem provides a definition and a set of statements, asking which one does not fit the definition.\nSolution Strategy: Analyze each statement against the definition's criteria, identifying the one that does not conform.\nTemplate:\n1. Identify the key criteria or characteristics of the definition.\n2. For each statement, determine if it matches the definition's criteria.\n3. Eliminate statements that match the definition's criteria.\n4. The remaining statement is the one that does not conform to the definition.\n5. State the non-conforming statement as the final answer.",
-    "category": "logic.argumentative_reading_comprehension"
-  },
-  {
-    "description": "Applies to problems that involve identifying the number of prime numbers in a specific row of Pascal's Triangle, given the first two elements of that row.",
-    "template": "1. Identify the first two elements of the specified row in Pascal's Triangle. 2. Calculate the binomial coefficients for the row using the formula $\\binom{n}{k} = \\frac{n!}{k!(n-k)!}$ for each $k$ from 0 to $n$. 3. Check if any of the calculated binomial coefficients are prime numbers. 4. Count the number of prime coefficients. 5. State the total count of prime numbers in the row.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to yes/no questions whose answer requires recognizing a well-known fact or reference, such as a famous album, book, or historical event.",
-    "template": "Task Type: Commonsense factual lookup (yes/no).\nApplies When: The question asks about a well-known fact or reference that can be answered by recognizing a common piece of information.\nSolution Strategy: Identify the statement or question being asked, recognize the reference or fact being asked about, determine if the reference or fact is a well-known piece of information, and answer the question based on the known fact.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to problems that involve finding the sum of specific terms in an arithmetic progression given the sum of all terms up to a certain point. The solution strategy involves defining two sums, recognizing the difference between them, and combining these to find the desired sum.",
-    "template": "1. Define two sums, $S$ and $T$, where $S$ is the sum of the terms with odd indices and $T$ is the sum of the terms with even indices. 2. Identify the given sum of all terms up to a certain point, $S + T$. 3. Recognize that the difference between $T$ and $S$ is the sum of the common differences. 4. Combine the given sum and the difference to form a new equation. 5. Solve the new equation to find the value of $T$. 6. State the final answer.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to commonsense reasoning problems that involve implicit multi-hop reasoning, where the solution requires understanding the relationship between two pieces of information and making a logical inference based on that relationship.",
-    "template": "1. Identify the implicit question about a specific entity (e.g., a day of the week).\n2. Identify the characteristic or attribute of another entity (e.g., an animal).\n3. Check for overlap between the two pieces of information.\n4. Make a logical inference based on the overlap.",
+    "description": "Applies to commonsense reasoning questions that infer a general statement about a group of people based on their known behaviors and the properties of a specific location. The solution involves identifying the ultimate end or consequence of a given condition and determining if a specific location is known to be associated with this end.",
+    "template": "1. Identify the ultimate end or consequence of a given condition. 2. Determine if a specific location is known to be associated with this end. 3. If the location is known to be associated with the end, conclude that the condition is often related to that location.",
     "category": "commonsense.implicit_multihop"
-  },
-  {
-    "description": "Applies to mathematical probability questions that ask for the probability of an event involving the divisibility of a product of numbers, such as the product of the numbers on visible faces of a die.",
-    "template": "1. Identify the event whose probability is being asked for. 2. Consider the possible outcomes of the event, especially those that affect the divisibility by a specific number. 3. Determine the probability of each outcome that affects the event's divisibility. 4. Sum the probabilities of all outcomes that make the event divisible by the specific number. 5. If the event is always divisible by the specific number, the probability is 1. 6. State the final probability.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve tracking the distribution of items among multiple entities to determine the initial quantity of items the original owner had.",
-    "template": "1. Identify the total quantity of items given to the final recipient. 2. Determine the quantity of items the penultimate recipient gave to the final recipient. 3. Calculate the total quantity of items the penultimate recipient had initially. 4. Determine the quantity of items the initial recipient gave to the penultimate recipient. 5. Calculate the total quantity of items the initial recipient had initially. 6. Determine the quantity of items the original owner gave to the initial recipient. 7. Calculate the total quantity of items the original owner had initially.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the number of students in a specific class based on given percentages and counts of students in other classes.",
-    "template": "1. Calculate the total number of students in the school by multiplying the number of classes by the number of students per class. 2. Determine the total number of girls in the school by multiplying the total number of students by the percentage of girls. 3. Subtract the number of girls in the first and second classes from the total number of girls to find the number of girls in the third class. 4. Subtract the number of girls in the third class from the total number of students in the third class to find the number of boys in the third class. 5. State the final number of boys in the third class.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to factual lookup questions that ask for a specific item, concept, or entity that fits a given description or context, where the answer is a common, well-known fact.",
-    "template": "Task Type: Factual lookup question.\nApplies When: The problem presents a description or context and asks for a specific item, concept, or entity that fits that description, where the answer is a common, well-known fact.\nSolution Strategy: Identify the key descriptive elements in the problem, recall the relevant common fact that fits those elements, and select the answer that matches that fact.\nTemplate:\n1. Identify the key descriptive elements in the problem.\n2. Recall the relevant common fact that fits those elements.\n3. Select the answer that matches that fact.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating a total quantity by summing distances run over multiple days, where the number of days and distances are specified.",
-    "template": "1. Identify the total quantity T of days in the week. 2. Calculate the distance D1 run on a subset of days, where the number of days is a specific quantity N1. 3. Calculate the distance D2 run on the remaining days, where the number of days is a specific quantity N2. 4. Sum the distances D1 and D2 to find the total distance TOTAL_DISTANCE run over the entire week. 5. State the total distance TOTAL_DISTANCE as the final answer.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to arithmetic word problems that require calculating the number of trucks needed to transport a certain quantity of flagstones, given the weight capacity of different types of trucks.",
-    "template": "1. Calculate the total weight of the flagstones (T) using the weight per flagstone (W) and the total number of flagstones (N).\n2. Determine the number of trucks needed for the first half of the flagstones (T/2) by dividing by the weight capacity of Type A trucks (C_A).\n3. Determine the number of trucks needed for the second half of the flagstones (T/2) by dividing by the weight capacity of Type B trucks (C_B).\n4. Sum the number of trucks needed for both halves to find the total number of trucks required.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to problems that present a statement and ask for its truth value based on common knowledge or factual information.",
-    "template": "1. Identify the statement to be evaluated. 2. Determine the type of statement. 3. Recall or research common knowledge or facts relevant to the statement. 4. Compare the statement against the known facts. 5. Determine the truth value of the statement based on the comparison. 6. State the final truth value of the statement.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to questions that ask for a known fact from general knowledge.",
-    "template": "1. Identify the type of question (factual lookup). 2. Recognize that the question is asking for a known fact. 3. Retrieve the fact from general knowledge. 4. State the fact as the answer.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the average loss over multiple races based on the amounts won and lost in each race.",
-    "template": "1. Identify the amounts won and lost in each race. 2. Calculate the total amount lost by summing the losses from each race. 3. Calculate the total number of races. 4. Divide the total amount lost by the total number of races to find the average loss per race. 5. State the average loss per race as the final answer.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the total savings from buying multiple items at discounted prices.",
-    "template": "Task Type: Total savings calculation from item discounts.\nApplies When: The problem involves calculating the total savings from buying multiple items at discounted prices.\nSolution Strategy: Calculate the discount for each item, multiply the discount by the quantity of each item, and sum the total discounts to find the overall savings.\nTemplate:\n1. Identify the discount for each item.\n2. Multiply the discount by the quantity of each item to find the total discount for that item.\n3. Sum the total discounts for all items to find the overall savings.\n4. State the overall savings as the final answer.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to commonsense questions that require answering a question by asking and answering a related question, which may not be explicitly stated in the problem.",
-    "template": "Task Type: Implicit multi-hop reasoning. Applies When: The problem requires answering a question by asking and answering a related question, which may not be explicitly stated in the problem. Solution Strategy: Identify the original question and the related question that can be used to answer it. Answer the related question. Use the answer to the related question to determine the answer to the original question. State the final answer.",
-    "category": "commonsense.implicit_multihop"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the new balance on a credit card after a series of transactions, including returns and discounted purchases.",
-    "template": "1. Identify the initial balance on the credit card. 2. Calculate the balance after returning an item by subtracting the item's cost from the initial balance. 3. Calculate the discounted price for each new purchase by applying the discount percentage to the original price. 4. Sum the discounted prices of all new purchases to find the total cost of the new purchases. 5. Add the total cost of the new purchases to the balance after the return to find the new credit card balance. 6. State the final credit card balance.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to problems that involve finding the smallest integer $n > 3$ such that the square of the sum of the first $n$ natural numbers is a perfect fourth power.",
-    "template": "1. Identify the formula for the sum of the first $n$ natural numbers, $S = \frac{n(n+1)}{2}$. 2. Determine the condition for $S^2$ to be a perfect fourth power, noting that $n$ and $n+1$ are relatively prime. 3. Recognize that one of $n$ or $n+1$ must be a perfect square, and the other must be twice a perfect square. 4. Check specific values for $n$ to find the smallest $n$ that satisfies the condition. 5. Verify the solution by substituting $n$ back into the formula and confirming that $S^2$ is indeed a perfect fourth power. 6. State the smallest $n$ that satisfies the condition.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to arithmetic word problems that require calculating the total number of people by summing the number of entities (employees, tour guides, etc.) and additional entities.",
-    "template": "1. Identify the number of groups (G) and the number of entities per group (E).\n2. Calculate the total number of entities (T) by multiplying the number of groups (G) by the number of entities per group (E).\n3. Identify the number of additional entities (A) that are not part of the groups.\n4. Calculate the total number of people (P) by adding the total number of entities (T) and the number of additional entities (A).\n5. State the final total number of people (P) as the answer.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to symbolic derivation problems that involve simplifying exponential equations to find the value of a variable.",
-    "template": "1. Rewrite the right side of the equation as a power of the base on the left side. 2. Simplify the equation by equating the exponents. 3. Solve for the variable by isolating it on one side of the equation. 4. Compute the value of the variable. 5. State the final answer.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to problems that involve finding the greatest prime factor of the sum of an arithmetic sequence using the formula for the sum of the first $n$ natural numbers.",
-    "template": "1. Identify the formula for the sum of the first $n$ natural numbers, $S = n(n + 1)/2$.\n2. Apply the formula to the given sequence's upper limit, $n = 80$, to find the sum $S$.\n3. Factorize the sum $S$ into its prime components.\n4. Identify the greatest prime factor among the components.\n5. State the greatest prime factor as the final answer.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to symbolic derivation problems that involve simplifying trigonometric expressions using basic trigonometric identities.",
-    "template": "1. Convert each trigonometric function in the expression to its sine and cosine equivalents. 2. Simplify the expression by combining like terms and applying basic algebraic manipulations. 3. Use trigonometric identities to further simplify the expression. 4. Check the final result to ensure it is in the simplest form.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the total cost of purchasing a fleet of items, including the cost of the items themselves, taxes, registration fees, and decoration costs.",
-    "template": "1. Identify the total quantity T of items and the cost per item C. 2. Calculate the total cost of the items: T * C. 3. Identify the tax rate R and calculate the tax on the items: (T * C) * R. 4. Identify the additional cost per item for registration and decoration, and calculate the total additional costs: (T * registration_cost) + (T * decoration_cost). 5. Sum the total cost of the items, the tax, and the additional costs to find the final total cost: (T * C) + ((T * C) * R) + (T * registration_cost) + (T * decoration_cost).",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to symbolic modular arithmetic problems that require finding an integer within a specified range that satisfies a given congruence relation. The solution involves recognizing useful congruences and simplifying the number step-by-step.",
-    "template": "1. Identify the modulus M and the number N given in the problem. 2. Recognize any useful congruences or simplifications involving M (e.g., M-1 ≡ -1 (mod M)). 3. Break down N into smaller parts that can be simplified using the recognized congruences. 4. Apply the recognized congruences to simplify each part of N. 5. Combine the simplified parts to find the final result modulo M. 6. State the final result as the answer.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to problems that involve evaluating the modulus of a complex fraction by separately computing the modulus of the numerator and the denominator and then dividing them.",
-    "template": "1. Identify the complex fraction. 2. Calculate the modulus of the numerator. 3. Calculate the modulus of the denominator. 4. Divide the moduli. 5. Simplify the expression.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the number of items to remove from a total weight to achieve a specific target weight.",
-    "template": "1. Calculate the total weight of the items to be removed. 2. Determine the remaining weight to be removed after removing the items. 3. Calculate the number of additional items needed to achieve the target weight.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to problems involving the calculation of the perimeter of a trapezoid, where the lengths of the sides are given and the Pythagorean theorem is used to find the lengths of the non-parallel sides.",
-    "template": "1. Label the geometric figure to identify the lengths of its sides. 2. Use the Pythagorean theorem to find the length of any non-parallel side. 3. Use the Pythagorean theorem to find the length of any other non-parallel side. 4. Sum the lengths of all sides to find the perimeter.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to commonsense questions that require multi-step reasoning to determine if a given route or path is dominated by a certain type of entity (e.g., states) based on historical data.",
-    "template": "Task Type: Multi-step commonsense reasoning to determine dominance.\nApplies When: The problem asks if a given route or path is dominated by a certain type of entity (e.g., states) based on historical data.\nSolution Strategy: Identify the entities the route passes through, count the number of each type of entity, and compare the counts to determine dominance.\nTemplate:\n1. Identify the entities the route passes through.\n2. Count the number of each type of entity.\n3. Compare the counts to determine if the route is dominated by a certain type of entity.\n4. State the result.",
-    "category": "commonsense.implicit_multihop"
-  },
-  {
-    "description": "Applies to commonsense factual lookup questions where the answer requires identifying a specific location based on a given fact about the subject's future behavior.",
-    "template": "1. Identify the subject's future behavior or characteristic described in the question. 2. Determine the location where this behavior or characteristic is most likely to be observed or practiced. 3. Select the option that corresponds to this location.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to deductive reasoning questions that require determining the truth value of a statement based on a set of given premises. The solution involves using logical rules to infer the truth value of the statement by applying the premises step-by-step.",
-    "template": "Task Type: Deductive reasoning.\nApplies When: The question asks to determine the truth value of a statement based on a set of given premises.\nSolution Strategy: Use logical rules to infer the truth value of the statement by applying the premises step-by-step.\nTemplate:\n1. Identify the statement to be proven.\n2. List the given premises.\n3. Apply logical rules to derive the truth value of the statement from the premises.\n4. State the final answer.",
-    "category": "logic.formal_deductive"
-  },
-  {
-    "description": "Applies to commonsense factual lookup questions that ask for a location where multiple items can be bought. The solution involves identifying the most plausible location for all listed items.",
-    "template": "1. Identify the list of items mentioned in the question. 2. Determine the most plausible location where all the listed items can be bought. 3. Select the answer choice that matches the identified location.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to symbolic derivation problems in modular arithmetic where the task is to determine the remainder when the sum of two numbers, each of which has a specific remainder when divided by a given divisor, is divided by the same divisor.",
-    "template": "1. Express each number in terms of its remainder when divided by the divisor, using the form $a = kd + r$. 2. Sum the expressions for each number to get $a + b = (kd + r) + (ld + s)$. 3. Simplify the sum to the form $a + b = (k + l)d + (r + s)$. 4. Determine the remainder when the sum is divided by the divisor by considering the value of $r + s$ modulo $d$. 5. If $r + s$ is less than $d$, the remainder is $r + s$. If $r + s$ is greater than or equal to $d$, subtract $d$ from $r + s$ until the result is less than $d$ to find the remainder. 6. State the remainder as the final answer.",
-    "category": "math.symbolic_derivation"
   },
   {
     "description": "Applies to problems that involve solving a quadratic equation and finding the positive difference between its two solutions.",
@@ -330,29 +525,19 @@
     "category": "math.symbolic_derivation"
   },
   {
-    "description": "Applies to symbolic algebraic manipulation problems that involve solving a system of linear equations to compute a specific expression.",
-    "template": "1. Identify the target expression to compute, $E$.\n2. Recognize that $E$ can be expressed as a linear combination of the given equations, $E = a(A) - b(B)$, where $A$ and $B$ are the given equations.\n3. Multiply the first equation by $a$ and the second equation by $b$.\n4. Subtract the second result from the first to obtain $E$.\n5. Simplify the result to find the value of $E$.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to combinatorial counting problems that involve calculating the number of distinct paths from one point to another on a grid, where each step must be either down or to the right.",
-    "template": "1. Identify the total number of steps required to move from the starting point to the ending point on the grid, where each step is either down or to the right. 2. Calculate the number of steps in each direction (e.g., d steps down and r steps right). 3. Determine the total number of steps, T = d + r. 4. Use the binomial coefficient formula C(T, r) = T! / r!(T-r)! to calculate the number of distinct paths. 5. Compute the binomial coefficient C(T, r). 6. State the final answer as the computed number of paths.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to commonsense reasoning problems that involve understanding the impact of a historical figure's actions on a significant event, specifically whether the absence of their contributions would have altered the outcome.",
-    "template": "1. Identify the key contributions of entity A to event B. 2. Formulate a hypothetical scenario where entity A's contributions are absent. 3. Evaluate the impact of this absence on event B. 4. Determine whether the absence of entity A's contributions would significantly alter the outcome of event B. 5. State the final conclusion based on the evaluation.",
+    "description": "Applies to yes/no strategy questions asking whether an entity has sufficient capability, resource, or performance capacity to accomplish a stated task, given known limits on that entity's abilities, as distinct from questions about a passive physical property of a material.",
+    "template": "Task Type: Capability/performance-threshold reasoning.\nApplies When: The question asks whether an entity (a person, animal, vehicle, organization) can actively accomplish some task, and answering requires comparing the entity's known performance capacity against the demands of the task.\nSolution Strategy: Recall the entity's relevant capability limit (speed, range, strength, capacity) and the task's actual requirement on that same dimension, expressed in comparable units, and directly compare the two rather than reasoning about them in isolation.\nTemplate:\n1. Identify the entity whose capability is in question and the specific task it is being asked to accomplish.\n2. Recall the entity's typical performance limit on the dimension relevant to the task (e.g. maximum speed, range, carrying capacity, endurance).\n3. Determine what the task actually requires on that same dimension.\n4. Directly compare the entity's capability limit against the task's requirement.\n5. State the final Yes/No answer based on whether the capability meets or falls short of the requirement.",
     "category": "commonsense.implicit_multihop"
   },
   {
-    "description": "Applies to arithmetic word problems that involve calculating the total time required for all eligible students to try an escape room, given the number of students per grade, the number of students per group, and the duration each group has to try the escape room.",
-    "template": "1. Identify the total number of students eligible to try the escape room by multiplying the number of grades by the fraction of students per grade who are eligible. 2. Determine the number of groups needed by dividing the total number of eligible students by the number of students per group. 3. Calculate the total time required by multiplying the number of groups by the duration each group has to try the escape room. 4. State the final time required for all students to try the escape room.",
-    "category": "math.arithmetic_word_problem"
+    "description": "Applies to problems involving the calculation of the perimeter of a trapezoid, where the lengths of the sides are given and the Pythagorean theorem is used to find the lengths of the non-parallel sides.",
+    "template": "1. Label the geometric figure to identify the lengths of its sides. 2. Use the Pythagorean theorem to find the length of any non-parallel side. 3. Use the Pythagorean theorem to find the length of any other non-parallel side. 4. Sum the lengths of all sides to find the perimeter.",
+    "category": "math.symbolic_derivation"
   },
   {
-    "description": "Applies to arithmetic word problems that involve calculating the difference in quantities of two types of items over a period of time, such as the number of pink and white flamingos.",
-    "template": "1. Identify the initial quantity of a certain type of item (e.g., pink flamingos).\n2. Calculate the number of items of that type that are modified (e.g., painted white) and the number of items of that type that remain.\n3. Determine the number of additional items of the same type added later.\n4. Calculate the total number of items of the first type present at the end.\n5. Calculate the total number of items of the second type present at the end.\n6. Determine the difference between the total number of items of the first type and the total number of items of the second type.",
-    "category": "math.arithmetic_word_problem"
+    "description": "Applies to multiple-choice commonsense questions describing an unfortunate or negative situation and asking what compensating action, item, or gesture would typically be offered or follow, in order to make up for it.",
+    "template": "Task Type: Compensatory/restorative reasoning.\nApplies When: The question describes someone experiencing a negative situation (a bad experience, a loss, an inconvenience) and asks what would typically be given, done, or offered specifically to make up for or offset that negative experience.\nSolution Strategy: Identify the specific negative experience described, recall what kinds of compensatory gestures or items are typically offered for that category of negative experience in everyday social or commercial contexts, and match against the answer choices.\nTemplate:\n1. Identify the specific negative experience or loss described in the question (e.g. a bad flight, a delayed service, an inconvenience).\n2. Recall what kinds of gestures, items, or compensations are typically given in that kind of context to make up for such an experience (e.g. an upgrade, a refund, an apology gift).\n3. For each answer choice, judge whether it plausibly serves as this kind of compensatory response, rather than being unrelated or itself another negative outcome.\n4. Eliminate choices that do not function as a compensatory response to the specific negative experience described.\n5. Select the remaining choice as the final answer.",
+    "category": "commonsense.factual_lookup"
   },
   {
     "description": "Applies to commonsense factual lookup questions that ask for the reason behind a general human behavior, where the answer is one of the provided choices.",
@@ -360,78 +545,8 @@
     "category": "commonsense.factual_lookup"
   },
   {
-    "description": "Applies to questions that require looking up factual information from a given set of options to determine the correct answer.",
-    "template": "1. Identify the question's requirement for factual information. 2. Review the given options to determine which one matches the required information. 3. Select the option that best fits the requirement.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to logic puzzles that require deductive reasoning to determine the truth value of a given statement based on a set of premises.",
-    "template": "Task Type: Deductive reasoning puzzle. Applies When: The problem presents a statement to be proven and a set of premises. Solution Strategy: Use deductive reasoning to infer intermediate conclusions from the premises, combine them to reach the final conclusion, and verify the conclusion's logical validity.",
-    "category": "logic.formal_deductive"
-  },
-  {
-    "description": "Applies to symbolic derivation problems that involve finding the number of multiples of a given power of a number that fall within a specified range.",
-    "template": "1. Express the given range in terms of the base number and its powers. 2. Simplify the range to a set of integers. 3. Count the number of integers within the simplified range. 4. State the final count as the answer.",
+    "description": "Applies to problems that involve evaluating the modulus of a complex fraction by separately computing the modulus of the numerator and the denominator and then dividing them.",
+    "template": "1. Identify the complex fraction. 2. Calculate the modulus of the numerator. 3. Calculate the modulus of the denominator. 4. Divide the moduli. 5. Simplify the expression.",
     "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to commonsense reasoning questions that infer a general statement about a group of people based on their known behaviors and the properties of a specific location. The solution involves identifying the ultimate end or consequence of a given condition and determining if a specific location is known to be associated with this end.",
-    "template": "1. Identify the ultimate end or consequence of a given condition. 2. Determine if a specific location is known to be associated with this end. 3. If the location is known to be associated with the end, conclude that the condition is often related to that location.",
-    "category": "commonsense.implicit_multihop"
-  },
-  {
-    "description": "Applies to problems that involve transforming a sequence of numbers through a series of arithmetic operations to determine the number of elements in the sequence.",
-    "template": "Task Type: Symbolic sequence transformation.\nApplies When: The problem provides a sequence of numbers and asks for the number of elements in the sequence after a series of arithmetic operations.\nSolution Strategy: Reverse the sequence, add a constant to each number, divide each number by a constant, and count the resulting elements.\nTemplate:\n1. Reverse the sequence of numbers.\n2. Add a constant to each number in the reversed sequence.\n3. Divide each number in the modified sequence by a constant.\n4. Count the number of elements in the resulting sequence.\n5. State the final count as the answer.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the total number of goals scored by multiple entities based on given relationships between their scores.",
-    "template": "1. Identify the total quantity T of goals scored by the first entity based on a given percentage and additional goals scored compared to a second entity. 2. Calculate the goals scored by the second entity using the total quantity T of goals scored by the first entity. 3. Identify the additional goals scored by the first entity compared to a third entity. 4. Calculate the goals scored by the third entity using the total quantity T of goals scored by the first entity and the additional goals. 5. Sum the goals scored by all three entities to find the total number of goals scored.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to commonsense factual lookup problems where the task is to select the correct answer from a list of options based on a given context or question, using general knowledge and common sense.",
-    "template": "Task Type: Commonsense factual lookup.\nApplies When: The problem presents a context or question and a list of options, asking for the correct answer based on general knowledge and common sense.\nSolution Strategy: Use general knowledge and common sense to evaluate each option against the context or question, and select the most appropriate answer.\nTemplate:\n1. Understand the context or question presented in the problem.\n2. Evaluate each option against the context or question using general knowledge and common sense.\n3. Select the option that best fits the context or question and is the most reasonable answer.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to problems that involve setting up and solving an equation based on the total number of squares of different sizes in a rectangular grid.",
-    "template": "1. Identify the number of squares of each size in the grid, using the given formula for each type of square. 2. Set up an equation that sums the number of squares of each size to equal the total number of squares. 3. Solve the equation for the unknown dimension $n$. 4. State the final value of $n$ as the solution.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to commonsense reasoning questions that require understanding the body structure of an entity and determining if a specific injury can occur in a given context.",
-    "template": "1. Identify the body structure of entity A. 2. Identify the location of entity B in entity A. 3. Determine if entity B is present in entity A. 4. Identify the common injuries to entity B in typical activities. 5. Assess if entity A can cause entity B injuries in the context of the activity. 6. Decide if the injury is possible based on the presence of entity B in entity A and the common injuries to entity B.",
-    "category": "commonsense.implicit_multihop"
-  },
-  {
-    "description": "Applies to factual lookup questions that ask for a specific characteristic or component of a given entity, such as identifying a component of a republic like the USA.",
-    "template": "1. Identify the type of entity described in the problem. 2. Recall the known characteristics or components of that type of entity. 3. Compare the given choices against the known characteristics. 4. Select the choice that matches one of the known characteristics of the entity. 5. State the selected choice as the answer.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to questions that ask for a specific goal or destination based on a given starting point and direction, where the answer is a simple factual lookup.",
-    "template": "Task Type: Factual destination lookup.\nApplies When: The question asks for a specific goal or destination based on a given starting point and direction.\nSolution Strategy: Identify the starting point and the direction of travel, then look up the destination that logically follows from that direction.\nTemplate:\n1. Identify the starting point and the direction of travel.\n2. Look up the destination that logically follows from that direction.\n3. State the destination as the final answer.",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to problems that involve finding the distance between two points on a graph, specifically the vertex of a parabola and a given point, using the equation of the parabola.",
-    "template": "1. Identify the equation of the parabola. 2. Complete the square to transform the equation into vertex form. 3. Determine the vertex coordinates from the vertex form. 4. Identify the target point. 5. Apply the distance formula to calculate the distance between the vertex and the target point. 6. Compute the distance. 7. State the final answer.",
-    "category": "math.symbolic_derivation"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the total distance around a rectangular shape and then determining the time it takes to traverse that distance at a given speed.",
-    "template": "Task Type: Arithmetic word problem involving perimeter calculation and time determination.\nApplies When: The problem involves calculating the perimeter of a rectangle and determining the time it takes to walk that perimeter at a given speed.\nSolution Strategy: Calculate the lengths of the rectangle's sides, sum them to find the total perimeter, and then divide the total perimeter by the walking speed to find the time spent walking.\nTemplate:\n1. Identify the dimensions of the rectangle (length and width).\n2. Calculate the length of the two long sides: L * 2.\n3. Calculate the length of the two short sides: W * 2.\n4. Sum the lengths of the long and short sides to find the total perimeter: (L * 2) + (W * 2).\n5. Divide the total perimeter by the walking speed to find the time spent walking: Total Perimeter / Speed.\n6. State the final time spent walking.",
-    "category": "math.arithmetic_word_problem"
-  },
-  {
-    "description": "Applies to factual lookup questions that ask whether a general statement about a group of entities is true or false, by evaluating the definition and applicability of key terms in the statement.",
-    "template": "1. Identify the general statement or claim being evaluated. 2. Determine the definition or meaning of the key term(s) in the statement. 3. Assess whether the definition applies to the entity or group mentioned in the statement. 4. Based on the definition and the entity's characteristics, decide whether the statement is true or false. 5. State the final answer (True or False).",
-    "category": "commonsense.factual_lookup"
-  },
-  {
-    "description": "Applies to arithmetic word problems that involve calculating the total value of a collection of coins by summing their individual values.",
-    "template": "1. Identify the value of each type of coin in the collection. 2. Calculate the total value of each type of coin by multiplying the number of coins by the value of each coin. 3. Sum the total values of all types of coins to find the total amount of money.",
-    "category": "math.arithmetic_word_problem"
   }
 ]
