@@ -110,6 +110,19 @@ class ResultSerializer:
             "metadata": (
                 experiment.metadata
             ),
+
+            "prompt_version": (
+                experiment.metadata.get(
+                    "prompt_version"
+                )
+            ),
+
+            "prompt_provenance": (
+                experiment.metadata.get(
+                    "prompt_provenance"
+                )
+            ),
+
         }
 
         with path.open(
@@ -256,6 +269,18 @@ class ResultSerializer:
             "metadata": (
                 experiment.metadata
             ),
+
+            "prompt_version": (
+                experiment.metadata.get(
+                    "prompt_version"
+                )
+            ),
+
+            "prompt_provenance": (
+                experiment.metadata.get(
+                    "prompt_provenance"
+                )
+            ),
         }
 
         with path.open(
@@ -289,6 +314,7 @@ class ResultSerializer:
             writer.writerow(
                 [
                     "experiment_id",
+                    "prompt_version"
                     "question_id",
                     "dataset",
                     "split",
@@ -325,6 +351,7 @@ class ResultSerializer:
                         experiment.metadata.get(
                             "experiment_id"
                         ),
+                        experiment.metadata.get("prompt_version"),
                         example.question.id,
                         example.question.dataset,
                         example.question.split,
@@ -412,6 +439,11 @@ class ResultSerializer:
                         "experiment_id": (
                             experiment.metadata.get(
                                 "experiment_id"
+                            )
+                        ),
+                        "prompt_version": (
+                            experiment.metadata.get(
+                                "prompt_version"
                             )
                         ),
                         "question_id": question.id,

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import torch
 import time
+from dataclasses import replace
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
@@ -17,7 +18,7 @@ from ..generation_result import GenerationResult
 from ..interface import BaseModel
 from ...parsing import DefaultAnswerParser
 
-from transformers import BitsAndBytesConfig 
+from transformers import BitsAndBytesConfig
 
 from transformers import set_seed
 import platform
@@ -26,6 +27,9 @@ import os
 from huggingface_hub import model_info
 import logging
 import gc
+
+logger = logging.getLogger(__name__)
+
 
 class TransformersModel(BaseModel):
     """
@@ -37,7 +41,7 @@ class TransformersModel(BaseModel):
         model_name: str,
         dataset: str | None = None,
         revision: str = "main",
-        cleanup_every_n_calls: int = 20
+        cleanup_every_n_calls: int = 20,
     ) -> None:
 
         torch.backends.cuda.matmul.allow_tf32 = True
@@ -74,6 +78,13 @@ class TransformersModel(BaseModel):
         # quantized model is redundant at best, and can error.
         self.device = next(self.model.parameters()).device
 
+        if torch.cuda.is_available():
+            # Reset peak-memory tracking here so max_memory_allocated()
+            # reported later reflects THIS model instance's peak usage,
+            # not a stale peak carried over from a previously loaded
+            # model in the same Colab session.
+            torch.cuda.reset_peak_memory_stats()
+
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
@@ -84,7 +95,10 @@ class TransformersModel(BaseModel):
         )
 
         self._generate_call_count = 0
-        self._cleanup_every_n_calls = 20 # new constructor param, default 20
+        # BUG FIX: this was previously hardcoded to 20 regardless of
+        # what was passed to the constructor, silently ignoring the
+        # cleanup_every_n_calls argument.
+        self._cleanup_every_n_calls = cleanup_every_n_calls
 
     @property
     def name(self) -> str:
@@ -93,12 +107,11 @@ class TransformersModel(BaseModel):
     def _build_model_inputs(
         self,
         prompt: str,
-        config: GenerationConfig
+        config: GenerationConfig,
     ) -> tuple[dict, bool]:
         """
-        Build model inputs from the raw strategy-built prompt,
-        wrapping it in the model's chat template when one is
-        available.
+        Tokenize the raw strategy-built prompt, wrapping it in the
+        model's chat template when one is available.
 
         Without this, an instruction-tuned model is fed raw,
         unformatted text -- input it was never trained on -- and has
@@ -117,6 +130,10 @@ class TransformersModel(BaseModel):
         Falls back to plain tokenization of the raw prompt if the
         tokenizer has no chat template configured (apply_chat_template
         raises in that case) -- e.g. a base, non-instruct model.
+
+        Returns CPU tensors -- device placement happens once in
+        _prepare_generation_context, not here, since this method may
+        be called independently of that in the future.
         """
 
         if getattr(self.tokenizer, "chat_template", None) is None:
@@ -138,30 +155,34 @@ class TransformersModel(BaseModel):
             add_generation_prompt=True,
             return_tensors="pt",
             return_dict=True,
-            enable_thinking=config.enable_thinking
+            enable_thinking=config.enable_thinking,
         )
 
         return inputs, True
 
-    def generate(
+    def _prepare_generation_context(
         self,
         prompt: str,
         config: GenerationConfig,
-    ) -> GenerationResult:
+    ) -> tuple[dict, str, bool]:
+        """
+        Tokenize once and move to device once. Shared by both
+        generate() (one sample) and generate_many() (N samples) --
+        the latter reuses this single tokenization across every
+        self-consistency sample, since only the sampling draw differs
+        between them, not the input. Without this, N samples meant
+        re-tokenizing and re-applying the chat template N times for
+        text that never changes.
+        """
 
-        set_seed(config.random_seed)
+        inputs, used_chat_template = self._build_model_inputs(
+            prompt,
+            config,
+        )
 
-        if self.parser is None:
-            raise RuntimeError(
-                "TransformersModel.parser is not set — construct with "
-                "TransformersModel(model_name, dataset=...) so answers "
-                "can be parsed correctly for this dataset's format."
-            )
-
-        start = time.perf_counter()
-
-        inputs, used_chat_template = self._build_model_inputs(prompt, config)
-
+        # Decode BEFORE moving to GPU -- decoding from a GPU tensor
+        # would force an unnecessary GPU->CPU sync just to read text
+        # that was already available on CPU a moment earlier.
         formatted_prompt_text = self.tokenizer.decode(
             inputs["input_ids"][0],
             skip_special_tokens=False,
@@ -171,6 +192,68 @@ class TransformersModel(BaseModel):
             key: value.to(self.device)
             for key, value in inputs.items()
         }
+
+        return inputs, formatted_prompt_text, used_chat_template
+
+    def _maybe_cleanup(self) -> None:
+        """
+        Periodic (not per-call) GPU memory cleanup and logging.
+
+        gc.collect() runs before empty_cache() deliberately:
+        empty_cache() only releases blocks PyTorch's allocator already
+        considers unreferenced -- if a lingering Python reference still
+        exists anywhere (easy to happen in a Colab notebook via
+        Out[]/_ history), empty_cache() can't touch it until gc.collect()
+        clears that reference first. Not called every single generate()
+        call -- a CUDA sync isn't free, and doing this per-question
+        across tens of thousands of calls would add up.
+        """
+
+        self._generate_call_count += 1
+
+        if self._generate_call_count % self._cleanup_every_n_calls != 0:
+            return
+
+        gc.collect()
+
+        if not torch.cuda.is_available():
+            return
+
+        torch.cuda.empty_cache()
+
+        logger.info(
+            "[%s] calls=%d allocated=%.2fGB max_allocated=%.2fGB",
+            self.model_name,
+            self._generate_call_count,
+            torch.cuda.memory_allocated() / 1e9,
+            torch.cuda.max_memory_allocated() / 1e9,
+        )
+
+    def _generate_from_inputs(
+        self,
+        inputs: dict,
+        formatted_prompt_text: str,
+        raw_prompt: str,
+        used_chat_template: bool,
+        config: GenerationConfig,
+    ) -> GenerationResult:
+        """
+        Run one generation from already-tokenized, already-on-device
+        inputs. Shared core used by both generate() (single call) and
+        generate_many() (N calls reusing the same tokenized inputs
+        with different seeds/sampling draws).
+        """
+
+        if self.parser is None:
+            raise RuntimeError(
+                "TransformersModel.parser is not set — construct with "
+                "TransformersModel(model_name, dataset=...) so answers "
+                "can be parsed correctly for this dataset's format."
+            )
+
+        set_seed(config.random_seed)
+
+        start = time.perf_counter()
 
         input_token_count = inputs["input_ids"].shape[1]
 
@@ -192,7 +275,6 @@ class TransformersModel(BaseModel):
 
             if output_token_count < 0:
                 output_token_count = 0
-
 
         generated_tokens = outputs[0][input_token_count:]
 
@@ -225,23 +307,79 @@ class TransformersModel(BaseModel):
             parsed_answer=parsed,
             input_tokens=input_token_count,
             output_tokens=output_token_count,
-            latency=end-start,
+            latency=end - start,
         )
 
         result.metadata = result.metadata or {}
-        result.metadata["raw_prompt"] = prompt
+        result.metadata["raw_prompt"] = raw_prompt
         result.metadata["chat_template_applied"] = (
             used_chat_template
         )
         result.metadata["truncated"] = truncated
 
-        self._generate_call_count += 1
-        if self._generate_call_count % self._cleanup_every_n_calls == 0:
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
+        self._maybe_cleanup()
 
         return result
+
+    def generate(
+        self,
+        prompt: str,
+        config: GenerationConfig,
+    ) -> GenerationResult:
+
+        inputs, formatted_prompt_text, used_chat_template = (
+            self._prepare_generation_context(
+                prompt,
+                config,
+            )
+        )
+
+        return self._generate_from_inputs(
+            inputs,
+            formatted_prompt_text,
+            prompt,
+            used_chat_template,
+            config,
+        )
+
+    def generate_many(
+        self,
+        prompt: str,
+        config: GenerationConfig,
+    ) -> list[GenerationResult]:
+        """
+        Overrides BaseModel's default generate_many(), which calls
+        self.generate() num_samples times -- correct, but re-tokenizes
+        and re-applies the chat template on every one of those calls
+        even though the prompt never changes between samples, only
+        the sampling draw does. This tokenizes ONCE and reuses the
+        same on-device input tensors across all num_samples calls to
+        _generate_from_inputs, each with its own varied random_seed
+        (config.random_seed + i) so samples remain independent draws
+        rather than N identical copies -- see self_consistency.py.
+
+        Reusing the same input tensors across multiple independent
+        model.generate() calls is safe: generate() does not mutate
+        its input_ids/attention_mask in place.
+        """
+
+        inputs, formatted_prompt_text, used_chat_template = (
+            self._prepare_generation_context(
+                prompt,
+                config,
+            )
+        )
+
+        return [
+            self._generate_from_inputs(
+                inputs,
+                formatted_prompt_text,
+                prompt,
+                used_chat_template,
+                replace(config, random_seed=config.random_seed + i),
+            )
+            for i in range(config.num_samples)
+        ]
 
     @property
     def metadata(self) -> dict[str, object]:
@@ -308,6 +446,16 @@ class TransformersModel(BaseModel):
                 if cuda_available
                 else None
             ),
+            "cuda_memory_allocated_bytes": (
+                torch.cuda.memory_allocated()
+                if cuda_available
+                else None
+            ),
+            "cuda_max_memory_allocated_bytes": (
+                torch.cuda.max_memory_allocated()
+                if cuda_available
+                else None
+            ),
 
             "tokenizer_name": getattr(
                 self.tokenizer,
@@ -328,8 +476,6 @@ class TransformersModel(BaseModel):
             "model_architecture": self.model.__class__.__name__,
             "model_config_class": self.model.config.__class__.__name__,
             "model_config": self.model.config.to_dict(),
-            "device": device,
-            "device_map": device_map,
             "gpu_count": torch.cuda.device_count(),
             "cpu_count": os.cpu_count(),
 
@@ -346,6 +492,7 @@ class TransformersModel(BaseModel):
         }
 
         return metadata
+
 
 ModelRegistry.register(
     "transformers",

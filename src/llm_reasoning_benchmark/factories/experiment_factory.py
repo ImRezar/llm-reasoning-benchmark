@@ -13,6 +13,13 @@ from ..experiments import ExperimentRunner
 
 from transformers import set_seed
 
+from ..answer_types import (
+    answer_type_for_dataset,
+)
+from ..prompting.provenance import (
+    template_provenance,
+)
+
 # Registry key(s) whose inference strategy relies on voting across
 # multiple sampled generations. If GenerationConfig.num_samples isn't
 # actually > 1 for one of these, the strategy would silently run as a
@@ -95,6 +102,22 @@ class ExperimentFactory:
 
         model_metadata = model.metadata
 
+        answer_types = sorted(
+            {
+                answer_type_for_dataset(
+                    question.dataset
+                )
+                for question in config.questions
+            }
+        )
+
+        prompt_provenance = (
+            template_provenance(
+                config.prompting_strategy,
+                answer_types,
+            )
+        )
+
         runner = ExperimentRunner(
             questions=config.questions,
             inference_runner=inference_runner,
@@ -142,6 +165,13 @@ class ExperimentFactory:
             ],
             
             "model_metadata": model.metadata,
+
+            "prompt_provenance": prompt_provenance,
+            "prompt_version": (
+                prompt_provenance[
+                    "content_sha256"
+                ][:16]
+            ),
 
             "config_file": config.config_file,
             "prompt_version": config.prompt_version,

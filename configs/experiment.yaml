@@ -1,14 +1,3 @@
-dataset: gsm8k
-
-split: test
-
-model: sshleifer/tiny-gpt2
-
-prompting_strategy: direct
-
-inference_strategy: single
-
-generation:
-  max_new_tokens: 16
-  temperature: 0.0
-  do_sample: false
+# DEPRECATED.
+# The official execution path is now controlled by configs/experiment_matrix.yaml
+# and scripts/run_experiment.py / scripts/run_matrix.py.

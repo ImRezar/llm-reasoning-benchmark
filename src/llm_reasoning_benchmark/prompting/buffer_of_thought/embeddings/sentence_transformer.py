@@ -24,7 +24,7 @@ class SentenceTransformerEmbeddingBackend(
     """
 
     DEFAULT_MODEL_NAME = (
-        "sentence-transformers/all-MiniLM-L6-v2"
+        "all-mpnet-base-v2"
     )
 
     def __init__(

@@ -1,0 +1,156 @@
+version: 1
+status: "pre_freeze"
+
+# This is the machine-readable experiment matrix.
+# Final model selection, revisions, prompts, and statistical settings
+# remain intentionally unfrozen until the final freeze milestone.
+
+benchmark:
+  size_per_dataset: 80
+  examples_per_domain: 240
+  total_examples: 720
+
+  difficulty_target:
+    easy: 10
+    medium: 20
+    hard: 50
+
+  reuse_exact_ids_across_all_conditions: true
+
+methods:
+  - direct
+  - cot
+  - chain_of_draft
+  - plan_and_solve
+  - self_consistency
+  - buffer_of_thought
+
+models:
+
+  primary:
+
+    - id: llama31_8b
+      model: meta-llama/Llama-3.1-8B-Instruct
+      selection_status: pending_final_freeze
+
+    - id: deepseek_r1_distill
+      candidates:
+        - model: deepseek-ai/DeepSeek-R1-Distill-Qwen-14B
+          size_b: 14
+
+        - model: deepseek-ai/DeepSeek-R1-Distill-Qwen-32B
+          size_b: 32
+
+      selection_status: pilot_selection_pending
+
+    - id: qwen3
+      candidates:
+        - model: Qwen/Qwen3-14B
+          size_b: 14
+
+        - model: Qwen/Qwen3-32B
+          size_b: 32
+
+      selection_status: pilot_selection_pending
+
+  development:
+
+    - id: llama32_1b
+      model: meta-llama/Llama-3.2-1B-Instruct
+      scientific_conclusions_allowed: false
+
+  conditional_validation:
+
+    - id: gpt4o
+      model: gpt-4o
+      enabled: conditional
+
+subsets:
+
+  - id: gsm8k
+    domain: mathematical_reasoning
+    dataset_class: GSM8KDataset
+    split: test
+
+  - id: gsm_plus
+    domain: mathematical_reasoning
+    dataset_class: GSMPlusDataset
+    split: test
+
+  - id: math
+    domain: mathematical_reasoning
+    dataset_class: MathDataset
+    split: test
+
+  - id: reclor
+    domain: logical_reasoning
+    dataset_class: ReClorDataset
+    split: null
+    pool_policy: train_plus_validation_fixed_manifest
+
+  - id: logicqa2
+    domain: logical_reasoning
+    dataset_class: LogicQA2Dataset
+    split: null
+    pool_policy: train_plus_test_fixed_manifest
+
+  - id: proofwriter
+    domain: logical_reasoning
+    dataset_class: ProofWriterDataset
+    split: validation
+    world_assumption: OWA
+
+  - id: commonsenseqa
+    domain: commonsense_reasoning
+    dataset_class: CommonsenseQADataset
+    split: validation
+    pool_policy: fixed_external_manifest
+
+  - id: strategyqa
+    domain: commonsense_reasoning
+    dataset_class: StrategyQADataset
+    split: train
+
+  - id: csqa2
+    domain: commonsense_reasoning
+    dataset_class: CSQA2Dataset
+    split: validation
+
+experiment_axes:
+
+  domains:
+    - mathematical_reasoning
+    - logical_reasoning
+    - commonsense_reasoning
+
+  methods_apply_to_all_datasets: true
+  same_benchmark_ids_across_methods_and_models: true
+
+  self_consistency:
+    sample_count: pending_final_freeze
+
+  buffer_of_thought:
+    embedding_model: sentence-transformers/all-MiniLM-L6-v2
+    similarity_threshold: 0.6
+    top_k: 1
+    buffer_source: src/llm_reasoning_benchmark/prompting/buffer_of_thought/buffer.json
+
+depth_breadth_ablation:
+  enabled: true
+  prompting_strategy: cot
+  budget_unit: allocated_output_tokens
+
+  total_output_token_budgets:
+    - 384
+    - 768
+
+  breadth_k_values:
+    - 3
+
+  depth_condition:
+    inference_strategy: single
+
+  breadth_condition:
+    inference_strategy: self_consistency
+
+  same_questions: true
