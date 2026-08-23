@@ -25,14 +25,20 @@ class DistillationResult:
 @dataclass(slots=True)
 class RetrievalResult:
     """
-    Output of semantic retrieval.
+    Output of semantic template retrieval.
 
-    No cost fields: retrieval is pure embedding similarity, it never
-    calls self.model.generate().
+    Query embedding latency is recorded separately because semantic
+    retrieval is not an LLM generation stage and does not produce
+    language-model token counts.
     """
 
     template: ThoughtTemplate | None
+
     similarity: float | None
+
+    query_embedding_latency: float = 0.0
+
+    selection_mode: str = "none"
 
 
 @dataclass(slots=True)

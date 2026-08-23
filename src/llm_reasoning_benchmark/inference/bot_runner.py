@@ -49,6 +49,19 @@ class BufferOfThoughtRunner:
 
         templates = loader.load()
 
+        general_templates = [
+            template
+            for template in templates
+            if template.is_general
+        ]
+
+        if not general_templates:
+            raise ValueError(
+                "BoT buffer contains no general fallback templates. "
+                "The current BoT workflow requires at least one "
+                "general fallback template."
+            )
+
         retriever = TemplateRetriever(
             templates=templates,
             embedding_backend=SentenceTransformerEmbeddingBackend(),
@@ -63,6 +76,36 @@ class BufferOfThoughtRunner:
         )
 
         self.model = model
+
+        self._metadata = {
+        "bot_buffer_size": len(
+            templates
+        ),
+        "bot_general_fallback_count": len(
+            general_templates
+        ),
+        "bot_embedding_initialization_latency_seconds": (
+            retriever.initialization_latency_seconds
+        ),
+        "bot_embedding_backend": (
+            retriever.embedding_backend.metadata
+            if hasattr(
+                retriever.embedding_backend,
+                "metadata",
+            )
+            else {
+                "backend":
+                    retriever.embedding_backend
+                    .__class__.__name__
+            }
+        ),
+        "bot_similarity_threshold": (
+            retriever.similarity_threshold
+        ),
+        "bot_top_k": (
+            retriever.top_k
+        ),
+        } 
         
     @property
     def prompting_strategy_name(self) -> str:
@@ -79,3 +122,9 @@ class BufferOfThoughtRunner:
     ) -> GenerationResult:
 
         return self.workflow.run(question)
+
+    @property
+    def metadata(
+        self,
+    ) -> dict[str, object]:
+        return dict(self._metadata)

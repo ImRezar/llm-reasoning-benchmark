@@ -8,6 +8,7 @@ from .interfaces import EmbeddingBackend
 from .similarity import cosine_similarity
 from .thought_template import ThoughtTemplate
 
+import time
 
 class TemplateRetriever:
     """
@@ -38,6 +39,11 @@ class TemplateRetriever:
         self.similarity_threshold = similarity_threshold
         self.top_k = top_k
 
+        self.initialization_latency_seconds = 0.0
+        self.last_query_embedding_latency_seconds = 0.0
+        self.total_query_embedding_latency_seconds = 0.0
+        self.query_embedding_calls = 0
+
         self.specific_templates = [
             template
             for template in templates
@@ -49,6 +55,10 @@ class TemplateRetriever:
             for template in templates
             if template.is_general
         ]
+
+        initialization_start = (
+            time.perf_counter()
+        )
 
         self.specific_embeddings = (
             embedding_backend.encode(
@@ -72,6 +82,11 @@ class TemplateRetriever:
             else []
         )
 
+        self.initialization_latency_seconds = (
+            time.perf_counter()
+            - initialization_start
+        )
+
     def retrieve(
         self,
         distilled_problem: str,
@@ -80,11 +95,30 @@ class TemplateRetriever:
         if not self.templates:
             return []
 
+        query_start = (
+            time.perf_counter()
+        )
+
         query_embedding = (
             self.embedding_backend.encode(
                 [distilled_problem]
             )[0]
         )
+
+        query_latency = (
+            time.perf_counter()
+            - query_start
+        )
+
+        self.last_query_embedding_latency_seconds = (
+            query_latency
+        )
+
+        self.total_query_embedding_latency_seconds += (
+            query_latency
+        )
+
+        self.query_embedding_calls += 1
 
         scored = []
 
@@ -113,6 +147,9 @@ class TemplateRetriever:
         )
 
         if scored:
+
+            self.last_retrieval_mode = ("specific")
+            
             return scored[: self.top_k]
 
         # Fallback: no task-specific template cleared the threshold,
@@ -139,5 +176,7 @@ class TemplateRetriever:
             key=lambda item: item[1],
             reverse=True,
         )
+
+        self.last_retrieval_mode = ("general_fallback")
 
         return general_scored[: self.top_k]

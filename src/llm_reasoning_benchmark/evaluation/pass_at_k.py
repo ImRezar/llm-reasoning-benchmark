@@ -6,8 +6,6 @@ from __future__ import annotations
 
 from statistics import mean
 
-import pytest
-
 from ..experiments import ExperimentResult
 
 
@@ -117,10 +115,3 @@ def mean_pass_at_k(
         return None
 
     return mean(per_question_scores)
-
-def test_pass_at_k_invalid_k():
-    with pytest.raises(ValueError):
-        pass_at_k(
-            [True, False],
-            0,
-        )

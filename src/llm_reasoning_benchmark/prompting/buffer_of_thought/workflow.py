@@ -28,25 +28,28 @@ from .prompts import (
 )
 
 
-def _sum_ignoring_none(
+def _sum_required(
     values: list[int | float | None],
+    stage_name: str,
 ) -> int | float:
     """
-    Sum per-stage cost values, treating None as "this stage didn't
-    run" (contributes 0) rather than "accounting incomplete".
+    Sum required stage-cost values.
 
-    This is intentionally different from the None-propagates
-    convention used in metrics.py/self_consistency.py: there, None
-    means data that SHOULD exist is missing. Here, None on
-    InstantiationResult specifically and only means the instantiation
-    stage was legitimately skipped (no template retrieved), since
-    TransformersModel.generate() always returns concrete int/float
-    costs for any call that actually happened. Distillation and the
-    final reasoning call always run, so their cost fields should
-    never legitimately be None in practice.
+    All three BoT LLM stages are expected to execute and report
+    concrete token/latency values. Missing accounting is therefore
+    treated as an error rather than silently converted to zero.
     """
 
-    return sum(value for value in values if value is not None)
+    if any(
+        value is None
+        for value in values
+    ):
+        raise RuntimeError(
+            f"BoT {stage_name} accounting is incomplete: "
+            f"{values!r}"
+        )
+
+    return sum(values)
 
 
 class BufferOfThoughtWorkflow:
@@ -96,11 +99,26 @@ class BufferOfThoughtWorkflow:
             distillation.text,
         )
 
+        query_latency = (
+            self.retriever
+            .last_query_embedding_latency_seconds
+        )
+
+        mode = getattr(
+            self.retriever,
+            "last_retrieval_mode",
+            "none",
+        )
+
         if not retrieved:
 
             return RetrievalResult(
                 template=None,
                 similarity=None,
+                query_embedding_latency=(
+                    query_latency
+                ),
+                selection_mode=mode,
             )
 
         template, similarity = retrieved[0]
@@ -108,6 +126,10 @@ class BufferOfThoughtWorkflow:
         return RetrievalResult(
             template=template,
             similarity=similarity,
+            query_embedding_latency=(
+                query_latency
+            ),
+            selection_mode=mode,
         )
 
     def _instantiate(
@@ -176,6 +198,14 @@ class BufferOfThoughtWorkflow:
             distillation,
         )
 
+        if retrieval.template is None:
+            raise RuntimeError(
+                "BoT retrieval returned no template. "
+                "The current experiment requires a general "
+                "fallback template so that the instantiation "
+                "LLM call is always executed."
+            )
+
         instantiated = self._instantiate(
             retrieval,
             distillation,
@@ -209,34 +239,44 @@ class BufferOfThoughtWorkflow:
         final_output_tokens = result.output_tokens
         final_latency = result.latency
 
+        retrieval_latency = (retrieval.query_embedding_latency)
+        
         # Aggregate TRUE compute cost across every stage that
         # actually ran. Reporting only the final stage's cost (the
         # previous behavior) undercounts BoT's real compute cost by
         # up to 3x, since distillation always runs and instantiation
         # runs whenever a template is retrieved -- the same class of
         # bug fixed for self-consistency.
-        result.input_tokens = _sum_ignoring_none(
+        result.input_tokens = _sum_required(
             [
                 distillation.input_tokens,
                 instantiated.input_tokens,
                 final_input_tokens,
-            ]
+            ],
+            "input-token",
         )
 
-        result.output_tokens = _sum_ignoring_none(
+        result.output_tokens = _sum_required(
             [
                 distillation.output_tokens,
                 instantiated.output_tokens,
                 final_output_tokens,
-            ]
+            ],
+            "output-token",
         )
 
-        result.latency = _sum_ignoring_none(
+        llm_latency = _sum_required(
             [
                 distillation.latency,
                 instantiated.latency,
                 final_latency,
-            ]
+            ],
+            "LLM latency",
+        )
+
+        result.latency = (
+            llm_latency
+            + retrieval_latency
         )
 
         # Defensive: transformers_backend.py constructs GenerationResult
@@ -295,16 +335,39 @@ class BufferOfThoughtWorkflow:
                 "output_tokens": distillation.output_tokens,
                 "latency": distillation.latency,
             },
+
+            "retrieval": {
+                "input_tokens": None,
+                "output_tokens": None,
+                "latency": retrieval.query_embedding_latency,
+                "selection_mode": retrieval.selection_mode,
+            },
+
             "instantiation": {
                 "input_tokens": instantiated.input_tokens,
                 "output_tokens": instantiated.output_tokens,
                 "latency": instantiated.latency,
             },
+
             "final_reasoning": {
                 "input_tokens": final_input_tokens,
                 "output_tokens": final_output_tokens,
                 "latency": final_latency,
             },
         }
+
+        result.metadata["bot_llm_call_count"] = 3
+
+        result.metadata["bot_total_llm_input_tokens"] = result.input_tokens
+
+        result.metadata["bot_total_llm_output_tokens"] = result.output_tokens
+
+        result.metadata["bot_total_llm_latency_seconds"] = llm_latency
+
+        result.metadata["bot_retrieval_latency_seconds"] = retrieval_latency
+
+        result.metadata["bot_inference_latency_seconds"] = result.latency
+
+        result.metadata["bot_used_general_fallback"] = (retrieval.selection_mode== "general_fallback")
 
         return result
