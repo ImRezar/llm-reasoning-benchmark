@@ -135,6 +135,11 @@ class BufferOfThoughtWorkflow:
             template=template,
             similarity=similarity,
             retrieval_latency=retrieval_latency,
+            selection_mode=(
+                "general_fallback"
+                if template.is_general
+                else "specific"
+            ),
         )
 
     def _instantiate(
@@ -170,11 +175,6 @@ class BufferOfThoughtWorkflow:
             input_tokens=result.input_tokens,
             output_tokens=result.output_tokens,
             latency=result.latency,
-            selection_mode=(
-                    "general_fallback"
-                    if template.is_general
-                    else "specific"
-                ),
             )
 
     def _embedding_backend_metadata(
