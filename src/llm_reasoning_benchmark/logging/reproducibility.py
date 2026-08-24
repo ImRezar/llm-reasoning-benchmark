@@ -22,6 +22,11 @@ def _repository_root() -> Path | None:
 
     current_file = Path(__file__).resolve()
 
+    # logging/reproducibility.py
+    # -> logging
+    # -> llm_reasoning_benchmark
+    # -> src
+    # -> repository root
     candidate = current_file.parents[3]
 
     if (candidate / ".git").exists():
@@ -54,7 +59,7 @@ def _repository_root() -> Path | None:
 
 def get_git_metadata() -> dict[str, object]:
     """
-    Collect Git provenance for the current experiment.
+    Collect Git provenance for the experiment.
     """
 
     root = _repository_root()
@@ -263,9 +268,7 @@ class ReproducibilityLogger:
             self._hardware_metadata()
         )
 
-        git = (
-            self.get_git_metadata()
-        )
+        git = get_git_metadata()
 
         execution_timestamp = (
             metadata.get(
