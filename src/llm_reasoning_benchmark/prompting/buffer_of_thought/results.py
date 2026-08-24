@@ -26,9 +26,6 @@ class DistillationResult:
 class RetrievalResult:
     """
     Output of semantic template retrieval.
-
-    retrieval_latency records the time spent generating the query
-    embedding and performing semantic template retrieval.
     """
 
     template: ThoughtTemplate | None
@@ -36,6 +33,8 @@ class RetrievalResult:
     similarity: float | None
 
     retrieval_latency: float = 0.0
+
+    selection_mode: str = "none"
 
 @dataclass(slots=True)
 class InstantiationResult:

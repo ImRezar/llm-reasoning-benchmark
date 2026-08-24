@@ -4,6 +4,8 @@ Buffer-of-Thought workflow.
 
 from __future__ import annotations
 
+from regex import template
+
 from ..base import PromptStrategy
 from ..template_loader import load_template
 from ...answer_types import answer_type_for_dataset
@@ -168,7 +170,12 @@ class BufferOfThoughtWorkflow:
             input_tokens=result.input_tokens,
             output_tokens=result.output_tokens,
             latency=result.latency,
-        )
+            selection_mode=(
+                    "general_fallback"
+                    if template.is_general
+                    else "specific"
+                ),
+            )
 
     def _embedding_backend_metadata(
         self,
