@@ -9,11 +9,111 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-
+import subprocess
 import torch
 
 from ..experiments import ExperimentResult
 from ..utils.environment import collect_environment_metadata
+
+def _repository_root() -> Path | None:
+    """
+    Locate the Git repository containing the project.
+    """
+
+    current_file = Path(__file__).resolve()
+
+    candidate = current_file.parents[3]
+
+    if (candidate / ".git").exists():
+        return candidate
+
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(candidate),
+                "rev-parse",
+                "--show-toplevel",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        root = result.stdout.strip()
+
+        return Path(root) if root else None
+
+    except (
+        subprocess.CalledProcessError,
+        FileNotFoundError,
+    ):
+        return None
+
+
+def get_git_metadata() -> dict[str, object]:
+    """
+    Collect Git provenance for the current experiment.
+    """
+
+    root = _repository_root()
+
+    if root is None:
+        return {
+            "git_commit": None,
+            "git_branch": None,
+            "git_dirty": None,
+        }
+
+    def run_git(
+        *args: str,
+    ) -> str | None:
+
+        try:
+            result = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    *args,
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+
+            value = result.stdout.strip()
+
+            return value or None
+
+        except (
+            subprocess.CalledProcessError,
+            FileNotFoundError,
+        ):
+            return None
+
+    commit = run_git(
+        "rev-parse",
+        "HEAD",
+    )
+
+    branch = run_git(
+        "rev-parse",
+        "--abbrev-ref",
+        "HEAD",
+    )
+
+    status = run_git(
+        "status",
+        "--porcelain",
+    )
+
+    return {
+        "git_commit": commit,
+        "git_branch": branch,
+        "git_dirty": bool(status),
+    }
 
 
 class ReproducibilityLogger:
@@ -164,7 +264,7 @@ class ReproducibilityLogger:
         )
 
         git = (
-            self._git_metadata()
+            self.get_git_metadata()
         )
 
         execution_timestamp = (

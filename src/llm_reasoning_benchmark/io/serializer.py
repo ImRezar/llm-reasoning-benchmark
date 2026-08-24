@@ -20,6 +20,108 @@ class ResultSerializer:
     Save experiment outputs to disk.
     """
 
+    @staticmethod
+    def _bot_metadata(
+        experiment: ExperimentResult,
+    ) -> dict[str, object]:
+        """
+        Retrieve BoT configuration from experiment-level metadata,
+        falling back to the first generated example's metadata.
+
+        BoT-specific runtime information is attached to each
+        GenerationResult because it is produced by the BoT workflow.
+        """
+
+        experiment_metadata = (
+            experiment.metadata or {}
+        )
+
+        generation_metadata: dict[str, object] = {}
+
+        if experiment.examples:
+            generation_metadata = (
+                experiment.examples[0]
+                .generation
+                .metadata
+                or {}
+            )
+
+        return {
+            "enabled": (
+                experiment.prompting_strategy
+                == "buffer_of_thought"
+            ),
+
+            "embedding_backend": (
+                experiment_metadata.get(
+                    "embedding_backend",
+                    generation_metadata.get(
+                        "embedding_backend"
+                    ),
+                )
+            ),
+
+            "similarity_threshold": (
+                experiment_metadata.get(
+                    "similarity_threshold",
+                    generation_metadata.get(
+                        "similarity_threshold"
+                    ),
+                )
+            ),
+
+            "top_k": (
+                experiment_metadata.get(
+                    "top_k",
+                    generation_metadata.get(
+                        "top_k"
+                    ),
+                )
+            ),
+
+            "buffer_size": (
+                experiment_metadata.get(
+                    "buffer_size",
+                    generation_metadata.get(
+                        "buffer_size"
+                    ),
+                )
+            ),
+
+            "general_fallback_count": (
+                experiment_metadata.get(
+                    "bot_general_fallback_count",
+                    generation_metadata.get(
+                        "bot_general_fallback_count"
+                    ),
+                )
+            ),
+
+            "embedding_initialization_latency_seconds": (
+                experiment_metadata.get(
+                    "bot_embedding_initialization_latency_seconds",
+                    generation_metadata.get(
+                        "bot_embedding_initialization_latency_seconds"
+                    ),
+                )
+            ),
+        }
+
+    @staticmethod
+    def _is_correct(
+        question,
+        generation,
+    ) -> bool:
+        """
+        Use exactly the same answer semantics as Evaluator.
+        """
+
+        return answers_match(
+            question.answer,
+            generation.parsed_answer,
+            question.dataset,
+        )
+
     def save(
         self,
         experiment: ExperimentResult,
@@ -193,32 +295,8 @@ class ResultSerializer:
                     )
                 ),
             },
-            "bot": {
-                "enabled": (
-                    experiment.prompting_strategy
-                    == "buffer_of_thought"
-                ),
-                "embedding_backend": (
-                    experiment.metadata.get(
-                        "embedding_backend"
-                    )
-                ),
-                "similarity_threshold": (
-                    experiment.metadata.get(
-                        "similarity_threshold"
-                    )
-                ),
-                "top_k": (
-                    experiment.metadata.get(
-                        "top_k"
-                    )
-                ),
-                "buffer_size": (
-                    experiment.metadata.get(
-                        "buffer_size"
-                    )
-                ),
-            },
+            "bot": self._bot_metadata(experiment),
+            
             "metrics": {
                 "accuracy": (
                     evaluation.accuracy
@@ -314,7 +392,7 @@ class ResultSerializer:
             writer.writerow(
                 [
                     "experiment_id",
-                    "prompt_version"
+                    "prompt_version",
                     "question_id",
                     "dataset",
                     "split",
@@ -348,9 +426,7 @@ class ResultSerializer:
 
                 writer.writerow(
                     [
-                        experiment.metadata.get(
-                            "experiment_id"
-                        ),
+                        experiment.metadata.get("experiment_id"),
                         experiment.metadata.get("prompt_version"),
                         example.question.id,
                         example.question.dataset,
@@ -358,22 +434,15 @@ class ResultSerializer:
                         example.question.task,
                         example.question.answer,
                         generation.parsed_answer,
-                        (
-                            answers_match(
-                                example.question.answer,
-                                generation.parsed_answer,
-                                example.question.dataset,
-                            ),
+                        self._is_correct(
+                            example.question,
+                            generation,
                         ),
                         generation.latency,
                         generation.input_tokens,
                         generation.output_tokens,
-                        (
-                            experiment.prompting_strategy
-                        ),
-                        (
-                            experiment.inference_strategy
-                        ),
+                        experiment.prompting_strategy,
+                        experiment.inference_strategy,
                         metadata.get(
                             "bot_similarity"
                         ),

@@ -118,6 +118,20 @@ class ExperimentFactory:
             )
         )
 
+        content_sha256 = (
+            prompt_provenance[
+                "content_sha256"
+            ]
+        )
+
+        prompt_version = (
+            f"sha256:{content_sha256[:16]}"
+        )
+
+        prompt_provenance[
+            "prompt_version"
+        ] = prompt_version
+
         runner = ExperimentRunner(
             questions=config.questions,
             inference_runner=inference_runner,
@@ -164,17 +178,12 @@ class ExperimentFactory:
                 for question in config.questions
             ],
             
-            "model_metadata": model.metadata,
+            #"model_metadata": model.metadata,
 
             "prompt_provenance": prompt_provenance,
-            "prompt_version": (
-                prompt_provenance[
-                    "content_sha256"
-                ][:16]
-            ),
+            "prompt_version": prompt_version,
 
             "config_file": config.config_file,
-            "prompt_version": config.prompt_version,
         }
 
         return runner

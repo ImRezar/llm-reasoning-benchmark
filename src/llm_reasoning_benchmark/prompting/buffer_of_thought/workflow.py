@@ -26,6 +26,7 @@ from .prompts import (
     DISTILLATION_PROMPT,
     INSTANTIATION_PROMPT,
 )
+import time
 
 
 def _sum_required(
@@ -94,20 +95,28 @@ class BufferOfThoughtWorkflow:
         self,
         distillation: DistillationResult,
     ) -> RetrievalResult:
+        """
+        Retrieve the best matching thought template and measure the
+        per-example retrieval overhead.
+
+        This latency includes:
+            - query embedding generation
+            - cosine-similarity scoring
+            - sorting/filtering of templates
+
+        It does not include one-time template embedding construction
+        performed when TemplateRetriever is initialized.
+        """
+
+        start = time.perf_counter()
 
         retrieved = self.retriever.retrieve(
             distillation.text,
         )
 
-        query_latency = (
-            self.retriever
-            .last_query_embedding_latency_seconds
-        )
-
-        mode = getattr(
-            self.retriever,
-            "last_retrieval_mode",
-            "none",
+        retrieval_latency = (
+            time.perf_counter()
+            - start
         )
 
         if not retrieved:
@@ -115,10 +124,7 @@ class BufferOfThoughtWorkflow:
             return RetrievalResult(
                 template=None,
                 similarity=None,
-                query_embedding_latency=(
-                    query_latency
-                ),
-                selection_mode=mode,
+                retrieval_latency=retrieval_latency,
             )
 
         template, similarity = retrieved[0]
@@ -126,10 +132,7 @@ class BufferOfThoughtWorkflow:
         return RetrievalResult(
             template=template,
             similarity=similarity,
-            query_embedding_latency=(
-                query_latency
-            ),
-            selection_mode=mode,
+            retrieval_latency=retrieval_latency,
         )
 
     def _instantiate(
@@ -335,20 +338,16 @@ class BufferOfThoughtWorkflow:
                 "output_tokens": distillation.output_tokens,
                 "latency": distillation.latency,
             },
-
             "retrieval": {
-                "input_tokens": None,
-                "output_tokens": None,
-                "latency": retrieval.query_embedding_latency,
-                "selection_mode": retrieval.selection_mode,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "latency": retrieval.retrieval_latency,
             },
-
             "instantiation": {
                 "input_tokens": instantiated.input_tokens,
                 "output_tokens": instantiated.output_tokens,
                 "latency": instantiated.latency,
             },
-
             "final_reasoning": {
                 "input_tokens": final_input_tokens,
                 "output_tokens": final_output_tokens,

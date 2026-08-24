@@ -27,18 +27,15 @@ class RetrievalResult:
     """
     Output of semantic template retrieval.
 
-    Query embedding latency is recorded separately because semantic
-    retrieval is not an LLM generation stage and does not produce
-    language-model token counts.
+    retrieval_latency records the time spent generating the query
+    embedding and performing semantic template scoring.
     """
 
     template: ThoughtTemplate | None
 
     similarity: float | None
 
-    query_embedding_latency: float = 0.0
-
-    selection_mode: str = "none"
+    retrieval_latency: float = 0.0
 
 
 @dataclass(slots=True)

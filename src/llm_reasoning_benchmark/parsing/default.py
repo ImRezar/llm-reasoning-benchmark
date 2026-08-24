@@ -192,18 +192,34 @@ class DefaultAnswerParser(AnswerParser):
         self,
         response: str,
     ) -> str | None:
+        """
+        Extract the final answer from model-generated text.
+
+        Parsing priority:
+
+        1. Explicit final-answer declaration.
+        2. Boxed answer.
+        3. Bare answer.
+        4. Otherwise return None.
+
+        We deliberately do NOT search arbitrary reasoning text for the
+        last number/letter. Such values may belong to the reasoning,
+        question, code, or intermediate calculations.
+        """
 
         response = response.strip()
 
+        if not response:
+            return None
+
         explicit_found, explicit_answer = (
-            self._extract_explicit_final_answer(
-                response
-            )
+            self._extract_explicit_final_answer(response)
         )
 
         if explicit_found:
             return explicit_answer
 
+        # Dataset-specific structured answers.
         if self.dataset in MULTIPLE_CHOICE_DATASETS:
             return self._parse_multiple_choice(response)
 
@@ -231,44 +247,118 @@ class DefaultAnswerParser(AnswerParser):
         self,
         response: str,
     ) -> str | None:
+        """
+        Parse numeric answers without scanning arbitrary reasoning text.
 
-        #
-        # If the whole response is just a number, return it.
-        #
+        Accepted forms include:
 
-        stripped_for_fullmatch = response.replace(",", "")
+            40
+            40.0
+            -13
+            1,234.5
+            \\boxed{13}
+            \\boxed{-13.5}
+
+        A bare numeric response is accepted.
+
+        An arbitrary number appearing inside reasoning is NOT accepted,
+        because that number may be an intermediate calculation rather
+        than the final answer.
+        """
+
+        # ----------------------------------------------------------
+        # 1. LaTeX boxed answer
+        # ----------------------------------------------------------
+
+        boxed_matches = re.findall(
+            r"\\boxed\s*\{\s*([^{}]+?)\s*\}",
+            response,
+            flags=re.IGNORECASE,
+        )
+
+        if boxed_matches:
+            answer = boxed_matches[-1].strip()
+
+            number = self._extract_number(
+                answer
+            )
+
+            if number is not None:
+                return number
+
+            return None
+
+        # ----------------------------------------------------------
+        # 2. Common final-answer sentence on its own line
+        # ----------------------------------------------------------
+
+        final_line_patterns = (
+            re.compile(
+                r"^\s*"
+                r"(?:therefore,?\s+)?"
+                r"(?:the\s+)?"
+                r"(?:answer|result)"
+                r"\s*(?:is|=|:)\s*"
+                r"(?P<answer>-?[\d,]+(?:\.\d+)?)"
+                r"\s*[.!]?\s*$",
+                flags=re.IGNORECASE | re.MULTILINE,
+            ),
+            re.compile(
+                r"^\s*"
+                r"final\s+answer"
+                r"\s*(?::|=)\s*"
+                r"(?P<answer>-?[\d,]+(?:\.\d+)?)"
+                r"\s*[.!]?\s*$",
+                flags=re.IGNORECASE | re.MULTILINE,
+            ),
+            re.compile(
+                r"^\s*"
+                r"the\s+final\s+answer\s+is"
+                r"\s*:?\s*"
+                r"(?P<answer>-?[\d,]+(?:\.\d+)?)"
+                r"\s*[.!]?\s*$",
+                flags=re.IGNORECASE | re.MULTILINE,
+            ),
+        )
+
+        matches = []
+
+        for pattern in final_line_patterns:
+            matches.extend(
+                pattern.finditer(response)
+            )
+
+        if matches:
+            match = max(
+                matches,
+                key=lambda item: item.start(),
+            )
+
+            return (
+                match.group("answer")
+                .replace(",", "")
+            )
+
+        # ----------------------------------------------------------
+        # 3. Entire response is a number
+        # ----------------------------------------------------------
+
+        bare = response.strip()
+
+        bare_normalized = bare.replace(
+            ",",
+            "",
+        )
 
         if re.fullmatch(
             r"-?\d+(?:\.\d+)?",
-            stripped_for_fullmatch,
+            bare_normalized,
         ):
-            return stripped_for_fullmatch
+            return bare_normalized
 
-        #
-        # No explicit final-answer marker was found.
-        #
-        # As a fallback, return the LAST number appearing in the
-        # generated response -- but first mask out step-heading
-        # numbers ("Step 10:", "## Step 15:"), which are not answers
-        # and would otherwise be mistaken for one whenever the
-        # response has no real stated conclusion (e.g. it was cut off
-        # by max_new_tokens before finishing). This does NOT recover
-        # answers from genuinely truncated generations -- if the real
-        # answer was never generated, no text-level fix can produce
-        # it; see GenerationResult.metadata["truncated"] for a
-        # reliable, generation-time signal of that case instead of
-        # trying to guess it from the text here.
-        #
-
-        masked_response = self.STEP_HEADING_PATTERN.sub(
-            "",
-            response,
-        )
-
-        numbers = self.NUMBER_PATTERN.findall(masked_response)
-
-        if numbers:
-            return numbers[-1].replace(",", "")
+        # ----------------------------------------------------------
+        # 4. No reliable numeric answer
+        # ----------------------------------------------------------
 
         return None
 

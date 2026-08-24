@@ -12,25 +12,74 @@ from statistics import mean, median
 from ..experiments import ExperimentResult
 from .answer_matching import answers_match
 
-def _normalize_for_f1(
+from decimal import Decimal, InvalidOperation
+from ..answer_types import NUMERIC_DATASETS
+
+def _normalize_f1_value(
     value: object,
+    dataset: str | None,
 ) -> str:
     """
-    Normalize an answer before token-level F1 calculation.
+    Normalize values for the secondary token-level F1 metric.
+
+    Numeric datasets are normalized numerically so that values such as
+    40, 40.0, and 040.000 compare consistently.
+
+    Non-numeric datasets retain normalized textual tokens.
     """
 
     text = str(
         value
         if value is not None
         else ""
-    ).strip().lower()
+    ).strip()
 
-    text = text.translate(
-        str.maketrans(
-            "",
-            "",
-            string.punctuation,
+    if dataset in NUMERIC_DATASETS:
+        normalized = (
+            text
+            .replace(",", "")
+            .strip()
         )
+
+        try:
+            numeric = Decimal(
+                normalized
+            )
+
+            # Fixed-point representation removes
+            # insignificant trailing zeros.
+            normalized_numeric = format(
+                numeric,
+                "f",
+            )
+
+            if "." in normalized_numeric:
+                normalized_numeric = (
+                    normalized_numeric
+                    .rstrip("0")
+                    .rstrip(".")
+                )
+
+            if normalized_numeric in {
+                "-0",
+                "",
+            }:
+                normalized_numeric = "0"
+
+            return normalized_numeric
+
+        except (
+            InvalidOperation,
+            ValueError,
+        ):
+            pass
+
+    text = text.casefold()
+
+    text = re.sub(
+        r"[^\w\s.-]",
+        " ",
+        text,
     )
 
     text = re.sub(
@@ -104,8 +153,9 @@ def f1_score(
     """
     Compute macro-averaged token-level F1.
 
-    F1 is a secondary diagnostic metric. Exact-match accuracy remains
-    the primary correctness metric for this benchmark.
+    For numeric datasets, numerical normalization is applied before
+    tokenization so equivalent numeric representations such as
+    "40" and "40.0" receive identical scores.
     """
 
     if experiment.num_examples == 0:
@@ -115,13 +165,18 @@ def f1_score(
 
     for example in experiment.examples:
 
-        gold = _normalize_for_f1(
-            example.question.answer
-        ).split()
+        gold_text = _normalize_f1_value(
+            example.question.answer,
+            example.question.dataset,
+        )
 
-        prediction = _normalize_for_f1(
-            example.generation.parsed_answer
-        ).split()
+        prediction_text = _normalize_f1_value(
+            example.generation.parsed_answer,
+            example.question.dataset,
+        )
+
+        gold = gold_text.split()
+        prediction = prediction_text.split()
 
         if not gold and not prediction:
             scores.append(1.0)
