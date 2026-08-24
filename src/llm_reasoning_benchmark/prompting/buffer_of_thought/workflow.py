@@ -242,7 +242,7 @@ class BufferOfThoughtWorkflow:
         final_output_tokens = result.output_tokens
         final_latency = result.latency
 
-        retrieval_latency = (retrieval.query_embedding_latency)
+        retrieval_latency = retrieval.retrieval_latency
         
         # Aggregate TRUE compute cost across every stage that
         # actually ran. Reporting only the final stage's cost (the
