@@ -1,0 +1,129 @@
+{
+  "dataset": "gsm_plus",
+  "split": "test",
+  "version": 1,
+  "ids": [
+    "gsm_plus_test_10475",
+    "gsm_plus_test_1825",
+    "gsm_plus_test_414",
+    "gsm_plus_test_4506",
+    "gsm_plus_test_4008",
+    "gsm_plus_test_3661",
+    "gsm_plus_test_2284"
+  ],
+  "metadata": {
+    "builder": "BenchmarkBuilder",
+    "seed": 42,
+    "requested_size": 7,
+    "selected_size": 7,
+    "difficulty_summary": {
+      "dataset": "gsm_plus",
+      "total_pool_size": 9233,
+      "proxy_kind": "categorical",
+      "proxy_field_used": "perturbation_type",
+      "selection_strategy": "category_stratified",
+      "bucket_counts": {
+        "adding operation": 1319,
+        "digit expansion": 1319,
+        "distraction insertion": 1319,
+        "integer-decimal-fraction conversion": 1319,
+        "numerical substitution": 1319,
+        "problem understanding": 1319,
+        "reversing operation": 1319
+      },
+      "category_histogram": {
+        "numerical substitution": 1319,
+        "digit expansion": 1319,
+        "integer-decimal-fraction conversion": 1319,
+        "adding operation": 1319,
+        "reversing operation": 1319,
+        "problem understanding": 1319,
+        "distraction insertion": 1319
+      },
+      "proxy_min": null,
+      "proxy_max": null,
+      "proxy_mean": null,
+      "field_missing": false,
+      "notes": []
+    },
+    "selected_observations": [
+      {
+        "question_id": "gsm_plus_test_10475",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "adding operation",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "gsm_plus_test_1825",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "digit expansion",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "gsm_plus_test_414",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "distraction insertion",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "gsm_plus_test_4506",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "integer-decimal-fraction conversion",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "gsm_plus_test_4008",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "numerical substitution",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "gsm_plus_test_3661",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "problem understanding",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      },
+      {
+        "question_id": "gsm_plus_test_2284",
+        "dataset": "gsm_plus",
+        "split": "test",
+        "proxy_kind": "categorical",
+        "proxy_field_used": "perturbation_type",
+        "proxy_value": "reversing operation",
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": []
+      }
+    ]
+  }
+}
