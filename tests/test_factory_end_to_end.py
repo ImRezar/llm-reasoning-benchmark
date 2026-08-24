@@ -1,5 +1,5 @@
 """
-End-to-end test using the model factory.
+End-to-end test using the .
 """
 
 from llm_reasoning_benchmark.models import (
