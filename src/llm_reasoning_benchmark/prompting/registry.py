@@ -9,7 +9,7 @@ from .plan_and_solve import PlanAndSolvePrompt
 
 PROMPT_REGISTRY = {
     "direct": DirectPrompt(),
-    "cot": ChainOfThoughtPrompt(),
+    "chain_of_draft": ChainOfThoughtPrompt(),
     "plan_and_solve": PlanAndSolvePrompt(),
     "chain_of_draft": ChainOfDraftPrompt(),
 }
