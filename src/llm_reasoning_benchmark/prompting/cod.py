@@ -14,4 +14,4 @@ class ChainOfDraftPrompt(PromptStrategy):
 
     @property
     def name(self) -> str:
-        return "cod"
+        return "chain_of_draft"
