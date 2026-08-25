@@ -111,6 +111,43 @@ class ExperimentRunner:
                 self.metadata
             )
 
+                    # ----------------------------------------------------------
+        # One-time BoT initialization cost
+        # ----------------------------------------------------------
+
+        if (
+            result.inference_strategy
+            == "buffer_of_thought"
+        ):
+
+            bot_runner = (
+                self.inference_runner
+            )
+
+            result.metadata[
+                "bot_one_time_initialization_latency_seconds"
+            ] = getattr(
+                bot_runner,
+                "bot_one_time_initialization_latency_seconds",
+                None,
+            )
+
+            result.metadata[
+                "embedding_initialization_latency_seconds"
+            ] = getattr(
+                bot_runner,
+                "embedding_initialization_latency_seconds",
+                None,
+            )
+
+            result.metadata[
+                "retriever_initialization_latency_seconds"
+            ] = getattr(
+                bot_runner,
+                "retriever_initialization_latency_seconds",
+                None,
+            )
+
         execution_started_at = (
             datetime.now(
                 timezone.utc
@@ -130,6 +167,73 @@ class ExperimentRunner:
                     question=question,
                     generation=generation,
                 )
+            )
+
+                    # ----------------------------------------------------------
+        # BoT experiment-level retrieval statistics
+        # ----------------------------------------------------------
+
+        if (
+            result.inference_strategy
+            == "buffer_of_thought"
+        ):
+
+            fallback_count = 0
+            specific_retrieval_count = 0
+            no_template_count = 0
+
+            for example in result.examples:
+
+                metadata = (
+                    example.generation.metadata
+                    or {}
+                )
+
+                fallback = metadata.get(
+                    "bot_used_general_fallback"
+                )
+
+                if fallback is True:
+                    fallback_count += 1
+                    continue
+
+                if fallback is False:
+                    specific_retrieval_count += 1
+                    continue
+
+                no_template_count += 1
+
+            total_examples = len(
+                result.examples
+            )
+
+            result.metadata[
+                "bot_general_fallback_count"
+            ] = fallback_count
+
+            result.metadata[
+                "bot_specific_retrieval_count"
+            ] = specific_retrieval_count
+
+            result.metadata[
+                "bot_no_template_count"
+            ] = no_template_count
+
+            result.metadata[
+                "bot_general_fallback_rate"
+            ] = (
+                fallback_count / total_examples
+                if total_examples
+                else None
+            )
+
+            result.metadata[
+                "bot_specific_retrieval_rate"
+            ] = (
+                specific_retrieval_count
+                / total_examples
+                if total_examples
+                else None
             )
 
             progress.advance()

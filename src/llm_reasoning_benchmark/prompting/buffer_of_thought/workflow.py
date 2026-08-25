@@ -4,8 +4,6 @@ Buffer-of-Thought workflow.
 
 from __future__ import annotations
 
-from regex import template
-
 from ..base import PromptStrategy
 from ..template_loader import load_template
 from ...answer_types import answer_type_for_dataset
@@ -97,36 +95,32 @@ class BufferOfThoughtWorkflow:
         self,
         distillation: DistillationResult,
     ) -> RetrievalResult:
-        """
-        Retrieve the best matching thought template and measure the
-        per-example retrieval overhead.
 
-        This latency includes:
-            - query embedding generation
-            - cosine-similarity scoring
-            - sorting/filtering of templates
-
-        It does not include one-time template embedding construction
-        performed when TemplateRetriever is initialized.
-        """
-
-        start = time.perf_counter()
+        retrieval_start = (
+            time.perf_counter()
+        )
 
         retrieved = self.retriever.retrieve(
             distillation.text,
         )
 
-        retrieval_latency = (
+        retrieval_end = (
             time.perf_counter()
-            - start
+        )
+
+        retrieval_latency = (
+            retrieval_end
+            - retrieval_start
         )
 
         if not retrieved:
 
             return RetrievalResult(
-                template=template,
-                similarity=similarity,
-                retrieval_latency=retrieval_latency,
+                template=None,
+                similarity=None,
+                query_embedding_latency=(
+                    retrieval_latency
+                ),
             )
 
         template, similarity = retrieved[0]
@@ -134,11 +128,8 @@ class BufferOfThoughtWorkflow:
         return RetrievalResult(
             template=template,
             similarity=similarity,
-            retrieval_latency=retrieval_latency,
-            selection_mode=(
-                "general_fallback"
-                if template.is_general
-                else "specific"
+            query_embedding_latency=(
+                retrieval_latency
             ),
         )
 
@@ -249,7 +240,7 @@ class BufferOfThoughtWorkflow:
         final_output_tokens = result.output_tokens
         final_latency = result.latency
 
-        retrieval_latency = (retrieval.retrieval_latency)
+        retrieval_latency = (retrieval.query_embedding_latency or 0.0)
         
         # Aggregate TRUE compute cost across every stage that
         # actually ran. Reporting only the final stage's cost (the
@@ -284,9 +275,18 @@ class BufferOfThoughtWorkflow:
             "LLM latency",
         )
 
-        result.latency = (
+        retrieval_latency = (
+            retrieval.query_embedding_latency
+            or 0.0
+        )
+
+        total_per_example_latency = (
             llm_latency
             + retrieval_latency
+        )
+
+        result.latency = (
+            total_per_example_latency
         )
 
         # Defensive: transformers_backend.py constructs GenerationResult
@@ -341,28 +341,53 @@ class BufferOfThoughtWorkflow:
         # aggregation above independently of the summed totals.
         result.metadata["bot_stage_costs"] = {
             "distillation": {
-                "input_tokens": distillation.input_tokens,
-                "output_tokens": distillation.output_tokens,
-                "latency": distillation.latency,
+                "input_tokens": (
+                    distillation.input_tokens
+                ),
+                "output_tokens": (
+                    distillation.output_tokens
+                ),
+                "latency": (
+                    distillation.latency
+                ),
             },
+
             "retrieval": {
                 "input_tokens": 0,
                 "output_tokens": 0,
-                "latency": retrieval.retrieval_latency,
+                "latency": retrieval_latency,
             },
+
             "instantiation": {
-                "input_tokens": instantiated.input_tokens,
-                "output_tokens": instantiated.output_tokens,
-                "latency": instantiated.latency,
+                "input_tokens": (
+                    instantiated.input_tokens
+                ),
+                "output_tokens": (
+                    instantiated.output_tokens
+                ),
+                "latency": (
+                    instantiated.latency
+                ),
             },
+
             "final_reasoning": {
-                "input_tokens": final_input_tokens,
-                "output_tokens": final_output_tokens,
-                "latency": final_latency,
+                "input_tokens": (
+                    final_input_tokens
+                ),
+                "output_tokens": (
+                    final_output_tokens
+                ),
+                "latency": (
+                    final_latency
+                ),
             },
         }
 
         result.metadata["bot_llm_call_count"] = 3
+
+        # ----------------------------------------------------------
+        # LLM-only inference accounting
+        # ----------------------------------------------------------
 
         result.metadata["bot_total_llm_input_tokens"] = result.input_tokens
 
@@ -370,10 +395,20 @@ class BufferOfThoughtWorkflow:
 
         result.metadata["bot_total_llm_latency_seconds"] = llm_latency
 
+        # ----------------------------------------------------------
+        # Retrieval accounting
+        # ----------------------------------------------------------
+
         result.metadata["bot_retrieval_latency_seconds"] = retrieval_latency
 
-        result.metadata["bot_inference_latency_seconds"] = result.latency
+        # ----------------------------------------------------------
+        # Complete per-example BoT execution latency
+        # ----------------------------------------------------------
 
-        result.metadata["bot_used_general_fallback"] = (retrieval.selection_mode== "general_fallback")
+        result.metadata["bot_total_per_example_latency_seconds"] = total_per_example_latency
+
+        result.metadata["bot_inference_latency_seconds"] = total_per_example_latency
+
+        #result.metadata["bot_used_general_fallback"] = (retrieval.selection_mode== "general_fallback")
 
         return result

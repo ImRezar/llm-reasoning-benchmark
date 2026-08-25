@@ -188,46 +188,253 @@ class DefaultAnswerParser(AnswerParser):
 
         return True, answer
 
+    def _extract_boxed_answer(
+        self,
+        response: str,
+    ) -> tuple[bool, str | None]:
+        """
+        Extract a boxed final answer.
+
+        Handles both LaTeX and plain-text variants:
+
+            \\boxed{42}
+            $\\boxed{42}$
+            boxed{42}
+            boxed{$12}
+            \\boxed{$12}
+
+        Returns
+        -------
+        tuple[bool, str | None]
+            (True, parsed_answer) when a boxed expression was found.
+            (False, None) when no boxed expression was found.
+        """
+
+        marker_positions = []
+
+        for marker in (
+            r"\boxed",
+            "boxed",
+        ):
+            start = 0
+
+            while True:
+                position = response.find(
+                    marker,
+                    start,
+                )
+
+                if position == -1:
+                    break
+
+                marker_positions.append(
+                    position
+                )
+
+                start = (
+                    position
+                    + len(marker)
+                )
+
+        if not marker_positions:
+            return False, None
+
+        # Use the last boxed expression in the response.
+        marker_position = max(
+            marker_positions
+        )
+
+        marker_end = (
+            marker_position
+            + (
+                len(r"\boxed")
+                if response.startswith(
+                    r"\boxed",
+                    marker_position,
+                )
+                else len("boxed")
+            )
+        )
+
+        remainder = response[
+            marker_end:
+        ].lstrip()
+
+        if not remainder.startswith("{"):
+            return True, None
+
+        # Parse the matching closing brace instead of using
+        # a greedy regex. This safely handles nested braces.
+        depth = 0
+        closing_index = None
+
+        for index, char in enumerate(
+            remainder
+        ):
+
+            if char == "{":
+                depth += 1
+
+            elif char == "}":
+                depth -= 1
+
+                if depth == 0:
+                    closing_index = index
+                    break
+
+        if closing_index is None:
+            return True, None
+
+        content = remainder[
+            1:closing_index
+        ].strip()
+
+        # Strip common math-mode wrappers and whitespace.
+        content = content.strip()
+        content = content.strip("$").strip()
+
+        if not content:
+            return True, None
+
+        # Dataset-aware extraction.
+        if self.dataset in MULTIPLE_CHOICE_DATASETS:
+            return (
+                True,
+                self._extract_letter(
+                    content
+                ),
+            )
+
+        if self.dataset in YES_NO_DATASETS:
+            match = (
+                self.YES_NO_PATTERN.search(
+                    content
+                )
+            )
+
+            if match:
+                return (
+                    True,
+                    match.group(1).lower(),
+                )
+
+            return True, None
+
+        if self.dataset in TRUE_FALSE_UNKNOWN_DATASETS:
+            match = (
+                self.TRUE_FALSE_UNKNOWN_PATTERN.search(
+                    content
+                )
+            )
+
+            if match:
+                return (
+                    True,
+                    match.group(1).capitalize(),
+                )
+
+            return True, None
+
+        # Numeric dataset.
+        return (
+            True,
+            self._extract_numeric_answer(
+                content
+            ),
+        )
+
+    def _extract_numeric_answer(
+        self,
+        text: str,
+    ) -> str | None:
+        """
+        Extract a numeric answer from an answer expression.
+
+        This method is intentionally conservative. It accepts:
+            42
+            -42
+            42.5
+            1,234
+            1,234.5
+            $12
+            $1,234.50
+
+        It does NOT evaluate symbolic expressions.
+        """
+
+        normalized = (
+            text
+            .strip()
+            .replace(",", "")
+        )
+
+        # Remove common currency notation.
+        normalized = (
+            normalized
+            .replace("$", "")
+            .strip()
+        )
+
+        # Accept a pure numeric answer.
+        if re.fullmatch(
+            r"-?\d+(?:\.\d+)?",
+            normalized,
+        ):
+            return normalized
+
+        return None
+
     def parse(
         self,
         response: str,
     ) -> str | None:
-        """
-        Extract the final answer from model-generated text.
-
-        Parsing priority:
-
-        1. Explicit final-answer declaration.
-        2. Boxed answer.
-        3. Bare answer.
-        4. Otherwise return None.
-
-        We deliberately do NOT search arbitrary reasoning text for the
-        last number/letter. Such values may belong to the reasoning,
-        question, code, or intermediate calculations.
-        """
 
         response = response.strip()
 
-        if not response:
-            return None
+        # ----------------------------------------------------------
+        # 1. Explicit boxed answer
+        # ----------------------------------------------------------
+
+        boxed_found, boxed_answer = (
+            self._extract_boxed_answer(
+                response
+            )
+        )
+
+        if boxed_found:
+            return boxed_answer
+
+        # ----------------------------------------------------------
+        # 2. Explicit textual final-answer markers
+        # ----------------------------------------------------------
 
         explicit_found, explicit_answer = (
-            self._extract_explicit_final_answer(response)
+            self._extract_explicit_final_answer(
+                response
+            )
         )
 
         if explicit_found:
             return explicit_answer
 
-        # Dataset-specific structured answers.
+        # ----------------------------------------------------------
+        # 3. Dataset-specific fallbacks
+        # ----------------------------------------------------------
+
         if self.dataset in MULTIPLE_CHOICE_DATASETS:
-            return self._parse_multiple_choice(response)
+            return self._parse_multiple_choice(
+                response
+            )
 
         if self.dataset in YES_NO_DATASETS:
-            return self._parse_yes_no(response)
+            return self._parse_yes_no(
+                response
+            )
 
         if self.dataset in TRUE_FALSE_UNKNOWN_DATASETS:
-            return self._parse_true_false_unknown(response)
+            return self._parse_true_false_unknown(
+                response
+            )
 
         return self._parse_numeric(response)
 
@@ -236,12 +443,7 @@ class DefaultAnswerParser(AnswerParser):
         text: str,
     ) -> str | None:
 
-        match = self.NUMBER_PATTERN.search(text)
-
-        if not match:
-            return None
-
-        return match.group(0).replace(",", "")
+        return self._extract_numeric_answer(text)
 
     def _parse_numeric(
         self,

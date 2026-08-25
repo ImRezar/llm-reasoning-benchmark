@@ -62,11 +62,33 @@ class BufferOfThoughtRunner:
                 "general fallback template."
             )
 
+        embedding_backend = (SentenceTransformerEmbeddingBackend())
+
         retriever = TemplateRetriever(
             templates=templates,
-            embedding_backend=SentenceTransformerEmbeddingBackend(),
-            similarity_threshold=0.75,
+            embedding_backend=embedding_backend,
+            similarity_threshold=0.6,
             top_k=1,
+        )
+
+        self.embedding_initialization_latency_seconds = (
+            getattr(
+                embedding_backend,
+                "initialization_latency_seconds",
+                None,
+            )
+        )
+
+        self.retriever_initialization_latency_seconds = (
+            getattr(
+                retriever,
+                "initialization_latency_seconds",
+                None,
+            )
+        )
+
+        self.bot_one_time_initialization_latency_seconds = (
+            self.retriever_initialization_latency_seconds
         )
 
         self.workflow = BufferOfThoughtWorkflow(

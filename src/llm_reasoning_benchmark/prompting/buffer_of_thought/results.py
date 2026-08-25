@@ -32,6 +32,8 @@ class RetrievalResult:
 
     similarity: float | None
 
+    query_embedding_latency: float | None = None
+
     retrieval_latency: float = 0.0
 
     selection_mode: str = "none"

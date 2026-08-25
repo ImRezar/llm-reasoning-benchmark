@@ -47,6 +47,10 @@ class ResultSerializer:
             )
 
         return {
+            # ------------------------------------------------------
+            # BoT activation/configuration
+            # ------------------------------------------------------
+
             "enabled": (
                 experiment.prompting_strategy
                 == "buffer_of_thought"
@@ -88,20 +92,128 @@ class ResultSerializer:
                 )
             ),
 
+            # ------------------------------------------------------
+            # Retrieval/fallback statistics
+            # ------------------------------------------------------
+
             "general_fallback_count": (
                 experiment_metadata.get(
-                    "bot_general_fallback_count",
-                    generation_metadata.get(
-                        "bot_general_fallback_count"
-                    ),
+                    "bot_general_fallback_count"
+                )
+            ),
+
+            "specific_retrieval_count": (
+                experiment_metadata.get(
+                    "bot_specific_retrieval_count"
+                )
+            ),
+
+            "no_template_count": (
+                experiment_metadata.get(
+                    "bot_no_template_count"
+                )
+            ),
+
+            "general_fallback_rate": (
+                experiment_metadata.get(
+                    "bot_general_fallback_rate"
+                )
+            ),
+
+            "specific_retrieval_rate": (
+                experiment_metadata.get(
+                    "bot_specific_retrieval_rate"
+                )
+            ),
+
+            # ------------------------------------------------------
+            # One-time initialization cost
+            #
+            # These are deliberately separate from per-example
+            # inference cost.
+            # ------------------------------------------------------
+
+            "one_time_initialization_latency_seconds": (
+                experiment_metadata.get(
+                    "bot_one_time_initialization_latency_seconds"
                 )
             ),
 
             "embedding_initialization_latency_seconds": (
                 experiment_metadata.get(
-                    "bot_embedding_initialization_latency_seconds",
+                    "embedding_initialization_latency_seconds"
+                )
+            ),
+
+            "retriever_initialization_latency_seconds": (
+                experiment_metadata.get(
+                    "retriever_initialization_latency_seconds"
+                )
+            ),
+
+            # ------------------------------------------------------
+            # Per-example / aggregate BoT compute
+            # ------------------------------------------------------
+
+            "llm_call_count": (
+                experiment_metadata.get(
+                    "bot_llm_call_count",
                     generation_metadata.get(
-                        "bot_embedding_initialization_latency_seconds"
+                        "bot_llm_call_count"
+                    ),
+                )
+            ),
+
+            "total_llm_input_tokens": (
+                experiment_metadata.get(
+                    "bot_total_llm_input_tokens",
+                    generation_metadata.get(
+                        "bot_total_llm_input_tokens"
+                    ),
+                )
+            ),
+
+            "total_llm_output_tokens": (
+                experiment_metadata.get(
+                    "bot_total_llm_output_tokens",
+                    generation_metadata.get(
+                        "bot_total_llm_output_tokens"
+                    ),
+                )
+            ),
+
+            "total_llm_latency_seconds": (
+                experiment_metadata.get(
+                    "bot_total_llm_latency_seconds",
+                    generation_metadata.get(
+                        "bot_total_llm_latency_seconds"
+                    ),
+                )
+            ),
+
+            "retrieval_latency_seconds": (
+                experiment_metadata.get(
+                    "bot_retrieval_latency_seconds",
+                    generation_metadata.get(
+                        "bot_retrieval_latency_seconds"
+                    ),
+                )
+            ),
+
+            "total_per_example_latency_seconds": (
+                experiment_metadata.get(
+                    "bot_total_per_example_latency_seconds",
+                    generation_metadata.get(
+                        "bot_total_per_example_latency_seconds"
+                    ),
+                )
+            ),
+
+            "inference_latency_seconds": (
+                experiment_metadata.get(
+                    "bot_inference_latency_seconds",
+                    generation_metadata.get(
+                        "bot_inference_latency_seconds"
                     ),
                 )
             ),

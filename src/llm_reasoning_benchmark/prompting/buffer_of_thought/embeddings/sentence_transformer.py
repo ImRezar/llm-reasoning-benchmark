@@ -10,6 +10,8 @@ from sentence_transformers import SentenceTransformer
 
 from ..interfaces import EmbeddingBackend
 
+import time
+
 
 class SentenceTransformerEmbeddingBackend(
     EmbeddingBackend,
@@ -32,8 +34,12 @@ class SentenceTransformerEmbeddingBackend(
         model_name: str = DEFAULT_MODEL_NAME,
         device: str | None = None,
     ) -> None:
-        self.model_name = model_name
 
+        initialization_start = (
+            time.perf_counter()
+        )
+
+        self.model_name = model_name
         self.device = device
 
         if device is None:
@@ -45,6 +51,12 @@ class SentenceTransformerEmbeddingBackend(
                 model_name,
                 device=device,
             )
+
+        initialization_end = (
+            time.perf_counter()
+        )
+
+        self.initialization_latency_seconds = (initialization_end - initialization_start)
 
     def encode(
         self,
@@ -76,9 +88,7 @@ class SentenceTransformerEmbeddingBackend(
         Dimensionality of the produced embeddings.
         """
 
-        return int(
-            self.model.get_sentence_embedding_dimension()
-        )
+        return int(self.model.get_embedding_dimension())
 
     @property
     def metadata(self) -> dict[str, object]:
@@ -90,7 +100,6 @@ class SentenceTransformerEmbeddingBackend(
             "backend": self.__class__.__name__,
             "model_name": self.model_name,
             "embedding_dimension": self.embedding_dimension,
-            "device": str(
-                self.model.device
-            ),
+            "device": str(self.model.device),
+            "initialization_latency_seconds": (self.initialization_latency_seconds),
         }

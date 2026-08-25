@@ -34,6 +34,8 @@ class TemplateRetriever:
         top_k: int = 1,
     ) -> None:
 
+        initialization_start = (time.perf_counter())
+
         self.templates = templates
         self.embedding_backend = embedding_backend
         self.similarity_threshold = similarity_threshold
@@ -56,9 +58,7 @@ class TemplateRetriever:
             if template.is_general
         ]
 
-        initialization_start = (
-            time.perf_counter()
-        )
+#       initialization_start = (time.perf_counter())
 
         self.specific_embeddings = (
             embedding_backend.encode(
@@ -81,11 +81,11 @@ class TemplateRetriever:
             if self.general_templates
             else []
         )
+#       self.initialization_latency_seconds = (time.perf_counter() - initialization_start)
 
-        self.initialization_latency_seconds = (
-            time.perf_counter()
-            - initialization_start
-        )
+        initialization_end = (time.perf_counter())
+
+        self.initialization_latency_seconds = (initialization_end - initialization_start)
 
     def retrieve(
         self,
