@@ -94,6 +94,7 @@ class BufferOfThoughtWorkflow:
     def _retrieve(
         self,
         distillation: DistillationResult,
+        original_question: str,
     ) -> RetrievalResult:
 
         retrieval_start = (
@@ -102,6 +103,7 @@ class BufferOfThoughtWorkflow:
 
         retrieved = self.retriever.retrieve(
             distillation.text,
+            secondary_query=original_question,
         )
 
         retrieval_end = (
@@ -137,6 +139,7 @@ class BufferOfThoughtWorkflow:
         self,
         retrieval: RetrievalResult,
         distillation: DistillationResult,
+        original_question: str,
     ) -> InstantiationResult:
 
         if retrieval.template is None:
@@ -152,9 +155,19 @@ class BufferOfThoughtWorkflow:
 
         prompt = (
             f"{INSTANTIATION_PROMPT}\n\n"
+            f"Distilled problem:\n"
             f"{distillation.text}\n\n"
+            f"Retrieved thought template:\n"
             f"{retrieval.template.template}"
         )
+
+        if retrieval.template.is_general:
+
+            prompt += (
+                "\n\nOriginal problem (ground truth for the "
+                "instantiation):\n"
+                f"{original_question}"
+            )
 
         result = self.model.generate(
             prompt,
@@ -197,6 +210,7 @@ class BufferOfThoughtWorkflow:
 
         retrieval = self._retrieve(
             distillation,
+            question.question,
         )
 
         if retrieval.template is None:
@@ -210,6 +224,7 @@ class BufferOfThoughtWorkflow:
         instantiated = self._instantiate(
             retrieval,
             distillation,
+            question.question,
         )
 
         answer_type = answer_type_for_dataset(

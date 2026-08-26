@@ -30,7 +30,7 @@ class TemplateRetriever:
         self,
         templates: list[ThoughtTemplate],
         embedding_backend: EmbeddingBackend,
-        similarity_threshold: float = 0.75,
+        similarity_threshold: float = 0.7,
         top_k: int = 1,
     ) -> None:
 
@@ -90,6 +90,7 @@ class TemplateRetriever:
     def retrieve(
         self,
         distilled_problem: str,
+        secondary_query: str | None = None,
     ) -> list[tuple[ThoughtTemplate, float]]:
 
         if not self.templates:
@@ -151,6 +152,47 @@ class TemplateRetriever:
             self.last_retrieval_mode = ("specific")
             
             return scored[: self.top_k]
+
+        # If the distilled representation is too abstract to match a
+# task-specific template, make one additional pass using the
+# original problem text. This preserves the existing threshold
+# and general-template fallback policy while reducing false
+# "novel task" decisions caused by weak distillation.
+        if secondary_query:
+
+            secondary_embedding = (
+                self.embedding_backend.encode(
+                    [secondary_query]
+                )[0]
+            )
+
+            secondary_scored = []
+
+            for template, embedding in zip(
+                self.specific_templates,
+                self.specific_embeddings,
+            ):
+
+                score = cosine_similarity(
+                    secondary_embedding,
+                    embedding,
+                )
+
+                if score >= self.similarity_threshold:
+                    secondary_scored.append(
+                        (
+                            template,
+                            score,
+                        )
+                    )
+
+            secondary_scored.sort(
+                key=lambda item: item[1],
+                reverse=True,
+            )
+
+            if secondary_scored:
+                return secondary_scored[: self.top_k]
 
         # Fallback: no task-specific template cleared the threshold,
         # i.e. this is judged a novel task. The paper always assigns

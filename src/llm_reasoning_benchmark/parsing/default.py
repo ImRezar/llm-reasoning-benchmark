@@ -443,7 +443,23 @@ class DefaultAnswerParser(AnswerParser):
         text: str,
     ) -> str | None:
 
-        return self._extract_numeric_answer(text)
+        # Prefer an explicitly boxed numeric answer, e.g.
+        # \boxed{40}, $\boxed{40}, or boxed{40}.
+        boxed = re.search(
+            r"\\boxed\s*\{\s*(?P<answer>-?[\d,]+(?:\.\d+)?)\s*\}",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        if boxed:
+            return boxed.group("answer").replace(",", "")
+
+        match = self.NUMBER_PATTERN.search(text)
+
+        if not match:
+            return None
+
+        return match.group(0).replace(",", "")
 
     def _parse_numeric(
         self,

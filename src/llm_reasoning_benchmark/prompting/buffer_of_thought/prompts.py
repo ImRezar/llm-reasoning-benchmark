@@ -19,8 +19,12 @@ You are given
 
 2. A retrieved thought template.
 
-Instantiate the template specifically
-for this problem.
+Instantiate the template specifically for this problem.
+
+Preserve the problem's facts, entities, quantities, relations,
+constraints, and requested goal exactly. Do not invent facts,
+reverse implications, change quantities, or introduce conclusions
+that are not supported by the problem.
 
 Do not solve the problem.
 """
