@@ -5,19 +5,19 @@ Experiment runner.
 from __future__ import annotations
 
 import time
-from unittest import result
+from datetime import (
+    datetime,
+    timezone,
+)
 
 from .experiment_example import ExperimentExample
 from ..data.question import Question
 from ..experiments.experiment_result import ExperimentResult
 from ..experiments.progress import Progress
 from ..inference.single import SingleInferenceRunner
-from datetime import datetime, timezone
-from ..logging import (
-    ReproducibilityLogger,
-)
-
+from ..logging import ReproducibilityLogger
 from ..utils.reproducibility import set_global_seed
+
 
 class ExperimentRunner:
     """
@@ -51,9 +51,16 @@ class ExperimentRunner:
         stored in the runner.
         """
 
-        runner_metadata = getattr(self, "metadata", {})
+        runner_metadata = getattr(
+            self,
+            "metadata",
+            {},
+        )
 
-        seed = runner_metadata.get("random_seed", 42)
+        seed = runner_metadata.get(
+            "random_seed",
+            42,
+        )
 
         set_global_seed(
             int(seed)
@@ -85,6 +92,7 @@ class ExperimentRunner:
                 if question.split is not None
             }
         )
+
         combined_split = (
             "+".join(unique_splits)
             if unique_splits
@@ -111,10 +119,15 @@ class ExperimentRunner:
                 self.metadata
             )
 
-                    # ----------------------------------------------------------
+        # ----------------------------------------------------------
         # One-time BoT initialization cost
         # ----------------------------------------------------------
-
+        #
+        # These values are deliberately kept separate from the
+        # per-example inference cost. The embedding backend and the
+        # retriever are initialized once for the experiment, not once
+        # for every question.
+        #
         if (
             result.inference_strategy
             == "buffer_of_thought"
@@ -169,7 +182,123 @@ class ExperimentRunner:
                 )
             )
 
-                    # ----------------------------------------------------------
+        # ----------------------------------------------------------
+        # BoT experiment-level compute statistics
+        # ----------------------------------------------------------
+        #
+        # Each GenerationResult contains accounting for ONE example:
+        #
+        #   bot_llm_call_count
+        #   bot_total_llm_input_tokens
+        #   bot_total_llm_output_tokens
+        #   bot_total_llm_latency_seconds
+        #   bot_retrieval_latency_seconds
+        #
+        # These values must be summed across ALL examples.
+        #
+        # The one-time initialization costs above are intentionally
+        # excluded from these totals.
+        #
+        if (
+            result.inference_strategy
+            == "buffer_of_thought"
+        ):
+
+            total_llm_calls = 0
+            total_llm_input_tokens = 0
+            total_llm_output_tokens = 0
+            total_llm_latency = 0.0
+            total_retrieval_latency = 0.0
+            total_per_example_latency = 0.0
+
+            for example in result.examples:
+
+                metadata = (
+                    example.generation.metadata
+                    or {}
+                )
+
+                total_llm_calls += int(
+                    metadata.get(
+                        "bot_llm_call_count",
+                        0,
+                    )
+                    or 0
+                )
+
+                total_llm_input_tokens += int(
+                    metadata.get(
+                        "bot_total_llm_input_tokens",
+                        0,
+                    )
+                    or 0
+                )
+
+                total_llm_output_tokens += int(
+                    metadata.get(
+                        "bot_total_llm_output_tokens",
+                        0,
+                    )
+                    or 0
+                )
+
+                total_llm_latency += float(
+                    metadata.get(
+                        "bot_total_llm_latency_seconds",
+                        0.0,
+                    )
+                    or 0.0
+                )
+
+                total_retrieval_latency += float(
+                    metadata.get(
+                        "bot_retrieval_latency_seconds",
+                        0.0,
+                    )
+                    or 0.0
+                )
+
+                # generation.latency is the complete BoT
+                # per-example inference latency:
+                #
+                #     LLM latency + retrieval latency
+                #
+                # It excludes the one-time initialization
+                # latency captured above.
+                total_per_example_latency += float(
+                    example.generation.latency
+                    or 0.0
+                )
+
+            result.metadata[
+                "bot_llm_call_count"
+            ] = total_llm_calls
+
+            result.metadata[
+                "bot_total_llm_input_tokens"
+            ] = total_llm_input_tokens
+
+            result.metadata[
+                "bot_total_llm_output_tokens"
+            ] = total_llm_output_tokens
+
+            result.metadata[
+                "bot_total_llm_latency_seconds"
+            ] = total_llm_latency
+
+            result.metadata[
+                "bot_retrieval_latency_seconds"
+            ] = total_retrieval_latency
+
+            result.metadata[
+                "bot_total_per_example_latency_seconds"
+            ] = total_per_example_latency
+
+            result.metadata[
+                "bot_inference_latency_seconds"
+            ] = total_per_example_latency
+
+        # ----------------------------------------------------------
         # BoT experiment-level retrieval statistics
         # ----------------------------------------------------------
 
@@ -236,7 +365,12 @@ class ExperimentRunner:
                 else None
             )
 
-            progress.advance()
+        # Progress describes the complete benchmark. Advance once
+        # after each example has been processed, rather than only
+        # inside a BoT-specific metadata block.
+        progress.advance(
+            len(result.examples)
+        )
 
         end = time.perf_counter()
 
@@ -266,8 +400,10 @@ class ExperimentRunner:
             progress.total
         )
 
-        log_path = ReproducibilityLogger().log(
-            result
+        log_path = (
+            ReproducibilityLogger().log(
+                result
+            )
         )
 
         result.metadata[

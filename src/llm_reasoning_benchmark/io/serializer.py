@@ -217,6 +217,14 @@ class ResultSerializer:
                     ),
                 )
             ),
+
+            "stage_costs": (
+                experiment_metadata.get(
+                    "bot_stage_costs"
+                )
+            ),
+
+            
         }
 
     @staticmethod

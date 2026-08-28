@@ -28,14 +28,18 @@ class DefaultAnswerParser(AnswerParser):
     to pass dataset context on every parse() call.
     """
 
-    # NOTE: these patterns intentionally do NOT anchor the trigger
-    # phrase to the start of a line (no `^`). An earlier version did,
-    # and it silently failed on the majority of real model output,
-    # where the trigger phrase sits mid-sentence -- e.g. "Therefore,
-    # the correct answer is B." never matched "^...The correct answer
-    # is", since "Therefore, " precedes it on the same line. `$` (with
-    # MULTILINE) still bounds the capture to the rest of that line, so
-    # this doesn't risk bleeding into unrelated later lines.
+    # These patterns intentionally do not anchor the trigger phrase
+    # to the start of a line. Real model outputs frequently contain
+    # phrases such as:
+    #
+    #     Therefore, the correct answer is B.
+    #
+    # or:
+    #
+    #     The final answer is: 42
+    #
+    # The capture is still limited to a single line for the normal
+    # final-answer markers so unrelated later reasoning is not merged.
     EXPLICIT_FINAL_PATTERNS = (
         re.compile(
             r"Final\s+Answer\s*:\s*(?P<answer>.+?)\s*$",
@@ -53,6 +57,25 @@ class DefaultAnswerParser(AnswerParser):
             r"Correct\s+answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
+        # Some model generations use a heading-like wrapper:
+        #
+        # The Answer
+        # $930
+        #
+        # Allow one or more newlines so this also handles a blank line
+        # between the heading and the answer:
+        #
+        # The Answer
+        #
+        # $930
+        re.compile(
+            r"^\s*"
+            r"The\s+Answer"
+            r"\s*\r?\n+"
+            r"\s*(?P<answer>[^\n\r]+?)"
+            r"\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
         re.compile(
             r"Answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
@@ -63,18 +86,18 @@ class DefaultAnswerParser(AnswerParser):
         ),
     )
 
-    # Matches comma-grouped integers/decimals (e.g. "1,234.5"), unlike
-    # the previous \d+(?:\.\d+)? pattern which stopped at the first
-    # comma and would have silently truncated any answer >= 1000.
+    # Matches comma-grouped integers/decimals, e.g.:
+    #
+    #     1,234
+    #     1,234.5
+    #
+    # Commas are removed after extraction.
     NUMBER_PATTERN = re.compile(
         r"-?[\d,]*\d(?:\.\d+)?"
     )
 
-    # Matches step-heading numbers ("Step 10:", "## Step 15:") so they
-    # can be excluded from the numeric fallback scan below. Without
-    # this, "## Step 15:" with no stated final answer (e.g. a
-    # truncated generation) gets mistaken for the answer, since 15 is
-    # otherwise the last number in the text.
+    # Matches step-heading numbers ("Step 10:", "## Step 15:")
+    # so they can be excluded from the numeric fallback scan.
     STEP_HEADING_PATTERN = re.compile(
         r"^\s*#{0,6}\s*step\s+\d+\s*:?",
         flags=re.IGNORECASE | re.MULTILINE,
@@ -105,11 +128,16 @@ class DefaultAnswerParser(AnswerParser):
         MULTIPLE_CHOICE_LETTERS[dataset] if not given.
         """
 
-        self.dataset = (dataset or "").strip().lower()
+        self.dataset = (
+            dataset or ""
+        ).strip().lower()
 
         self.valid_letters = (
             valid_letters
-            or MULTIPLE_CHOICE_LETTERS.get(self.dataset, "ABCDE")
+            or MULTIPLE_CHOICE_LETTERS.get(
+                self.dataset,
+                "ABCDE",
+            )
         ).upper()
 
         self._letter_pattern = re.compile(
@@ -132,11 +160,8 @@ class DefaultAnswerParser(AnswerParser):
             (False, None):
                 No explicit final-answer marker was found.
 
-        The distinction between "marker not found" and
-        "marker found but invalid" is important. Once a model
-        explicitly states a final answer, we must not fall back to
-        arbitrary letters/numbers elsewhere in the reasoning trace,
-        because those may belong to the reasoning itself.
+        Once an explicit final-answer marker is found, arbitrary
+        reasoning text is never used as a fallback.
         """
 
         matches = []
@@ -155,33 +180,53 @@ class DefaultAnswerParser(AnswerParser):
             key=lambda item: item.start(),
         )
 
-        answer = match.group("answer").strip()
+        answer = (
+            match.group("answer")
+            .strip()
+        )
 
         if self.dataset in MULTIPLE_CHOICE_DATASETS:
-            return True, self._extract_letter(answer)
+            return (
+                True,
+                self._extract_letter(
+                    answer
+                ),
+            )
 
         if self.dataset in YES_NO_DATASETS:
-            match_yes_no = self.YES_NO_PATTERN.search(
-                answer
+            match_yes_no = (
+                self.YES_NO_PATTERN.search(
+                    answer
+                )
             )
 
             if match_yes_no:
-                return True, match_yes_no.group(1).lower()
+                return (
+                    True,
+                    match_yes_no.group(1).lower(),
+                )
 
             return True, None
 
         if self.dataset in TRUE_FALSE_UNKNOWN_DATASETS:
-            match_tfu = self.TRUE_FALSE_UNKNOWN_PATTERN.search(
-                answer
+            match_tfu = (
+                self.TRUE_FALSE_UNKNOWN_PATTERN.search(
+                    answer
+                )
             )
 
             if match_tfu:
-                return True, match_tfu.group(1).capitalize()
+                return (
+                    True,
+                    match_tfu.group(1).capitalize(),
+                )
 
             return True, None
 
         # Numeric datasets.
-        number = self._extract_number(answer)
+        number = self._extract_numeric_answer(
+            answer
+        )
 
         if number is not None:
             return True, number
@@ -244,16 +289,19 @@ class DefaultAnswerParser(AnswerParser):
             marker_positions
         )
 
+        if response.startswith(
+            r"\boxed",
+            marker_position,
+        ):
+            marker_length = len(
+                r"\boxed"
+            )
+        else:
+            marker_length = len("boxed")
+
         marker_end = (
             marker_position
-            + (
-                len(r"\boxed")
-                if response.startswith(
-                    r"\boxed",
-                    marker_position,
-                )
-                else len("boxed")
-            )
+            + marker_length
         )
 
         remainder = response[
@@ -289,9 +337,13 @@ class DefaultAnswerParser(AnswerParser):
             1:closing_index
         ].strip()
 
-        # Strip common math-mode wrappers and whitespace.
-        content = content.strip()
-        content = content.strip("$").strip()
+        # Strip common math-mode wrappers.
+        content = (
+            content
+            .strip()
+            .strip("$")
+            .strip()
+        )
 
         if not content:
             return True, None
@@ -350,7 +402,7 @@ class DefaultAnswerParser(AnswerParser):
         """
         Extract a numeric answer from an answer expression.
 
-        This method is intentionally conservative. It accepts:
+        Accepted forms include:
             42
             -42
             42.5
@@ -359,7 +411,7 @@ class DefaultAnswerParser(AnswerParser):
             $12
             $1,234.50
 
-        It does NOT evaluate symbolic expressions.
+        This method does not evaluate symbolic expressions.
         """
 
         normalized = (
@@ -443,23 +495,48 @@ class DefaultAnswerParser(AnswerParser):
         text: str,
     ) -> str | None:
 
-        # Prefer an explicitly boxed numeric answer, e.g.
-        # \boxed{40}, $\boxed{40}, or boxed{40}.
+        # Prefer an explicitly boxed numeric answer.
         boxed = re.search(
-            r"\\boxed\s*\{\s*(?P<answer>-?[\d,]+(?:\.\d+)?)\s*\}",
+            r"\\boxed\s*\{\s*"
+            r"-?[\d,]+(?:\.\d+)?"
+            r"\s*\}",
             text,
             flags=re.IGNORECASE,
         )
 
         if boxed:
-            return boxed.group("answer").replace(",", "")
+            return (
+                boxed.group(0)
+                .replace(
+                    "\\boxed",
+                    "",
+                )
+                .replace(
+                    "{",
+                    "",
+                )
+                .replace(
+                    "}",
+                    "",
+                )
+                .replace(
+                    ",",
+                    "",
+                )
+                .strip()
+            )
 
-        match = self.NUMBER_PATTERN.search(text)
+        match = self.NUMBER_PATTERN.search(
+            text
+        )
 
         if not match:
             return None
 
-        return match.group(0).replace(",", "")
+        return (
+            match.group(0)
+            .replace(",", "")
+        )
 
     def _parse_numeric(
         self,
@@ -474,10 +551,11 @@ class DefaultAnswerParser(AnswerParser):
             40.0
             -13
             1,234.5
+            $930
             \\boxed{13}
             \\boxed{-13.5}
 
-        A bare numeric response is accepted.
+        A bare numeric or currency-form numeric response is accepted.
 
         An arbitrary number appearing inside reasoning is NOT accepted,
         because that number may be an intermediate calculation rather
@@ -495,7 +573,10 @@ class DefaultAnswerParser(AnswerParser):
         )
 
         if boxed_matches:
-            answer = boxed_matches[-1].strip()
+            answer = (
+                boxed_matches[-1]
+                .strip()
+            )
 
             number = self._extract_number(
                 answer
@@ -517,7 +598,9 @@ class DefaultAnswerParser(AnswerParser):
                 r"(?:the\s+)?"
                 r"(?:answer|result)"
                 r"\s*(?:is|=|:)\s*"
-                r"(?P<answer>-?[\d,]+(?:\.\d+)?)"
+                r"(?P<answer>"
+                r"-?[\d,]+(?:\.\d+)?"
+                r")"
                 r"\s*[.!]?\s*$",
                 flags=re.IGNORECASE | re.MULTILINE,
             ),
@@ -525,7 +608,9 @@ class DefaultAnswerParser(AnswerParser):
                 r"^\s*"
                 r"final\s+answer"
                 r"\s*(?::|=)\s*"
-                r"(?P<answer>-?[\d,]+(?:\.\d+)?)"
+                r"(?P<answer>"
+                r"-?[\d,]+(?:\.\d+)?"
+                r")"
                 r"\s*[.!]?\s*$",
                 flags=re.IGNORECASE | re.MULTILINE,
             ),
@@ -533,7 +618,9 @@ class DefaultAnswerParser(AnswerParser):
                 r"^\s*"
                 r"the\s+final\s+answer\s+is"
                 r"\s*:?\s*"
-                r"(?P<answer>-?[\d,]+(?:\.\d+)?)"
+                r"(?P<answer>"
+                r"-?[\d,]+(?:\.\d+)?"
+                r")"
                 r"\s*[.!]?\s*$",
                 flags=re.IGNORECASE | re.MULTILINE,
             ),
@@ -558,14 +645,26 @@ class DefaultAnswerParser(AnswerParser):
             )
 
         # ----------------------------------------------------------
-        # 3. Entire response is a number
+        # 3. Entire response is a bare numeric answer
         # ----------------------------------------------------------
 
         bare = response.strip()
 
-        bare_normalized = bare.replace(
-            ",",
-            "",
+        # Accept both ordinary numeric output and the common
+        # direct-answer currency form observed in dev tests:
+        #
+        #     930
+        #     $930
+        #     $1,234.50
+        #
+        # This deliberately applies ONLY when the entire response
+        # is the answer, so arbitrary monetary amounts in reasoning
+        # are still not selected.
+        bare_normalized = (
+            bare
+            .replace(",", "")
+            .replace("$", "")
+            .strip()
         )
 
         if re.fullmatch(
@@ -629,7 +728,6 @@ class DefaultAnswerParser(AnswerParser):
 
         text = text.strip()
 
-        # Normalize common LaTeX wrappers.
         normalized = text.replace(
             r"\boxed",
             "",
@@ -641,13 +739,6 @@ class DefaultAnswerParser(AnswerParser):
         ).strip()
 
         # Look first at the beginning of the answer expression.
-        #
-        # This is important for:
-        #     B. remorse
-        #     B) remorse
-        #     (B) remorse
-        #     [B] remorse
-        #
         leading_match = re.match(
             r"^[\s(\[\{]*([A-Z])(?=[\s.)\]}:,]|$)",
             normalized,
@@ -655,12 +746,15 @@ class DefaultAnswerParser(AnswerParser):
         )
 
         if leading_match:
-            letter = leading_match.group(1).upper()
+            letter = (
+                leading_match
+                .group(1)
+                .upper()
+            )
 
             if letter in self.valid_letters:
                 return letter
 
-            # An explicit answer began with an invalid letter.
             return None
 
         # Handle a response that contains a valid standalone letter.
