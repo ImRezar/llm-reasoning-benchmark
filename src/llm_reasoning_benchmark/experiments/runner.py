@@ -182,6 +182,7 @@ class ExperimentRunner:
                 )
             )
 
+            progress.advance()
         # ----------------------------------------------------------
         # BoT experiment-level compute statistics
         # ----------------------------------------------------------
@@ -368,9 +369,7 @@ class ExperimentRunner:
         # Progress describes the complete benchmark. Advance once
         # after each example has been processed, rather than only
         # inside a BoT-specific metadata block.
-        progress.advance(
-            len(result.examples)
-        )
+        progress.advance()
 
         end = time.perf_counter()
 
