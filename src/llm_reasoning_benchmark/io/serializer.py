@@ -8,12 +8,11 @@ import csv
 import json
 from pathlib import Path
 
-from ..evaluation import (
-    EvaluationResult,
-)
+from ..evaluation import EvaluationResult
 from ..experiments import ExperimentResult
 from .paths import ensure_directory
 from ..evaluation.answer_matching import answers_match
+
 
 class ResultSerializer:
     """
@@ -21,15 +20,37 @@ class ResultSerializer:
     """
 
     @staticmethod
+    def _first_metadata_value(
+        metadata: dict[str, object],
+        *keys: str,
+        default=None,
+    ):
+        """
+        Return the first present, non-None metadata value.
+
+        Canonical BoT metadata uses bot_* names. Older experiment
+        outputs may contain unprefixed names, so those remain supported
+        as fallbacks for compatibility.
+        """
+
+        for key in keys:
+            if key in metadata:
+                value = metadata[key]
+
+                if value is not None:
+                    return value
+
+        return default
+
+    @staticmethod
     def _bot_metadata(
         experiment: ExperimentResult,
     ) -> dict[str, object]:
         """
-        Retrieve BoT configuration from experiment-level metadata,
-        falling back to the first generated example's metadata.
+        Build the serialized experiment-level BoT schema.
 
-        BoT-specific runtime information is attached to each
-        GenerationResult because it is produced by the BoT workflow.
+        Canonical internal names are bot_*.
+        Serialized field names remain compact for compatibility.
         """
 
         experiment_metadata = (
@@ -46,49 +67,75 @@ class ResultSerializer:
                 or {}
             )
 
+        enabled = (
+            experiment.inference_strategy
+            == "buffer_of_thought"
+        )
+
         return {
             # ------------------------------------------------------
             # BoT activation/configuration
             # ------------------------------------------------------
 
-            "enabled": (
-                experiment.prompting_strategy
-                == "buffer_of_thought"
-            ),
+            "enabled": enabled,
 
             "embedding_backend": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_embedding_backend",
                     "embedding_backend",
-                    generation_metadata.get(
-                        "embedding_backend"
+                    default=(
+                        generation_metadata.get(
+                            "embedding_backend"
+                        )
                     ),
                 )
             ),
 
             "similarity_threshold": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_similarity_threshold",
                     "similarity_threshold",
-                    generation_metadata.get(
-                        "similarity_threshold"
+                    default=(
+                        generation_metadata.get(
+                            "similarity_threshold"
+                        )
                     ),
                 )
             ),
 
             "top_k": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_top_k",
                     "top_k",
-                    generation_metadata.get(
-                        "top_k"
+                    default=(
+                        generation_metadata.get(
+                            "top_k"
+                        )
                     ),
                 )
             ),
 
             "buffer_size": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_buffer_size",
                     "buffer_size",
-                    generation_metadata.get(
-                        "buffer_size"
+                    default=(
+                        generation_metadata.get(
+                            "buffer_size"
+                        )
                     ),
+                )
+            ),
+
+            "general_template_count": (
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_general_template_count",
+                    default=None,
                 )
             ),
 
@@ -97,134 +144,192 @@ class ResultSerializer:
             # ------------------------------------------------------
 
             "general_fallback_count": (
-                experiment_metadata.get(
-                    "bot_general_fallback_count"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_general_fallback_count",
                 )
             ),
 
             "specific_retrieval_count": (
-                experiment_metadata.get(
-                    "bot_specific_retrieval_count"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_specific_retrieval_count",
                 )
             ),
 
             "no_template_count": (
-                experiment_metadata.get(
-                    "bot_no_template_count"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_no_template_count",
                 )
             ),
 
             "general_fallback_rate": (
-                experiment_metadata.get(
-                    "bot_general_fallback_rate"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_general_fallback_rate",
                 )
             ),
 
             "specific_retrieval_rate": (
-                experiment_metadata.get(
-                    "bot_specific_retrieval_rate"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_specific_retrieval_rate",
                 )
             ),
 
             # ------------------------------------------------------
             # One-time initialization cost
-            #
-            # These are deliberately separate from per-example
-            # inference cost.
             # ------------------------------------------------------
 
             "one_time_initialization_latency_seconds": (
-                experiment_metadata.get(
-                    "bot_one_time_initialization_latency_seconds"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_one_time_initialization_latency_seconds",
                 )
             ),
 
             "embedding_initialization_latency_seconds": (
-                experiment_metadata.get(
-                    "embedding_initialization_latency_seconds"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "embedding_initialization_latency_seconds",
+                    "bot_embedding_initialization_latency_seconds",
                 )
             ),
 
             "retriever_initialization_latency_seconds": (
-                experiment_metadata.get(
-                    "retriever_initialization_latency_seconds"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "retriever_initialization_latency_seconds",
+                    "bot_retriever_initialization_latency_seconds",
                 )
             ),
 
             # ------------------------------------------------------
-            # Per-example / aggregate BoT compute
+            # Aggregate BoT compute
             # ------------------------------------------------------
 
             "llm_call_count": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
                     "bot_llm_call_count",
-                    generation_metadata.get(
-                        "bot_llm_call_count"
+                    "llm_call_count",
+                    default=(
+                        generation_metadata.get(
+                            "bot_llm_call_count"
+                        )
                     ),
                 )
             ),
 
             "total_llm_input_tokens": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
                     "bot_total_llm_input_tokens",
-                    generation_metadata.get(
-                        "bot_total_llm_input_tokens"
+                    "total_llm_input_tokens",
+                    default=(
+                        generation_metadata.get(
+                            "bot_total_llm_input_tokens"
+                        )
                     ),
                 )
             ),
 
             "total_llm_output_tokens": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
                     "bot_total_llm_output_tokens",
-                    generation_metadata.get(
-                        "bot_total_llm_output_tokens"
+                    "total_llm_output_tokens",
+                    default=(
+                        generation_metadata.get(
+                            "bot_total_llm_output_tokens"
+                        )
                     ),
                 )
             ),
 
             "total_llm_latency_seconds": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
                     "bot_total_llm_latency_seconds",
-                    generation_metadata.get(
-                        "bot_total_llm_latency_seconds"
+                    "total_llm_latency_seconds",
+                    default=(
+                        generation_metadata.get(
+                            "bot_total_llm_latency_seconds"
+                        )
                     ),
                 )
             ),
 
             "retrieval_latency_seconds": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_total_retrieval_latency_seconds",
                     "bot_retrieval_latency_seconds",
-                    generation_metadata.get(
-                        "bot_retrieval_latency_seconds"
+                    "retrieval_latency_seconds",
+                    default=(
+                        generation_metadata.get(
+                            "bot_retrieval_latency_seconds"
+                        )
                     ),
                 )
             ),
 
+            # Canonical total inference latency.
+            "total_inference_latency_seconds": (
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_total_inference_latency_seconds",
+                )
+            ),
+
+            # Canonical average per-example inference latency.
+            "average_inference_latency_seconds": (
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_average_inference_latency_seconds",
+                )
+            ),
+
+            # Backward-compatible legacy field.
             "total_per_example_latency_seconds": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
                     "bot_total_per_example_latency_seconds",
-                    generation_metadata.get(
-                        "bot_total_per_example_latency_seconds"
-                    ),
+                    "bot_total_inference_latency_seconds",
                 )
             ),
 
+            # Backward-compatible legacy field.
             "inference_latency_seconds": (
-                experiment_metadata.get(
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
                     "bot_inference_latency_seconds",
-                    generation_metadata.get(
-                        "bot_inference_latency_seconds"
-                    ),
+                    "bot_total_inference_latency_seconds",
                 )
             ),
+
+            # ------------------------------------------------------
+            # Stage-level cost accounting
+            # ------------------------------------------------------
 
             "stage_costs": (
-                experiment_metadata.get(
-                    "bot_stage_costs"
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_stage_costs",
+                    "stage_costs",
+                    default=None,
                 )
             ),
 
-            
+            "average_stage_costs": (
+                ResultSerializer._first_metadata_value(
+                    experiment_metadata,
+                    "bot_average_stage_costs",
+                    "average_stage_costs",
+                    default=None,
+                )
+            ),
         }
 
     @staticmethod
@@ -332,19 +437,16 @@ class ResultSerializer:
             "metadata": (
                 experiment.metadata
             ),
-
             "prompt_version": (
                 experiment.metadata.get(
                     "prompt_version"
                 )
             ),
-
             "prompt_provenance": (
                 experiment.metadata.get(
                     "prompt_provenance"
                 )
             ),
-
         }
 
         with path.open(
@@ -415,8 +517,9 @@ class ResultSerializer:
                     )
                 ),
             },
-            "bot": self._bot_metadata(experiment),
-            
+            "bot": self._bot_metadata(
+                experiment
+            ),
             "metrics": {
                 "accuracy": (
                     evaluation.accuracy
@@ -467,13 +570,11 @@ class ResultSerializer:
             "metadata": (
                 experiment.metadata
             ),
-
             "prompt_version": (
                 experiment.metadata.get(
                     "prompt_version"
                 )
             ),
-
             "prompt_provenance": (
                 experiment.metadata.get(
                     "prompt_provenance"
@@ -546,8 +647,12 @@ class ResultSerializer:
 
                 writer.writerow(
                     [
-                        experiment.metadata.get("experiment_id"),
-                        experiment.metadata.get("prompt_version"),
+                        experiment.metadata.get(
+                            "experiment_id"
+                        ),
+                        experiment.metadata.get(
+                            "prompt_version"
+                        ),
                         example.question.id,
                         example.question.dataset,
                         example.question.split,
@@ -623,51 +728,45 @@ class ResultSerializer:
                     if key in generation_metadata
                 }
 
-                
                 record = {
-                        "experiment_id": (
-                            experiment.metadata.get(
-                                "experiment_id"
-                            )
-                        ),
-                        "prompt_version": (
-                            experiment.metadata.get(
-                                "prompt_version"
-                            )
-                        ),
-                        "question_id": question.id,
-                        "dataset": question.dataset,
-                        "split": question.split,
-                        "task": question.task,
-                        "question": question.question,
-                        "gold_answer": question.answer,
-                        "question_metadata": question.metadata,
-
-                        "prompt": generation.prompt,
-                        "response": generation.response,
-                        "reasoning_trace": generation.reasoning_trace,
-                        "parsed_answer": generation.parsed_answer,
-
-                        "correct": answers_match(
-                            question.answer,
-                            generation.parsed_answer,
-                            question.dataset,
-                        ),
-
-                        "latency_seconds": generation.latency,
-                        "input_tokens": generation.input_tokens,
-                        "output_tokens": generation.output_tokens,
-
-                        "model": experiment.model,
-                        "backend": experiment.backend,
-                        "prompting_strategy": (
-                            experiment.prompting_strategy
-                        ),
-                        "inference_strategy": (
-                            experiment.inference_strategy
-                        ),
-
-                        "metadata": generation_metadata,
+                    "experiment_id": (
+                        experiment.metadata.get(
+                            "experiment_id"
+                        )
+                    ),
+                    "prompt_version": (
+                        experiment.metadata.get(
+                            "prompt_version"
+                        )
+                    ),
+                    "question_id": question.id,
+                    "dataset": question.dataset,
+                    "split": question.split,
+                    "task": question.task,
+                    "question": question.question,
+                    "gold_answer": question.answer,
+                    "question_metadata": question.metadata,
+                    "prompt": generation.prompt,
+                    "response": generation.response,
+                    "reasoning_trace": generation.reasoning_trace,
+                    "parsed_answer": generation.parsed_answer,
+                    "correct": answers_match(
+                        question.answer,
+                        generation.parsed_answer,
+                        question.dataset,
+                    ),
+                    "latency_seconds": generation.latency,
+                    "input_tokens": generation.input_tokens,
+                    "output_tokens": generation.output_tokens,
+                    "model": experiment.model,
+                    "backend": experiment.backend,
+                    "prompting_strategy": (
+                        experiment.prompting_strategy
+                    ),
+                    "inference_strategy": (
+                        experiment.inference_strategy
+                    ),
+                    "metadata": generation_metadata,
                 }
 
                 file.write(
@@ -677,4 +776,3 @@ class ResultSerializer:
                     )
                     + "\n"
                 )
-                        

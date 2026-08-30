@@ -4,10 +4,18 @@ Buffer-of-Thought prompts.
 
 DISTILLATION_PROMPT = """
 You are an expert at distilling problems down to their essential
-  components. Given the task below, extract: (1) the core variables
-  and parameters involved, (2) the objective and any constraints, and
-  (3) a generalized, abstracted restatement of the problem suitable
-  for matching against a library of solution strategies.
+  components. Given the task below, produce exactly three labeled
+  sections, in exactly this format (keep each label on its own line):
+
+Key variables and parameters: <the core variables/parameters involved>
+Objective and constraints: <the objective and any constraints>
+Generalized restatement: <a short, general, 1-2 sentence abstracted
+  restatement of the TYPE of problem this is, phrased the way a
+  reusable strategy description would be written, e.g. "Applies to
+  problems that ..." -- this line will be compared against a library
+  of short strategy descriptions, so keep it similarly short and
+  general, not a restatement of this specific problem's numbers or
+  facts>
 
 Do not solve the problem.
 """

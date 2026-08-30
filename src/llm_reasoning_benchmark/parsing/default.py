@@ -28,18 +28,15 @@ class DefaultAnswerParser(AnswerParser):
     to pass dataset context on every parse() call.
     """
 
-    # These patterns intentionally do not anchor the trigger phrase
-    # to the start of a line. Real model outputs frequently contain
-    # phrases such as:
+    # Explicit answer markers.
+    #
+    # These deliberately do not require the marker to begin a line.
+    # For example:
     #
     #     Therefore, the correct answer is B.
+    #     The final answer is: 15 hours.
     #
-    # or:
-    #
-    #     The final answer is: 42
-    #
-    # The capture is still limited to a single line for the normal
-    # final-answer markers so unrelated later reasoning is not merged.
+    # The capture remains line-bounded so later reasoning is not merged.
     EXPLICIT_FINAL_PATTERNS = (
         re.compile(
             r"Final\s+Answer\s*:\s*(?P<answer>.+?)\s*$",
@@ -57,25 +54,6 @@ class DefaultAnswerParser(AnswerParser):
             r"Correct\s+answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
-        # Some model generations use a heading-like wrapper:
-        #
-        # The Answer
-        # $930
-        #
-        # Allow one or more newlines so this also handles a blank line
-        # between the heading and the answer:
-        #
-        # The Answer
-        #
-        # $930
-        re.compile(
-            r"^\s*"
-            r"The\s+Answer"
-            r"\s*\r?\n+"
-            r"\s*(?P<answer>[^\n\r]+?)"
-            r"\s*$",
-            flags=re.IGNORECASE | re.MULTILINE,
-        ),
         re.compile(
             r"Answer\s*:\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
@@ -84,23 +62,97 @@ class DefaultAnswerParser(AnswerParser):
             r"####\s*(?P<answer>.+?)\s*$",
             flags=re.IGNORECASE | re.MULTILINE,
         ),
+        # Preserve the existing "The Answer\n<answer>" convention.
+        re.compile(
+            r"^\s*"
+            r"The\s+Answer"
+            r"\s*\r?\n+"
+            r"\s*(?P<answer>[^\n\r]+?)"
+            r"\s*$",
+            flags=re.IGNORECASE | re.MULTILINE,
+        ),
     )
 
-    # Matches comma-grouped integers/decimals, e.g.:
+    # Numeric token supporting comma grouping.
     #
-    #     1,234
-    #     1,234.5
-    #
-    # Commas are removed after extraction.
+    # Examples:
+    #   42
+    #   -42
+    #   42.5
+    #   1,234
+    #   1,234.50
     NUMBER_PATTERN = re.compile(
-        r"-?[\d,]*\d(?:\.\d+)?"
+        r"-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
     )
 
-    # Matches step-heading numbers ("Step 10:", "## Step 15:")
-    # so they can be excluded from the numeric fallback scan.
+    # A numeric expression that is safe to treat as a terminal answer.
+    #
+    # It permits:
+    #   40
+    #   $930
+    #   1.5 hours
+    #   3430 dollars
+    #   c = -80
+    #   x = 13
+    #   228.3 centimeters
+    #
+    # It intentionally does NOT permit arithmetic such as:
+    #   4 * 12
+    #   452 / 1.05
+    #   3 + 5 + 7
+    #
+    # Thus this is still not an expression evaluator.
+    TERMINAL_NUMERIC_PATTERN = re.compile(
+        r"^\s*"
+        r"(?:[`*_~]+)?"
+        r"(?:"
+        r"[$€£]\s*"
+        r")?"
+        r"(?:"
+        r"[A-Za-z_]\w*\s*=\s*"
+        r")?"
+        r"(?P<number>-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
+        r"(?:"
+        r"\s+"
+        r"[A-Za-z%][A-Za-z0-9%/\-]*(?:\s+[A-Za-z%][A-Za-z0-9%/\-]*)*"
+        r")?"
+        r"\s*[`*_~.,;:!?]*"
+        r"\s*$",
+        flags=re.IGNORECASE,
+    )
+
+    # Matches step-heading numbers ("Step 10:", "## Step 15:").
     STEP_HEADING_PATTERN = re.compile(
         r"^\s*#{0,6}\s*step\s+\d+\s*:?",
         flags=re.IGNORECASE | re.MULTILINE,
+    )
+
+    # Cues that make a final natural-language line plausibly answer-like.
+    #
+    # This is only used on the LAST non-empty line after all stronger
+    # extraction methods have failed.
+    TERMINAL_ANSWER_CUE_PATTERN = re.compile(
+        r"\b(?:"
+        r"answer|"
+        r"result|"
+        r"therefore|"
+        r"thus|"
+        r"hence|"
+        r"final|"
+        r"value|"
+        r"total|"
+        r"amount|"
+        r"number|"
+        r"equals?|"
+        r"comes?\s+to|"
+        r"should\s+be|"
+        r"will\s+take|"
+        r"are\s+left|"
+        r"remaining|"
+        r"is|"
+        r"are"
+        r")\b",
+        flags=re.IGNORECASE,
     )
 
     YES_NO_PATTERN = re.compile(
@@ -144,6 +196,195 @@ class DefaultAnswerParser(AnswerParser):
             rf"\b([{self.valid_letters}])\b"
         )
 
+    # ------------------------------------------------------------------
+    # Generic numeric helpers
+    # ------------------------------------------------------------------
+
+    def _extract_numeric_answer(
+        self,
+        text: str,
+    ) -> str | None:
+        """
+        Extract a numeric answer from a terminal answer expression.
+
+        Accepted examples:
+
+            42
+            -42
+            42.5
+            1,234
+            1,234.5
+            $12
+            $1,234.50
+            15 hours
+            228.3 centimeters
+            c = -80
+
+        Rejected examples:
+
+            452 / 1.05
+            4 * 12
+            3 + 5 + 7
+
+        This method never evaluates symbolic arithmetic.
+        """
+
+        normalized = (
+            text
+            .strip()
+            .replace(",", "")
+        )
+
+        # Remove surrounding currency notation.
+        normalized = (
+            normalized
+            .replace("$", "")
+            .replace("€", "")
+            .replace("£", "")
+            .strip()
+        )
+
+        # First: a pure numeric answer.
+        if re.fullmatch(
+            r"-?\d+(?:\.\d+)?",
+            normalized,
+        ):
+            return normalized
+
+        # Second: a terminal answer expression containing one number.
+        #
+        # The regex is intentionally restrictive and excludes arithmetic
+        # operators, fractions, and other symbolic expressions.
+        match = self.TERMINAL_NUMERIC_PATTERN.fullmatch(
+            text.strip()
+        )
+
+        if match:
+            return (
+                match.group("number")
+                .replace(",", "")
+            )
+
+        return None
+
+    def _extract_terminal_numeric_line(
+        self,
+        line: str,
+    ) -> str | None:
+        """
+        Extract a numeric answer from a final natural-language line.
+
+        This method is deliberately applied ONLY to the final non-empty
+        line after stronger extraction methods have failed.
+
+        Examples accepted:
+
+            It will take them 90 hours to complete the puzzle.
+            Therefore, they have $3430 dollars left.
+            The answer should be 40.
+            They are left with 273 yards.
+
+        A line containing multiple numbers is rejected because it is much
+        more likely to contain intermediate reasoning.
+        """
+
+        candidate = line.strip()
+
+        if not candidate:
+            return None
+
+        if self.STEP_HEADING_PATTERN.match(candidate):
+            return None
+
+        numbers = self.NUMBER_PATTERN.findall(
+            candidate
+        )
+
+        # A terminal natural-language answer must contain exactly one
+        # numeric value. This prevents lines such as:
+        #
+        #     12 + 8 = 20
+        #     4 packs of 5 candles cost $12
+        #
+        # from being interpreted as final answers.
+        if len(numbers) != 1:
+            return None
+
+        # Reject obvious arithmetic/procedural lines.
+        #
+        # A simple assignment such as:
+        #
+        #     x = 13
+        #
+        # is allowed because it can represent a terminal answer.
+        if re.search(
+            r"[+*/^<>]",
+            candidate,
+        ):
+            return None
+
+        if "=" in candidate:
+            if not re.fullmatch(
+                r"\s*(?:[A-Za-z_]\w*)\s*=\s*"
+                r"-?(?:\d{1,3}(?:,\d{3})+|\d+)"
+                r"(?:\.\d+)?"
+                r"(?:\s+[A-Za-z%][A-Za-z0-9%/\-]*)*"
+                r"\s*[.!]?\s*",
+                candidate,
+            ):
+                return None
+
+        # Normalize the one numeric token directly.
+        #
+        # At this point it is safe to return the token because:
+        #   - exactly one number occurs on the terminal line;
+        #   - arithmetic expressions have already been rejected;
+        #   - this method is only called on the LAST non-empty line.
+        terminal_number = numbers[0].replace(
+            ",",
+            "",
+        )
+
+        # Bare numeric responses are already handled by _parse_numeric(),
+        # but accepting them here is harmless and keeps this helper robust.
+        if re.fullmatch(
+            r"-?\d+(?:\.\d+)?",
+            terminal_number,
+        ):
+            return terminal_number
+
+        # A natural-language terminal answer needs an answer-like cue.
+        if self.TERMINAL_ANSWER_CUE_PATTERN.search(
+            candidate
+        ):
+            return terminal_number
+
+        # Currency/measurement lines such as "$3430" or "3430 dollars"
+        # should also be accepted when they are otherwise unambiguous.
+        if re.search(
+            r"[$€£]\s*" + re.escape(numbers[0])
+            + r"|\b"
+            + re.escape(numbers[0])
+            + r"\s+"
+            r"(?:dollars?|cents?|"
+            r"hours?|minutes?|seconds?|"
+            r"miles?|yards?|feet|inches?|"
+            r"cm|centimeters?|meters?|"
+            r"kg|grams?|"
+            r"students?|people|pieces?|"
+            r"crabs?|candles?|cups?|plates?)"
+            r"\b",
+            candidate,
+            flags=re.IGNORECASE,
+        ):
+            return terminal_number
+
+        return None
+
+    # ------------------------------------------------------------------
+    # Explicit answer extraction
+    # ------------------------------------------------------------------
+
     def _extract_explicit_final_answer(
         self,
         response: str,
@@ -160,8 +401,10 @@ class DefaultAnswerParser(AnswerParser):
             (False, None):
                 No explicit final-answer marker was found.
 
-        Once an explicit final-answer marker is found, arbitrary
-        reasoning text is never used as a fallback.
+        Crucially, once an explicit marker is found but its payload
+        cannot be parsed, this method returns (True, None). It NEVER
+        falls back to arbitrary intermediate numbers elsewhere in the
+        reasoning trace.
         """
 
         matches = []
@@ -223,7 +466,7 @@ class DefaultAnswerParser(AnswerParser):
 
             return True, None
 
-        # Numeric datasets.
+        # Numeric dataset.
         number = self._extract_numeric_answer(
             answer
         )
@@ -231,7 +474,13 @@ class DefaultAnswerParser(AnswerParser):
         if number is not None:
             return True, number
 
-        return True, answer
+        # Explicit marker + malformed/unsupported payload must not
+        # trigger arbitrary fallback extraction.
+        return True, None
+
+    # ------------------------------------------------------------------
+    # Boxed answer extraction
+    # ------------------------------------------------------------------
 
     def _extract_boxed_answer(
         self,
@@ -240,13 +489,13 @@ class DefaultAnswerParser(AnswerParser):
         """
         Extract a boxed final answer.
 
-        Handles both LaTeX and plain-text variants:
+        Handles:
 
             \\boxed{42}
             $\\boxed{42}$
-            boxed{42}
-            boxed{$12}
+            boxed{430}
             \\boxed{$12}
+            \\boxed{c = -80}
 
         Returns
         -------
@@ -272,19 +521,36 @@ class DefaultAnswerParser(AnswerParser):
                 if position == -1:
                     break
 
-                marker_positions.append(
-                    position
+                # Avoid matching "unboxed", "boxedness", etc.
+                before_ok = (
+                    position == 0
+                    or not response[
+                        position - 1
+                    ].isalnum()
                 )
 
-                start = (
+                after_position = (
                     position
                     + len(marker)
                 )
 
+                after_ok = (
+                    after_position >= len(response)
+                    or not response[
+                        after_position
+                    ].isalnum()
+                )
+
+                if before_ok and after_ok:
+                    marker_positions.append(
+                        position
+                    )
+
+                start = after_position
+
         if not marker_positions:
             return False, None
 
-        # Use the last boxed expression in the response.
         marker_position = max(
             marker_positions
         )
@@ -297,7 +563,9 @@ class DefaultAnswerParser(AnswerParser):
                 r"\boxed"
             )
         else:
-            marker_length = len("boxed")
+            marker_length = len(
+                "boxed"
+            )
 
         marker_end = (
             marker_position
@@ -311,8 +579,7 @@ class DefaultAnswerParser(AnswerParser):
         if not remainder.startswith("{"):
             return True, None
 
-        # Parse the matching closing brace instead of using
-        # a greedy regex. This safely handles nested braces.
+        # Parse matching braces safely, including nested braces.
         depth = 0
         closing_index = None
 
@@ -337,7 +604,6 @@ class DefaultAnswerParser(AnswerParser):
             1:closing_index
         ].strip()
 
-        # Strip common math-mode wrappers.
         content = (
             content
             .strip()
@@ -348,7 +614,6 @@ class DefaultAnswerParser(AnswerParser):
         if not content:
             return True, None
 
-        # Dataset-aware extraction.
         if self.dataset in MULTIPLE_CHOICE_DATASETS:
             return (
                 True,
@@ -395,46 +660,9 @@ class DefaultAnswerParser(AnswerParser):
             ),
         )
 
-    def _extract_numeric_answer(
-        self,
-        text: str,
-    ) -> str | None:
-        """
-        Extract a numeric answer from an answer expression.
-
-        Accepted forms include:
-            42
-            -42
-            42.5
-            1,234
-            1,234.5
-            $12
-            $1,234.50
-
-        This method does not evaluate symbolic expressions.
-        """
-
-        normalized = (
-            text
-            .strip()
-            .replace(",", "")
-        )
-
-        # Remove common currency notation.
-        normalized = (
-            normalized
-            .replace("$", "")
-            .strip()
-        )
-
-        # Accept a pure numeric answer.
-        if re.fullmatch(
-            r"-?\d+(?:\.\d+)?",
-            normalized,
-        ):
-            return normalized
-
-        return None
+    # ------------------------------------------------------------------
+    # Main parser
+    # ------------------------------------------------------------------
 
     def parse(
         self,
@@ -442,6 +670,9 @@ class DefaultAnswerParser(AnswerParser):
     ) -> str | None:
 
         response = response.strip()
+
+        if not response:
+            return None
 
         # ----------------------------------------------------------
         # 1. Explicit boxed answer
@@ -490,15 +721,19 @@ class DefaultAnswerParser(AnswerParser):
 
         return self._parse_numeric(response)
 
+    # ------------------------------------------------------------------
+    # Numeric parsing
+    # ------------------------------------------------------------------
+
     def _extract_number(
         self,
         text: str,
     ) -> str | None:
 
-        # Prefer an explicitly boxed numeric answer.
         boxed = re.search(
             r"\\boxed\s*\{\s*"
-            r"-?[\d,]+(?:\.\d+)?"
+            r"(?P<answer>-?(?:\d{1,3}(?:,\d{3})+|\d+)"
+            r"(?:\.\d+)?)"
             r"\s*\}",
             text,
             flags=re.IGNORECASE,
@@ -506,24 +741,8 @@ class DefaultAnswerParser(AnswerParser):
 
         if boxed:
             return (
-                boxed.group(0)
-                .replace(
-                    "\\boxed",
-                    "",
-                )
-                .replace(
-                    "{",
-                    "",
-                )
-                .replace(
-                    "}",
-                    "",
-                )
-                .replace(
-                    ",",
-                    "",
-                )
-                .strip()
+                boxed.group("answer")
+                .replace(",", "")
             )
 
         match = self.NUMBER_PATTERN.search(
@@ -543,23 +762,17 @@ class DefaultAnswerParser(AnswerParser):
         response: str,
     ) -> str | None:
         """
-        Parse numeric answers without scanning arbitrary reasoning text.
+        Parse numeric answers conservatively.
 
-        Accepted forms include:
+        Extraction order:
 
-            40
-            40.0
-            -13
-            1,234.5
-            $930
-            \\boxed{13}
-            \\boxed{-13.5}
+        1. boxed expression
+        2. final-answer line
+        3. bare numeric response
+        4. final natural-language line
 
-        A bare numeric or currency-form numeric response is accepted.
-
-        An arbitrary number appearing inside reasoning is NOT accepted,
-        because that number may be an intermediate calculation rather
-        than the final answer.
+        Arbitrary intermediate numbers elsewhere in reasoning are
+        never scanned.
         """
 
         # ----------------------------------------------------------
@@ -578,7 +791,7 @@ class DefaultAnswerParser(AnswerParser):
                 .strip()
             )
 
-            number = self._extract_number(
+            number = self._extract_numeric_answer(
                 answer
             )
 
@@ -588,7 +801,7 @@ class DefaultAnswerParser(AnswerParser):
             return None
 
         # ----------------------------------------------------------
-        # 2. Common final-answer sentence on its own line
+        # 2. Explicit answer line
         # ----------------------------------------------------------
 
         final_line_patterns = (
@@ -598,30 +811,24 @@ class DefaultAnswerParser(AnswerParser):
                 r"(?:the\s+)?"
                 r"(?:answer|result)"
                 r"\s*(?:is|=|:)\s*"
-                r"(?P<answer>"
-                r"-?[\d,]+(?:\.\d+)?"
-                r")"
-                r"\s*[.!]?\s*$",
+                r"(?P<answer>.+?)"
+                r"\s*$",
                 flags=re.IGNORECASE | re.MULTILINE,
             ),
             re.compile(
                 r"^\s*"
                 r"final\s+answer"
                 r"\s*(?::|=)\s*"
-                r"(?P<answer>"
-                r"-?[\d,]+(?:\.\d+)?"
-                r")"
-                r"\s*[.!]?\s*$",
+                r"(?P<answer>.+?)"
+                r"\s*$",
                 flags=re.IGNORECASE | re.MULTILINE,
             ),
             re.compile(
                 r"^\s*"
                 r"the\s+final\s+answer\s+is"
                 r"\s*:?\s*"
-                r"(?P<answer>"
-                r"-?[\d,]+(?:\.\d+)?"
-                r")"
-                r"\s*[.!]?\s*$",
+                r"(?P<answer>.+?)"
+                r"\s*$",
                 flags=re.IGNORECASE | re.MULTILINE,
             ),
         )
@@ -639,10 +846,11 @@ class DefaultAnswerParser(AnswerParser):
                 key=lambda item: item.start(),
             )
 
-            return (
+            number = self._extract_numeric_answer(
                 match.group("answer")
-                .replace(",", "")
             )
+
+            return number
 
         # ----------------------------------------------------------
         # 3. Entire response is a bare numeric answer
@@ -650,20 +858,12 @@ class DefaultAnswerParser(AnswerParser):
 
         bare = response.strip()
 
-        # Accept both ordinary numeric output and the common
-        # direct-answer currency form observed in dev tests:
-        #
-        #     930
-        #     $930
-        #     $1,234.50
-        #
-        # This deliberately applies ONLY when the entire response
-        # is the answer, so arbitrary monetary amounts in reasoning
-        # are still not selected.
         bare_normalized = (
             bare
             .replace(",", "")
             .replace("$", "")
+            .replace("€", "")
+            .replace("£", "")
             .strip()
         )
 
@@ -674,27 +874,43 @@ class DefaultAnswerParser(AnswerParser):
             return bare_normalized
 
         # ----------------------------------------------------------
-        # 4. No reliable numeric answer
+        # 4. Last-line natural-language terminal answer
+        # ----------------------------------------------------------
+
+        non_empty_lines = [
+            line.strip()
+            for line in response.splitlines()
+            if line.strip()
+        ]
+
+        if not non_empty_lines:
+            return None
+
+        last_line = non_empty_lines[-1]
+
+        terminal = (
+            self._extract_terminal_numeric_line(
+                last_line
+            )
+        )
+
+        if terminal is not None:
+            return terminal
+
+        # ----------------------------------------------------------
+        # 5. No reliable numeric answer
         # ----------------------------------------------------------
 
         return None
 
     # ------------------------------------------------------------------
-    # Multiple choice (ReClor, LogiQA2, CommonsenseQA)
+    # Multiple choice
     # ------------------------------------------------------------------
 
     def _parse_multiple_choice(
         self,
         response: str,
     ) -> str | None:
-
-        #
-        # No explicit final-answer marker was found.
-        #
-        # Only accept a response that is itself a valid choice letter.
-        # Do NOT scan arbitrary reasoning text because letters occurring
-        # in the reasoning/options can be mistaken for the answer.
-        #
 
         bare = response.strip().strip(
             "().: \t\n"
@@ -713,16 +929,16 @@ class DefaultAnswerParser(AnswerParser):
         text: str,
     ) -> str | None:
         """
-        Extract a valid multiple-choice letter from an answer expression.
+        Extract a valid multiple-choice letter.
 
-        Handles forms such as:
+        Handles:
+
             B
             B.
             (B)
             [B]
             B. remorse
-            $\boxed{B}$
-            \\boxed{B}
+            $\\boxed{B}$
             The answer is B
         """
 
@@ -738,7 +954,6 @@ class DefaultAnswerParser(AnswerParser):
             "",
         ).strip()
 
-        # Look first at the beginning of the answer expression.
         leading_match = re.match(
             r"^[\s(\[\{]*([A-Z])(?=[\s.)\]}:,]|$)",
             normalized,
@@ -757,7 +972,6 @@ class DefaultAnswerParser(AnswerParser):
 
             return None
 
-        # Handle a response that contains a valid standalone letter.
         match = self._letter_pattern.search(
             normalized.upper()
         )
@@ -768,7 +982,7 @@ class DefaultAnswerParser(AnswerParser):
         return None
 
     # ------------------------------------------------------------------
-    # Yes/No (StrategyQA, CSQA2)
+    # Yes/No
     # ------------------------------------------------------------------
 
     def _parse_yes_no(
@@ -786,7 +1000,7 @@ class DefaultAnswerParser(AnswerParser):
         return None
 
     # ------------------------------------------------------------------
-    # True / False / Unknown (ProofWriter)
+    # True / False / Unknown
     # ------------------------------------------------------------------
 
     def _parse_true_false_unknown(

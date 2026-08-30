@@ -4,6 +4,8 @@ Buffer-of-Thought workflow.
 
 from __future__ import annotations
 
+import re
+
 from ..base import PromptStrategy
 from ..template_loader import load_template
 from ...answer_types import answer_type_for_dataset
@@ -27,6 +29,50 @@ from .prompts import (
     INSTANTIATION_PROMPT,
 )
 import time
+
+
+# Matches the "Generalized restatement:" line requested by
+# DISTILLATION_PROMPT. Accepts a couple of label variants in case the
+# model doesn't reproduce the exact wording, case-insensitive.
+_RESTATEMENT_LABEL_PATTERN = re.compile(
+    r"(?:generalized|general|abstracted)\s+restatement\s*:\s*(.+?)\s*$",
+    flags=re.IGNORECASE | re.MULTILINE | re.DOTALL,
+)
+
+
+def _extract_retrieval_query(
+    distillation_text: str,
+) -> tuple[str, bool]:
+    """
+    Extract the "Generalized restatement" section from a distillation
+    response for use as the retrieval query, instead of embedding the
+    full multi-section distillation text.
+
+    Buffer template descriptions are short, single-register summaries
+    (~12-54 words, avg 31, "Applies to problems that ..."). Embedding
+    the full distillation output against these -- which covers three
+    sections (variables, constraints, AND a restatement) and commonly
+    runs 100+ words -- compares texts at very different lengths and
+    registers, which systematically suppresses sentence-embedding
+    cosine similarity regardless of genuine topical relatedness. This
+    was the primary cause of retrieval never clearing the similarity
+    threshold: observed similarities of 0.045-0.254 against a 0.7
+    threshold, uniformly low across unrelated queries -- the
+    signature of a representation mismatch, not genuine dissimilarity.
+
+    Returns (query_text, label_found). Falls back to the full
+    distillation text if the model didn't follow the requested
+    labeled format, so retrieval never receives an empty query --
+    label_found lets the caller record whether the clean extraction
+    actually happened, for diagnosing the fix itself.
+    """
+
+    match = _RESTATEMENT_LABEL_PATTERN.search(distillation_text)
+
+    if match:
+        return match.group(1).strip(), True
+
+    return distillation_text.strip(), False
 
 
 def _sum_required(
@@ -95,14 +141,18 @@ class BufferOfThoughtWorkflow:
         self,
         distillation: DistillationResult,
         original_question: str,
-    ) -> RetrievalResult:
+    ) -> tuple[RetrievalResult, str, bool]:
+
+        retrieval_query, restatement_found = (
+            _extract_retrieval_query(distillation.text)
+        )
 
         retrieval_start = (
             time.perf_counter()
         )
 
         retrieved = self.retriever.retrieve(
-            distillation.text,
+            retrieval_query,
             secondary_query=original_question,
         )
 
@@ -117,22 +167,30 @@ class BufferOfThoughtWorkflow:
 
         if not retrieved:
 
-            return RetrievalResult(
-                template=None,
-                similarity=None,
-                query_embedding_latency=(
-                    retrieval_latency
+            return (
+                RetrievalResult(
+                    template=None,
+                    similarity=None,
+                    query_embedding_latency=(
+                        retrieval_latency
+                    ),
                 ),
+                retrieval_query,
+                restatement_found,
             )
 
         template, similarity = retrieved[0]
 
-        return RetrievalResult(
-            template=template,
-            similarity=similarity,
-            query_embedding_latency=(
-                retrieval_latency
+        return (
+            RetrievalResult(
+                template=template,
+                similarity=similarity,
+                query_embedding_latency=(
+                    retrieval_latency
+                ),
             ),
+            retrieval_query,
+            restatement_found,
         )
 
     def _instantiate(
@@ -208,9 +266,11 @@ class BufferOfThoughtWorkflow:
             question,
         )
 
-        retrieval = self._retrieve(
-            distillation,
-            question.question,
+        retrieval, retrieval_query, restatement_found = (
+            self._retrieve(
+                distillation,
+                question.question,
+            )
         )
 
         if retrieval.template is None:
@@ -256,7 +316,7 @@ class BufferOfThoughtWorkflow:
         final_latency = result.latency
 
         retrieval_latency = (retrieval.query_embedding_latency or 0.0)
-        
+
         # Aggregate TRUE compute cost across every stage that
         # actually ran. Reporting only the final stage's cost (the
         # previous behavior) undercounts BoT's real compute cost by
@@ -334,6 +394,16 @@ class BufferOfThoughtWorkflow:
 
         result.metadata["bot_instantiation"] = (
             instantiated.text
+        )
+
+        # Diagnostic fields for the retrieval fix specifically: what
+        # text was actually embedded as the query, and whether the
+        # model followed the requested labeled distillation format.
+        # Needed to verify the fix is doing what it's supposed to
+        # once real similarity scores can be observed again.
+        result.metadata["bot_retrieval_query"] = retrieval_query
+        result.metadata["bot_restatement_label_found"] = (
+            restatement_found
         )
 
         result.metadata["embedding_backend"] = (
@@ -423,7 +493,5 @@ class BufferOfThoughtWorkflow:
         result.metadata["bot_total_per_example_latency_seconds"] = total_per_example_latency
 
         result.metadata["bot_inference_latency_seconds"] = total_per_example_latency
-
-        #result.metadata["bot_used_general_fallback"] = (retrieval.selection_mode== "general_fallback")
 
         return result

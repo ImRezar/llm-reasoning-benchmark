@@ -38,6 +38,114 @@ class ExperimentRunner:
         self.questions = questions
         self.inference_runner = inference_runner
 
+    @staticmethod
+    def _aggregate_bot_stage_costs(
+        examples: list[ExperimentExample],
+    ) -> dict[str, dict[str, float]]:
+        """
+        Aggregate numeric stage-cost fields across all evaluated
+        examples.
+
+        Expected per-example structure:
+
+            {
+                "distillation": {
+                    "input_tokens": ...,
+                    "output_tokens": ...,
+                    "latency_seconds": ...,
+                    ...
+                },
+                "retrieval": {...},
+                "instantiation": {...},
+                "final_reasoning": {...},
+            }
+
+        Only numeric scalar fields are aggregated. Boolean and
+        non-numeric descriptive fields are intentionally excluded from
+        experiment-level arithmetic.
+        """
+
+        totals: dict[str, dict[str, float]] = {}
+
+        for example in examples:
+
+            metadata = (
+                example.generation.metadata
+                or {}
+            )
+
+            stage_costs = metadata.get(
+                "bot_stage_costs"
+            )
+
+            if not isinstance(
+                stage_costs,
+                dict,
+            ):
+                continue
+
+            for stage_name, stage_values in (
+                stage_costs.items()
+            ):
+
+                if not isinstance(
+                    stage_values,
+                    dict,
+                ):
+                    continue
+
+                stage_totals = totals.setdefault(
+                    str(stage_name),
+                    {},
+                )
+
+                for field_name, value in (
+                    stage_values.items()
+                ):
+
+                    if isinstance(
+                        value,
+                        bool,
+                    ):
+                        continue
+
+                    if isinstance(
+                        value,
+                        (int, float),
+                    ):
+                        stage_totals[
+                            str(field_name)
+                        ] = (
+                            stage_totals.get(
+                                str(field_name),
+                                0.0,
+                            )
+                            + float(value)
+                        )
+
+        return totals
+
+    @staticmethod
+    def _average_bot_stage_costs(
+        stage_totals: dict[str, dict[str, float]],
+        num_examples: int,
+    ) -> dict[str, dict[str, float]]:
+        """
+        Compute experiment-level per-example averages for numeric
+        stage-cost fields.
+        """
+
+        if num_examples <= 0:
+            return {}
+
+        return {
+            stage_name: {
+                field_name: value / num_examples
+                for field_name, value in stage_values.items()
+            }
+            for stage_name, stage_values in stage_totals.items()
+        }
+
     def run(
         self,
         questions: list[Question] | None = None,
@@ -80,11 +188,6 @@ class ExperimentRunner:
 
         first_question = questions[0]
 
-        # Some datasets (ReClor, LogiQA2) select questions from
-        # multiple source splits combined -- recording only
-        # first_question.split would misrepresent what was actually
-        # evaluated in the saved experiment/evaluation output. Record
-        # every distinct split present instead.
         unique_splits = sorted(
             {
                 question.split
@@ -114,7 +217,10 @@ class ExperimentRunner:
             ),
         )
 
-        if hasattr(self, "metadata"):
+        if hasattr(
+            self,
+            "metadata",
+        ):
             result.metadata.update(
                 self.metadata
             )
@@ -122,12 +228,7 @@ class ExperimentRunner:
         # ----------------------------------------------------------
         # One-time BoT initialization cost
         # ----------------------------------------------------------
-        #
-        # These values are deliberately kept separate from the
-        # per-example inference cost. The embedding backend and the
-        # retriever are initialized once for the experiment, not once
-        # for every question.
-        #
+
         if (
             result.inference_strategy
             == "buffer_of_thought"
@@ -161,6 +262,37 @@ class ExperimentRunner:
                 None,
             )
 
+            embedding_init = (
+                result.metadata.get(
+                    "embedding_initialization_latency_seconds"
+                )
+            )
+
+            retriever_init = (
+                result.metadata.get(
+                    "retriever_initialization_latency_seconds"
+                )
+            )
+
+            if (
+                isinstance(
+                    embedding_init,
+                    (int, float),
+                )
+                and isinstance(
+                    retriever_init,
+                    (int, float),
+                )
+            ):
+                # Canonical one-time initialization cost is the total
+                # initialization overhead, not merely retriever setup.
+                result.metadata[
+                    "bot_one_time_initialization_latency_seconds"
+                ] = (
+                    float(embedding_init)
+                    + float(retriever_init)
+                )
+
         execution_started_at = (
             datetime.now(
                 timezone.utc
@@ -169,10 +301,16 @@ class ExperimentRunner:
 
         start = time.perf_counter()
 
+        # ----------------------------------------------------------
+        # Main experiment loop
+        # ----------------------------------------------------------
+
         for question in questions:
 
-            generation = self.inference_runner.run(
-                question,
+            generation = (
+                self.inference_runner.run(
+                    question,
+                )
             )
 
             result.add(
@@ -182,24 +320,13 @@ class ExperimentRunner:
                 )
             )
 
+            # Advance exactly once per evaluated example.
             progress.advance()
+
         # ----------------------------------------------------------
-        # BoT experiment-level compute statistics
+        # BoT experiment-level statistics
         # ----------------------------------------------------------
-        #
-        # Each GenerationResult contains accounting for ONE example:
-        #
-        #   bot_llm_call_count
-        #   bot_total_llm_input_tokens
-        #   bot_total_llm_output_tokens
-        #   bot_total_llm_latency_seconds
-        #   bot_retrieval_latency_seconds
-        #
-        # These values must be summed across ALL examples.
-        #
-        # The one-time initialization costs above are intentionally
-        # excluded from these totals.
-        #
+
         if (
             result.inference_strategy
             == "buffer_of_thought"
@@ -210,7 +337,11 @@ class ExperimentRunner:
             total_llm_output_tokens = 0
             total_llm_latency = 0.0
             total_retrieval_latency = 0.0
-            total_per_example_latency = 0.0
+            total_inference_latency = 0.0
+
+            fallback_count = 0
+            specific_retrieval_count = 0
+            no_template_count = 0
 
             for example in result.examples:
 
@@ -259,17 +390,38 @@ class ExperimentRunner:
                     or 0.0
                 )
 
-                # generation.latency is the complete BoT
-                # per-example inference latency:
-                #
-                #     LLM latency + retrieval latency
-                #
-                # It excludes the one-time initialization
-                # latency captured above.
-                total_per_example_latency += float(
+                total_inference_latency += float(
                     example.generation.latency
                     or 0.0
                 )
+
+                fallback = metadata.get(
+                    "bot_used_general_fallback"
+                )
+
+                if fallback is True:
+                    fallback_count += 1
+
+                elif fallback is False:
+                    specific_retrieval_count += 1
+
+                else:
+                    no_template_count += 1
+
+            total_examples = len(
+                result.examples
+            )
+
+            average_inference_latency = (
+                total_inference_latency
+                / total_examples
+                if total_examples
+                else None
+            )
+
+            # ------------------------------------------------------
+            # Canonical experiment-level BoT statistics
+            # ------------------------------------------------------
 
             result.metadata[
                 "bot_llm_call_count"
@@ -288,54 +440,36 @@ class ExperimentRunner:
             ] = total_llm_latency
 
             result.metadata[
-                "bot_retrieval_latency_seconds"
+                "bot_total_retrieval_latency_seconds"
             ] = total_retrieval_latency
 
             result.metadata[
+                "bot_total_inference_latency_seconds"
+            ] = total_inference_latency
+
+            result.metadata[
+                "bot_average_inference_latency_seconds"
+            ] = average_inference_latency
+
+            # ------------------------------------------------------
+            # Backward-compatible aliases
+            # ------------------------------------------------------
+
+            result.metadata[
                 "bot_total_per_example_latency_seconds"
-            ] = total_per_example_latency
+            ] = total_inference_latency
 
             result.metadata[
                 "bot_inference_latency_seconds"
-            ] = total_per_example_latency
+            ] = total_inference_latency
 
-        # ----------------------------------------------------------
-        # BoT experiment-level retrieval statistics
-        # ----------------------------------------------------------
+            result.metadata[
+                "bot_retrieval_latency_seconds"
+            ] = total_retrieval_latency
 
-        if (
-            result.inference_strategy
-            == "buffer_of_thought"
-        ):
-
-            fallback_count = 0
-            specific_retrieval_count = 0
-            no_template_count = 0
-
-            for example in result.examples:
-
-                metadata = (
-                    example.generation.metadata
-                    or {}
-                )
-
-                fallback = metadata.get(
-                    "bot_used_general_fallback"
-                )
-
-                if fallback is True:
-                    fallback_count += 1
-                    continue
-
-                if fallback is False:
-                    specific_retrieval_count += 1
-                    continue
-
-                no_template_count += 1
-
-            total_examples = len(
-                result.examples
-            )
+            # ------------------------------------------------------
+            # Retrieval/fallback statistics
+            # ------------------------------------------------------
 
             result.metadata[
                 "bot_general_fallback_count"
@@ -366,10 +500,28 @@ class ExperimentRunner:
                 else None
             )
 
-        # Progress describes the complete benchmark. Advance once
-        # after each example has been processed, rather than only
-        # inside a BoT-specific metadata block.
-        progress.advance()
+            # ------------------------------------------------------
+            # Stage-level BoT accounting
+            # ------------------------------------------------------
+
+            stage_totals = (
+                self._aggregate_bot_stage_costs(
+                    result.examples
+                )
+            )
+
+            result.metadata[
+                "bot_stage_costs"
+            ] = stage_totals
+
+            result.metadata[
+                "bot_average_stage_costs"
+            ] = (
+                self._average_bot_stage_costs(
+                    stage_totals,
+                    total_examples,
+                )
+            )
 
         end = time.perf_counter()
 
@@ -395,9 +547,9 @@ class ExperimentRunner:
             "execution_timestamp"
         ] = execution_started_at
 
-        result.metadata["examples"] = (
-            progress.total
-        )
+        result.metadata[
+            "examples"
+        ] = progress.total
 
         log_path = (
             ReproducibilityLogger().log(
