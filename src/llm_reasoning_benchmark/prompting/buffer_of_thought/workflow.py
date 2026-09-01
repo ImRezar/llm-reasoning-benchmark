@@ -40,20 +40,19 @@ BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
 # Matches the "Generalized restatement:" line requested by
 # DISTILLATION_PROMPT. Accepts a couple of label variants in case the
 # model doesn't reproduce the exact wording, case-insensitive.
-_RESTATEMENT_LABEL_PATTERN = re.compile(
-    r"^\s*(?:[#*_\-]+\s*)?"
-    r"(?:generalized|abstracted|general)\s+restatement"
-    r"\s*:\s*(?P<inline>.*)\s*$",
+_RESTATEMENT_HEADING_PATTERN = re.compile(
+    r"^\s*(?:\*\*|__)?"
+    r"(?:generalized|general|abstracted)\s+restatement"
+    r"\s*:?\s*"
+    r"(?:\*\*|__)?\s*$",
     flags=re.IGNORECASE,
 )
 
-_SECTION_HEADER_PATTERN = re.compile(
-    r"^\s*(?:#{1,6}\s+)?"
-    r"(?:core\s+variables?|variables?|parameters?|objective|constraints?|"
-    r"abstracted\s+restatement|generalized\s+restatement|restatement|"
-    r"retrieved\s+thought\s+template|solution\s+strategy|step\s*\d+|"
-    r"the\s+final\s+answer|final\s+answer|the\s+answer)"
-    r"\s*:?.*$",
+_SECTION_HEADING_PATTERN = re.compile(
+    r"^\s*(?:\*\*|__)?"
+    r"[A-Za-z][^\n:]{0,100}"
+    r":"
+    r"\s*(?:\*\*|__)?\s*$",
     flags=re.IGNORECASE,
 )
 
@@ -61,27 +60,45 @@ _SECTION_HEADER_PATTERN = re.compile(
 def _extract_retrieval_query(
     distillation_text: str,
 ) -> tuple[str, bool]:
+    """
+    Extract only the content of the Generalized Restatement section.
+
+    Returns:
+        (query_text, label_found)
+
+    The query must never be Markdown formatting tokens such as "**".
+    If the labeled section cannot be extracted safely, the complete
+    distillation text is used as the fallback retrieval query.
+    """
+
     lines = distillation_text.splitlines()
 
     for index, line in enumerate(lines):
-        match = _RESTATEMENT_LABEL_PATTERN.match(line)
-        if not match:
+        if not _RESTATEMENT_HEADING_PATTERN.match(line):
             continue
 
-        parts: list[str] = []
-        inline = match.group("inline").strip()
-        if inline:
-            parts.append(inline)
+        section_lines: list[str] = []
 
-        for following in lines[index + 1 :]:
-            stripped = following.strip()
+        for following_line in lines[index + 1:]:
+            stripped = following_line.strip()
+
             if not stripped:
-                break
-            if _SECTION_HEADER_PATTERN.match(stripped):
-                break
-            parts.append(stripped)
+                if section_lines:
+                    section_lines.append("")
+                continue
 
-        query = " ".join(parts).strip()
+            if _SECTION_HEADING_PATTERN.match(following_line):
+                break
+
+            section_lines.append(stripped)
+
+        query = "\n".join(section_lines).strip()
+
+        # Remove any accidental outer Markdown emphasis left around
+        # the extracted section, but never reduce a real query to
+        # formatting-only text.
+        query = query.strip("*_ ").strip()
+
         if query:
             return query, True
 
@@ -163,6 +180,7 @@ class BufferOfThoughtWorkflow:
         self,
         distillation: DistillationResult,
         original_question: str,
+        dataset: str,
     ) -> tuple[RetrievalResult, str, bool]:
 
         retrieval_query, restatement_found = (
@@ -174,6 +192,7 @@ class BufferOfThoughtWorkflow:
         retrieved = self.retriever.retrieve(
             retrieval_query,
             secondary_query=original_question,
+            dataset= dataset,
         )
 
         retrieval_latency = time.perf_counter() - retrieval_start
@@ -283,8 +302,9 @@ class BufferOfThoughtWorkflow:
             self._retrieve(
                 distillation,
                 question.question,
+                question.dataset,
             )
-        )
+)
 
         if retrieval.template is None:
             raise RuntimeError(

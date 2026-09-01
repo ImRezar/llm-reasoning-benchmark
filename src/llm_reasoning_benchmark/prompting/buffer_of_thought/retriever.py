@@ -109,7 +109,23 @@ class TemplateRetriever:
         self,
         distilled_problem: str,
         secondary_query: str | None = None,
-    ) -> list[tuple[ThoughtTemplate, float]]:
+        dataset: str | None = None,
+    ) -> list[tuple[ThoughtTemplate, float | None]]:
+
+        GENERAL_FALLBACK_CATEGORY_BY_DATASET = {
+            "gsm8k": "general_fallback.programming_based",
+            "math": "general_fallback.programming_based",
+            "gsm_plus": "general_fallback.programming_based",
+            "proofwriter": "general_fallback.programming_based",
+
+            "commonsenseqa": "general_fallback.prompt_based",
+            "strategyqa": "general_fallback.prompt_based",
+            "csqa2": "general_fallback.prompt_based",
+
+            "reclor": "general_fallback.procedure_based",
+            "logicqa2": "general_fallback.procedure_based",
+        }
+        
         if not self.templates:
             self.last_retrieval_mode = None
             self.last_retrieval_query_source = None
@@ -154,23 +170,47 @@ class TemplateRetriever:
         # Preserve the existing fallback policy: once no specific template
         # clears the threshold, select the best general template by semantic
         # similarity. The primary distilled query remains the fallback query.
-        general_scored = [
-            (
-                template,
-                cosine_similarity(query_embedding, embedding),
+        dataset_key = (
+            (dataset or "").strip().lower()
+        )
+
+        fallback_category = (
+            GENERAL_FALLBACK_CATEGORY_BY_DATASET.get(
+                dataset_key
             )
-            for template, embedding in zip(
-                self.general_templates,
-                self.general_embeddings,
+        )
+
+        if fallback_category is None:
+            raise ValueError(
+                f"No BoT general-fallback mapping exists for "
+                f"dataset {dataset!r}."
             )
+
+        matching_fallbacks = [
+            template
+            for template in self.general_templates
+            if template.category == fallback_category
         ]
-        general_scored.sort(key=lambda item: item[1], reverse=True)
+
+        if not matching_fallbacks:
+            raise RuntimeError(
+                f"BoT buffer does not contain the required fallback "
+                f"template {fallback_category!r} for dataset "
+                f"{dataset_key!r}."
+            )
+
+        if len(matching_fallbacks) > 1:
+            raise RuntimeError(
+                f"BoT buffer contains multiple general fallback templates "
+                f"for category {fallback_category!r}. "
+                f"Expected exactly one."
+            )
 
         self.last_retrieval_mode = "general_fallback"
-        self.last_retrieval_query_source = "distilled_restatement"
 
-        elapsed = time.perf_counter() - retrieval_start
-        self.last_query_embedding_latency_seconds = elapsed
-        self.total_query_embedding_latency_seconds += elapsed
-
-        return general_scored[: self.top_k]
+        return [
+            (
+                matching_fallbacks[0],
+                None,
+            )
+        ]
