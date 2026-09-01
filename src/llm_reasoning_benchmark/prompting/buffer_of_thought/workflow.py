@@ -5,6 +5,8 @@ Buffer-of-Thought workflow.
 from __future__ import annotations
 
 import re
+import time
+from dataclasses import replace
 
 from ..base import PromptStrategy
 from ..template_loader import load_template
@@ -28,49 +30,62 @@ from .prompts import (
     DISTILLATION_PROMPT,
     INSTANTIATION_PROMPT,
 )
-import time
 
+# The user-facing max_new_tokens experiment parameter is reserved for the
+# final reasoning stage. Auxiliary BoT stages receive a fixed internal cap so
+# a 512-token experimental reasoning budget does not truncate distillation or
+# template instantiation before the final reasoning stage begins.
+BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
 
 # Matches the "Generalized restatement:" line requested by
 # DISTILLATION_PROMPT. Accepts a couple of label variants in case the
 # model doesn't reproduce the exact wording, case-insensitive.
 _RESTATEMENT_LABEL_PATTERN = re.compile(
-    r"(?:generalized|general|abstracted)\s+restatement\s*:\s*(.+?)\s*$",
-    flags=re.IGNORECASE | re.MULTILINE | re.DOTALL,
+    r"^\s*(?:[#*_\-]+\s*)?"
+    r"(?:generalized|abstracted|general)\s+restatement"
+    r"\s*:\s*(?P<inline>.*)\s*$",
+    flags=re.IGNORECASE,
+)
+
+_SECTION_HEADER_PATTERN = re.compile(
+    r"^\s*(?:#{1,6}\s+)?"
+    r"(?:core\s+variables?|variables?|parameters?|objective|constraints?|"
+    r"abstracted\s+restatement|generalized\s+restatement|restatement|"
+    r"retrieved\s+thought\s+template|solution\s+strategy|step\s*\d+|"
+    r"the\s+final\s+answer|final\s+answer|the\s+answer)"
+    r"\s*:?.*$",
+    flags=re.IGNORECASE,
 )
 
 
 def _extract_retrieval_query(
     distillation_text: str,
 ) -> tuple[str, bool]:
-    """
-    Extract the "Generalized restatement" section from a distillation
-    response for use as the retrieval query, instead of embedding the
-    full multi-section distillation text.
+    lines = distillation_text.splitlines()
 
-    Buffer template descriptions are short, single-register summaries
-    (~12-54 words, avg 31, "Applies to problems that ..."). Embedding
-    the full distillation output against these -- which covers three
-    sections (variables, constraints, AND a restatement) and commonly
-    runs 100+ words -- compares texts at very different lengths and
-    registers, which systematically suppresses sentence-embedding
-    cosine similarity regardless of genuine topical relatedness. This
-    was the primary cause of retrieval never clearing the similarity
-    threshold: observed similarities of 0.045-0.254 against a 0.7
-    threshold, uniformly low across unrelated queries -- the
-    signature of a representation mismatch, not genuine dissimilarity.
+    for index, line in enumerate(lines):
+        match = _RESTATEMENT_LABEL_PATTERN.match(line)
+        if not match:
+            continue
 
-    Returns (query_text, label_found). Falls back to the full
-    distillation text if the model didn't follow the requested
-    labeled format, so retrieval never receives an empty query --
-    label_found lets the caller record whether the clean extraction
-    actually happened, for diagnosing the fix itself.
-    """
+        parts: list[str] = []
+        inline = match.group("inline").strip()
+        if inline:
+            parts.append(inline)
 
-    match = _RESTATEMENT_LABEL_PATTERN.search(distillation_text)
+        for following in lines[index + 1 :]:
+            stripped = following.strip()
+            if not stripped:
+                break
+            if _SECTION_HEADER_PATTERN.match(stripped):
+                break
+            parts.append(stripped)
 
-    if match:
-        return match.group(1).strip(), True
+        query = " ".join(parts).strip()
+        if query:
+            return query, True
+
+        return distillation_text.strip(), True
 
     return distillation_text.strip(), False
 
@@ -87,13 +102,9 @@ def _sum_required(
     treated as an error rather than silently converted to zero.
     """
 
-    if any(
-        value is None
-        for value in values
-    ):
+    if any(value is None for value in values):
         raise RuntimeError(
-            f"BoT {stage_name} accounting is incomplete: "
-            f"{values!r}"
+            f"BoT {stage_name} accounting is incomplete: {values!r}"
         )
 
     return sum(values)
@@ -115,6 +126,17 @@ class BufferOfThoughtWorkflow:
         self.config = config
         self.retriever = retriever
 
+    def _auxiliary_config(self) -> GenerationConfig:
+        """
+        Keep the experiment's max_new_tokens semantics attached only to the
+        final reasoning stage. Distillation/instantiation use a fixed internal
+        ceiling to avoid premature truncation of auxiliary stages.
+        """
+        return replace(
+            self.config,
+            max_new_tokens=BOT_AUXILIARY_MAX_NEW_TOKENS,
+        )
+
     def _distill(
         self,
         question: Question,
@@ -126,8 +148,8 @@ class BufferOfThoughtWorkflow:
         )
 
         result = self.model.generate(
-            prompt,
-            self.config,
+            prompt, 
+            self._auxiliary_config(),
         )
 
         return DistillationResult(
@@ -147,23 +169,14 @@ class BufferOfThoughtWorkflow:
             _extract_retrieval_query(distillation.text)
         )
 
-        retrieval_start = (
-            time.perf_counter()
-        )
+        retrieval_start = time.perf_counter()
 
         retrieved = self.retriever.retrieve(
             retrieval_query,
             secondary_query=original_question,
         )
 
-        retrieval_end = (
-            time.perf_counter()
-        )
-
-        retrieval_latency = (
-            retrieval_end
-            - retrieval_start
-        )
+        retrieval_latency = time.perf_counter() - retrieval_start
 
         if not retrieved:
 
@@ -229,7 +242,7 @@ class BufferOfThoughtWorkflow:
 
         result = self.model.generate(
             prompt,
-            self.config,
+            self._auxiliary_config(),
         )
 
         return InstantiationResult(
@@ -368,6 +381,18 @@ class BufferOfThoughtWorkflow:
         # without passing metadata=, so it may be None rather than {}.
         result.metadata = result.metadata or {}
 
+        template = retrieval.template
+        retrieval_mode = getattr(
+            self.retriever,
+            "last_retrieval_mode",
+            None,
+        )
+        retrieval_query_source = getattr(
+            self.retriever,
+            "last_retrieval_query_source",
+            None,
+        )
+
         # Temporary BoT metadata.
         # These attributes will later be moved into
         # experiment serialization.
@@ -380,17 +405,14 @@ class BufferOfThoughtWorkflow:
             retrieval.similarity
         )
 
-        result.metadata["bot_template"] = (
-            None
-            if retrieval.template is None
-            else retrieval.template.template
-        )
+        template = retrieval.template
 
-        result.metadata["bot_used_general_fallback"] = (
-            None
-            if retrieval.template is None
-            else retrieval.template.is_general
-        )
+        result.metadata["bot_template"] = template.template
+        result.metadata["bot_template_category"] = template.category
+        result.metadata["bot_template_is_general"] = template.is_general
+        result.metadata["bot_used_general_fallback"] = template.is_general
+        result.metadata["bot_retrieval_mode"] = retrieval_mode
+        result.metadata["bot_retrieval_query_source"] = retrieval_query_source
 
         result.metadata["bot_instantiation"] = (
             instantiated.text
@@ -402,9 +424,7 @@ class BufferOfThoughtWorkflow:
         # Needed to verify the fix is doing what it's supposed to
         # once real similarity scores can be observed again.
         result.metadata["bot_retrieval_query"] = retrieval_query
-        result.metadata["bot_restatement_label_found"] = (
-            restatement_found
-        )
+        result.metadata["bot_restatement_label_found"] = restatement_found
 
         result.metadata["embedding_backend"] = (
             self._embedding_backend_metadata()
@@ -421,6 +441,9 @@ class BufferOfThoughtWorkflow:
         result.metadata["buffer_size"] = (
             len(self.retriever.templates)
         )
+
+        result.metadata["bot_auxiliary_max_new_tokens"] = BOT_AUXILIARY_MAX_NEW_TOKENS
+        result.metadata["bot_final_reasoning_max_new_tokens"] = self.config.max_new_tokens
 
         # Per-stage cost breakdown, for auditing/debugging the
         # aggregation above independently of the summed totals.

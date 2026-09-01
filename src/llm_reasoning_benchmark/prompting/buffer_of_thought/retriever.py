@@ -45,6 +45,8 @@ class TemplateRetriever:
         self.last_query_embedding_latency_seconds = 0.0
         self.total_query_embedding_latency_seconds = 0.0
         self.query_embedding_calls = 0
+        self.last_retrieval_mode: str | None = None
+        self.last_retrieval_query_source: str | None = None
 
         self.specific_templates = [
             template
@@ -83,126 +85,75 @@ class TemplateRetriever:
         )
 #       self.initialization_latency_seconds = (time.perf_counter() - initialization_start)
 
-        initialization_end = (time.perf_counter())
+        initialization_end = time.perf_counter()
 
         self.initialization_latency_seconds = (initialization_end - initialization_start)
+
+    def _score_specific(
+        self,
+        query_embedding,
+    ) -> list[tuple[ThoughtTemplate, float]]:
+        scored = []
+        for template, embedding in zip(
+            self.specific_templates,
+            self.specific_embeddings,
+        ):
+            score = cosine_similarity(query_embedding, embedding)
+            if score >= self.similarity_threshold:
+                scored.append((template, score))
+
+        scored.sort(key=lambda item: item[1], reverse=True)
+        return scored[: self.top_k]
 
     def retrieve(
         self,
         distilled_problem: str,
         secondary_query: str | None = None,
     ) -> list[tuple[ThoughtTemplate, float]]:
-
         if not self.templates:
+            self.last_retrieval_mode = None
+            self.last_retrieval_query_source = None
             return []
 
-        query_start = (
-            time.perf_counter()
-        )
+        retrieval_start = time.perf_counter()
 
-        query_embedding = (
-            self.embedding_backend.encode(
-                [distilled_problem]
-            )[0]
-        )
-
-        query_latency = (
-            time.perf_counter()
-            - query_start
-        )
-
-        self.last_query_embedding_latency_seconds = (
-            query_latency
-        )
-
-        self.total_query_embedding_latency_seconds += (
-            query_latency
-        )
-
+        query_embedding = self.embedding_backend.encode([distilled_problem])[0]
         self.query_embedding_calls += 1
 
-        scored = []
+        distilled_scored = self._score_specific(query_embedding)
 
-        for template, embedding in zip(
-            self.specific_templates,
-            self.specific_embeddings,
-        ):
+        if distilled_scored:
+            self.last_retrieval_mode = "specific"
+            self.last_retrieval_query_source = "distilled_restatement"
+            elapsed = time.perf_counter() - retrieval_start
+            self.last_query_embedding_latency_seconds = elapsed
+            self.total_query_embedding_latency_seconds += elapsed
+            return distilled_scored
 
-            score = cosine_similarity(
-                query_embedding,
-                embedding,
-            )
-
-            if score >= self.similarity_threshold:
-
-                scored.append(
-                    (
-                        template,
-                        score,
-                    )
-                )
-
-        scored.sort(
-            key=lambda item: item[1],
-            reverse=True,
-        )
-
-        if scored:
-
-            self.last_retrieval_mode = ("specific")
-            
-            return scored[: self.top_k]
-
-        # If the distilled representation is too abstract to match a
-# task-specific template, make one additional pass using the
-# original problem text. This preserves the existing threshold
-# and general-template fallback policy while reducing false
-# "novel task" decisions caused by weak distillation.
-        if secondary_query:
-
-            secondary_embedding = (
-                self.embedding_backend.encode(
-                    [secondary_query]
-                )[0]
-            )
-
-            secondary_scored = []
-
-            for template, embedding in zip(
-                self.specific_templates,
-                self.specific_embeddings,
-            ):
-
-                score = cosine_similarity(
-                    secondary_embedding,
-                    embedding,
-                )
-
-                if score >= self.similarity_threshold:
-                    secondary_scored.append(
-                        (
-                            template,
-                            score,
-                        )
-                    )
-
-            secondary_scored.sort(
-                key=lambda item: item[1],
-                reverse=True,
-            )
+        if secondary_query and secondary_query.strip():
+            secondary_embedding = self.embedding_backend.encode([secondary_query])[0]
+            self.query_embedding_calls += 1
+            secondary_scored = self._score_specific(secondary_embedding)
 
             if secondary_scored:
-                return secondary_scored[: self.top_k]
+                self.last_retrieval_mode = "specific"
+                self.last_retrieval_query_source = "original_question"
+                elapsed = time.perf_counter() - retrieval_start
+                self.last_query_embedding_latency_seconds = elapsed
+                self.total_query_embedding_latency_seconds += elapsed
+                return secondary_scored
 
-        # Fallback: no task-specific template cleared the threshold,
-        # i.e. this is judged a novel task. The paper always assigns
-        # one of the general templates in this case rather than
-        # proceeding with no template guidance -- so this branch is
-        # NOT threshold-gated; it always returns the best-matching
-        # general template if any exist.
         if not self.general_templates:
+            self.last_retrieval_mode = None
+            self.last_retrieval_query_source = None
+            elapsed = time.perf_counter() - retrieval_start
+            self.last_query_embedding_latency_seconds = elapsed
+            self.total_query_embedding_latency_seconds += elapsed
             return []
 
+        # Preserve the existing fallback policy: once no specific template
+        # clears the threshold, select the best general template by semantic
+        # similarity. The primary distilled query remains the fallback query.
         general_scored = [
             (
                 template,
@@ -213,12 +164,13 @@ class TemplateRetriever:
                 self.general_embeddings,
             )
         ]
+        general_scored.sort(key=lambda item: item[1], reverse=True)
 
-        general_scored.sort(
-            key=lambda item: item[1],
-            reverse=True,
-        )
+        self.last_retrieval_mode = "general_fallback"
+        self.last_retrieval_query_source = "distilled_restatement"
 
-        self.last_retrieval_mode = ("general_fallback")
+        elapsed = time.perf_counter() - retrieval_start
+        self.last_query_embedding_latency_seconds = elapsed
+        self.total_query_embedding_latency_seconds += elapsed
 
         return general_scored[: self.top_k]
