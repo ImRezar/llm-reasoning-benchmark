@@ -10,6 +10,23 @@ from .thought_template import ThoughtTemplate
 
 import time
 
+GENERAL_FALLBACK_CATEGORY_BY_DATASET = {
+    # Mathematical / computational / formally rule-based datasets.
+    "gsm8k": "general_fallback.programming_based",
+    "gsm_plus": "general_fallback.programming_based",
+    "math": "general_fallback.programming_based",
+    "proofwriter": "general_fallback.programming_based",
+
+    # Direct commonsense / general-knowledge datasets.
+    "commonsenseqa": "general_fallback.prompt_based",
+    "strategyqa": "general_fallback.prompt_based",
+    "csqa2": "general_fallback.prompt_based",
+
+    # Structured logical / argumentative reasoning datasets.
+    "reclor": "general_fallback.procedure_based",
+    "logicqa2": "general_fallback.procedure_based",
+}
+
 class TemplateRetriever:
     """
     Retrieve the most similar thought templates.
@@ -112,20 +129,6 @@ class TemplateRetriever:
         dataset: str | None = None,
     ) -> list[tuple[ThoughtTemplate, float | None]]:
 
-        GENERAL_FALLBACK_CATEGORY_BY_DATASET = {
-            "gsm8k": "general_fallback.programming_based",
-            "math": "general_fallback.programming_based",
-            "gsm_plus": "general_fallback.programming_based",
-            "proofwriter": "general_fallback.programming_based",
-
-            "commonsenseqa": "general_fallback.prompt_based",
-            "strategyqa": "general_fallback.prompt_based",
-            "csqa2": "general_fallback.prompt_based",
-
-            "reclor": "general_fallback.procedure_based",
-            "logicqa2": "general_fallback.procedure_based",
-        }
-        
         if not self.templates:
             self.last_retrieval_mode = None
             self.last_retrieval_query_source = None
@@ -133,45 +136,133 @@ class TemplateRetriever:
 
         retrieval_start = time.perf_counter()
 
-        query_embedding = self.embedding_backend.encode([distilled_problem])[0]
+        # ------------------------------------------------------------------
+        # 1. Primary retrieval query: distilled/generalized restatement
+        # ------------------------------------------------------------------
+
+        query_embedding = self.embedding_backend.encode(
+            [distilled_problem]
+        )[0]
+
         self.query_embedding_calls += 1
 
-        distilled_scored = self._score_specific(query_embedding)
+        distilled_scored = self._score_specific(
+            query_embedding
+        )
 
         if distilled_scored:
+
             self.last_retrieval_mode = "specific"
-            self.last_retrieval_query_source = "distilled_restatement"
-            elapsed = time.perf_counter() - retrieval_start
-            self.last_query_embedding_latency_seconds = elapsed
-            self.total_query_embedding_latency_seconds += elapsed
+            self.last_retrieval_query_source = (
+                "distilled_restatement"
+            )
+
+            elapsed = (
+                time.perf_counter()
+                - retrieval_start
+            )
+
+            self.last_query_embedding_latency_seconds = (
+                elapsed
+            )
+
+            self.total_query_embedding_latency_seconds += (
+                elapsed
+            )
+
             return distilled_scored
 
-        if secondary_query and secondary_query.strip():
-            secondary_embedding = self.embedding_backend.encode([secondary_query])[0]
+        # ------------------------------------------------------------------
+        # 2. Secondary retrieval query: original question
+        # ------------------------------------------------------------------
+        #
+        # This is still task-specific retrieval. It is NOT a fallback.
+        #
+        # It exists because the distilled representation may accidentally
+        # remove the semantic information needed to match a task-specific
+        # template.
+        # ------------------------------------------------------------------
+
+        if (
+            secondary_query
+            and secondary_query.strip()
+        ):
+
+            secondary_embedding = (
+                self.embedding_backend.encode(
+                    [secondary_query]
+                )[0]
+            )
+
             self.query_embedding_calls += 1
-            secondary_scored = self._score_specific(secondary_embedding)
+
+            secondary_scored = self._score_specific(
+                secondary_embedding
+            )
 
             if secondary_scored:
+
                 self.last_retrieval_mode = "specific"
-                self.last_retrieval_query_source = "original_question"
-                elapsed = time.perf_counter() - retrieval_start
-                self.last_query_embedding_latency_seconds = elapsed
-                self.total_query_embedding_latency_seconds += elapsed
+                self.last_retrieval_query_source = (
+                    "original_question"
+                )
+
+                elapsed = (
+                    time.perf_counter()
+                    - retrieval_start
+                )
+
+                self.last_query_embedding_latency_seconds = (
+                    elapsed
+                )
+
+                self.total_query_embedding_latency_seconds += (
+                    elapsed
+                )
+
                 return secondary_scored
 
+        # ------------------------------------------------------------------
+        # 3. No task-specific template matched.
+        # ------------------------------------------------------------------
+
         if not self.general_templates:
+
             self.last_retrieval_mode = None
             self.last_retrieval_query_source = None
-            elapsed = time.perf_counter() - retrieval_start
-            self.last_query_embedding_latency_seconds = elapsed
-            self.total_query_embedding_latency_seconds += elapsed
+
+            elapsed = (
+                time.perf_counter()
+                - retrieval_start
+            )
+
+            self.last_query_embedding_latency_seconds = (
+                elapsed
+            )
+
+            self.total_query_embedding_latency_seconds += (
+                elapsed
+            )
+
             return []
 
-        # Preserve the existing fallback policy: once no specific template
-        # clears the threshold, select the best general template by semantic
-        # similarity. The primary distilled query remains the fallback query.
+        # ------------------------------------------------------------------
+        # 4. Deterministic dataset-specific general fallback.
+        # ------------------------------------------------------------------
+        #
+        # IMPORTANT:
+        #
+        # General fallback selection is NOT semantic retrieval.
+        #
+        # Once both task-specific retrieval attempts fail, the dataset
+        # itself determines which of the three general fallback templates
+        # must be used.
+        # ------------------------------------------------------------------
+
         dataset_key = (
-            (dataset or "").strip().lower()
+            (dataset or "")
+            .strip()
+            .lower()
         )
 
         fallback_category = (
@@ -182,8 +273,10 @@ class TemplateRetriever:
 
         if fallback_category is None:
             raise ValueError(
-                f"No BoT general-fallback mapping exists for "
-                f"dataset {dataset!r}."
+                "No BoT general-fallback mapping exists for "
+                f"dataset {dataset!r}. "
+                "Add the dataset explicitly to "
+                "GENERAL_FALLBACK_CATEGORY_BY_DATASET."
             )
 
         matching_fallbacks = [
@@ -192,25 +285,45 @@ class TemplateRetriever:
             if template.category == fallback_category
         ]
 
-        if not matching_fallbacks:
+        # The pipeline is frozen around exactly one canonical fallback
+        # template per fallback category.
+        if len(matching_fallbacks) != 1:
+
             raise RuntimeError(
-                f"BoT buffer does not contain the required fallback "
-                f"template {fallback_category!r} for dataset "
-                f"{dataset_key!r}."
+                "BoT fallback configuration is invalid for dataset "
+                f"{dataset_key!r}: expected exactly one template "
+                f"with category {fallback_category!r}, found "
+                f"{len(matching_fallbacks)}."
             )
 
-        if len(matching_fallbacks) > 1:
-            raise RuntimeError(
-                f"BoT buffer contains multiple general fallback templates "
-                f"for category {fallback_category!r}. "
-                f"Expected exactly one."
-            )
+        fallback_template = matching_fallbacks[0]
 
-        self.last_retrieval_mode = "general_fallback"
+        self.last_retrieval_mode = (
+            "general_fallback"
+        )
 
+        self.last_retrieval_query_source = (
+            "dataset_mapping"
+        )
+
+        elapsed = (
+            time.perf_counter()
+            - retrieval_start
+        )
+
+        self.last_query_embedding_latency_seconds = (
+            elapsed
+        )
+
+        self.total_query_embedding_latency_seconds += (
+            elapsed
+        )
+
+        # No similarity score is reported for deterministic fallback
+        # selection because the template was not selected by similarity.
         return [
             (
-                matching_fallbacks[0],
+                fallback_template,
                 None,
             )
         ]

@@ -37,74 +37,221 @@ from .prompts import (
 # template instantiation before the final reasoning stage begins.
 BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
 
-# Matches the "Generalized restatement:" line requested by
-# DISTILLATION_PROMPT. Accepts a couple of label variants in case the
-# model doesn't reproduce the exact wording, case-insensitive.
-_RESTATEMENT_HEADING_PATTERN = re.compile(
-    r"^\s*(?:\*\*|__)?"
-    r"(?:generalized|general|abstracted)\s+restatement"
-    r"\s*:?\s*"
-    r"(?:\*\*|__)?\s*$",
-    flags=re.IGNORECASE,
-)
+# ---------------------------------------------------------------------------
+# BoT retrieval-query extraction
+# ---------------------------------------------------------------------------
 
-_SECTION_HEADING_PATTERN = re.compile(
-    r"^\s*(?:\*\*|__)?"
-    r"[A-Za-z][^\n:]{0,100}"
-    r":"
-    r"\s*(?:\*\*|__)?\s*$",
-    flags=re.IGNORECASE,
-)
+BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
+
+
+def _normalize_heading(text: str) -> str:
+    """
+    Normalize a possible Markdown/plain-text section heading.
+
+    Examples:
+
+        Generalized Restatement:
+        **Generalized Restatement:**
+        __Generalized Restatement:__
+        ### Generalized Restatement
+        ### **Generalized Restatement:**
+
+    all become:
+
+        generalized restatement
+    """
+
+    value = text.strip()
+
+    # Remove Markdown heading markers.
+    value = re.sub(
+        r"^#{1,6}\s*",
+        "",
+        value,
+    )
+
+    # Remove Markdown emphasis markers surrounding the heading.
+    value = value.strip()
+
+    if value.startswith("**") and value.endswith("**"):
+        value = value[2:-2].strip()
+
+    if value.startswith("__") and value.endswith("__"):
+        value = value[2:-2].strip()
+
+    # Remove remaining leading/trailing emphasis tokens.
+    value = value.strip("*_ \t")
+
+    # A heading normally ends with a colon.
+    value = value.rstrip(":").strip()
+
+    return value.casefold()
+
+
+def _is_section_heading(line: str) -> bool:
+    """
+    Return True when `line` looks like a section heading.
+
+    List items are explicitly excluded because a line such as:
+
+        - Formula: x = y
+
+    is content, not a new section.
+    """
+
+    stripped = line.strip()
+
+    if not stripped:
+        return False
+
+    # Do not interpret bullets as section headings.
+    if stripped.startswith(("-", "*", "•")):
+        return False
+
+    normalized = _normalize_heading(stripped)
+
+    if not normalized:
+        return False
+
+    # Markdown headings are unambiguous.
+    if re.match(
+        r"^#{1,6}\s*",
+        stripped,
+    ):
+        return True
+
+    # Plain/bold "Title:" headings.
+    #
+    # We deliberately reject sentence-like lines containing terminal
+    # punctuation other than the optional heading colon.
+    raw = stripped
+
+    if raw.startswith("**") and raw.endswith("**"):
+        raw = raw[2:-2].strip()
+
+    if raw.startswith("__") and raw.endswith("__"):
+        raw = raw[2:-2].strip()
+
+    raw = raw.rstrip(":").strip()
+
+    if not raw:
+        return False
+
+    if len(raw) > 100:
+        return False
+
+    # Avoid treating ordinary sentences as headings.
+    if any(
+        punctuation in raw
+        for punctuation in (
+            ".",
+            "!",
+            "?",
+        )
+    ):
+        return False
+
+    # A heading should contain at least one alphabetic character.
+    if not re.search(
+        r"[A-Za-z]",
+        raw,
+    ):
+        return False
+
+    # Require an actual colon in the original line unless it was a
+    # Markdown heading.
+    if not stripped.endswith(":") and not (
+        stripped.startswith("#")
+    ):
+        return False
+
+    return True
 
 
 def _extract_retrieval_query(
     distillation_text: str,
 ) -> tuple[str, bool]:
     """
-    Extract only the content of the Generalized Restatement section.
+    Extract the content of the Generalized Restatement section.
 
     Returns:
         (query_text, label_found)
 
-    The query must never be Markdown formatting tokens such as "**".
-    If the labeled section cannot be extracted safely, the complete
-    distillation text is used as the fallback retrieval query.
+    The retrieval query is the generalized-restatement content only,
+    not the complete distillation response.
+
+    Extraction is performed line-by-line instead of relying on a single
+    multiline regex. This makes the parser robust to the Markdown styles
+    commonly produced by the auxiliary LLM:
+
+        Generalized Restatement:
+        **Generalized Restatement:**
+        __Generalized Restatement:__
+        ### Generalized Restatement
+        ### **Generalized Restatement:**
+
+    If the label is found but no usable content follows it, the full
+    distillation text is returned as a diagnostic fallback.
+
+    If the label cannot be found at all, the full distillation text is
+    returned and `label_found=False`.
     """
 
-    lines = distillation_text.splitlines()
+    text = distillation_text.strip()
+
+    if not text:
+        return "", False
+
+    lines = text.splitlines()
 
     for index, line in enumerate(lines):
-        if not _RESTATEMENT_HEADING_PATTERN.match(line):
+
+        if (
+            _normalize_heading(line)
+            != "generalized restatement"
+        ):
             continue
 
         section_lines: list[str] = []
 
         for following_line in lines[index + 1:]:
+
             stripped = following_line.strip()
 
+            # Blank lines inside the section are harmless.
             if not stripped:
                 if section_lines:
                     section_lines.append("")
                 continue
 
-            if _SECTION_HEADING_PATTERN.match(following_line):
+            # Stop at the next real section heading.
+            if _is_section_heading(
+                following_line
+            ):
                 break
 
-            section_lines.append(stripped)
+            section_lines.append(
+                stripped
+            )
 
-        query = "\n".join(section_lines).strip()
+        query = "\n".join(
+            section_lines
+        ).strip()
 
-        # Remove any accidental outer Markdown emphasis left around
-        # the extracted section, but never reduce a real query to
-        # formatting-only text.
-        query = query.strip("*_ ").strip()
+        # Remove accidental Markdown decoration surrounding the
+        # entire extracted section.
+        query = query.strip(
+            "*_ \t"
+        ).strip()
 
         if query:
             return query, True
 
-        return distillation_text.strip(), True
+        # The label existed, but the model supplied no usable section.
+        return text, True
 
-    return distillation_text.strip(), False
+    # No usable heading found.
+    return text, False
 
 
 def _sum_required(
