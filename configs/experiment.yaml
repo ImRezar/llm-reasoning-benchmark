@@ -1,3 +1,0 @@
-# DEPRECATED.
-# The official execution path is now controlled by configs/experiment_matrix.yaml
-# and scripts/run_experiment.py / scripts/run_matrix.py.
