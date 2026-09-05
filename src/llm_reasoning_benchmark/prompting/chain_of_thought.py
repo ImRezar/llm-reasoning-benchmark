@@ -14,4 +14,4 @@ class ChainOfThoughtPrompt(PromptStrategy):
 
     @property
     def name(self) -> str:
-        return "cot"
+        return "chain_of_thought"
