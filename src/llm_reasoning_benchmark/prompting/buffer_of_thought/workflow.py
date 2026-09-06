@@ -478,7 +478,7 @@ class BufferOfThoughtWorkflow:
 
         final_prompt = final_template.format(
             question=question.question,
-            thought_template=instantiated.text,
+            thought_template=retrieval.template.template,
         )
 
         result = self.model.generate(
