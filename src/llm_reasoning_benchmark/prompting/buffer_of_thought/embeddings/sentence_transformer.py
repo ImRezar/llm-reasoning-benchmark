@@ -26,7 +26,7 @@ class SentenceTransformerEmbeddingBackend(
     """
 
     DEFAULT_MODEL_NAME = (
-        "BAAI/bge-large-en-v1.5"
+        "BAAI/bge-base-en-v1.5"
     )
 
     def __init__(
