@@ -41,8 +41,6 @@ BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
 # BoT retrieval-query extraction
 # ---------------------------------------------------------------------------
 
-BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
-
 
 def _normalize_heading(text: str) -> str:
     """
@@ -87,25 +85,37 @@ def _normalize_heading(text: str) -> str:
 
     return value.casefold()
 
+_KNOWN_SECTION_HEADINGS = frozenset(
+    {
+        "key variables and parameters",
+        "objective and constraints",
+        "generalized restatement",
+    }
+)
 
 def _is_section_heading(line: str) -> bool:
     """
-    Return True when `line` looks like a section heading.
+    Return True only when `line` is one of the three known
+    distillation section headings, in any of the Markdown/plain
+    styles _normalize_heading accounts for.
 
-    List items are explicitly excluded because a line such as:
-
-        - Formula: x = y
-
-    is content, not a new section.
+    This is a closed-set check rather than a generic "looks like a
+    heading" heuristic. A generic heuristic (short, colon-terminated,
+    no terminal punctuation) false-positives on ordinary short
+    content the model may legitimately write inside the Generalized
+    Restatement section itself -- a line such as "Modular
+    exponentiation:" is indistinguishable, under a generic heuristic,
+    from a real section heading, and gets misclassified as the start
+    of a new section. That truncates the restatement to nothing and
+    silently falls back to using the full raw distillation text as the
+    retrieval query.
     """
-
     stripped = line.strip()
 
     if not stripped:
         return False
 
-    # Do not interpret bullets as section headings.
-    if stripped.startswith(("-", "*", "•")):
+    if stripped.startswith(("-", "*", "\u2022")):
         return False
 
     normalized = _normalize_heading(stripped)
@@ -113,59 +123,28 @@ def _is_section_heading(line: str) -> bool:
     if not normalized:
         return False
 
-    # Markdown headings are unambiguous.
-    if re.match(
-        r"^#{1,6}\s*",
-        stripped,
-    ):
-        return True
+    return normalized in _KNOWN_SECTION_HEADINGS
 
-    # Plain/bold "Title:" headings.
-    #
-    # We deliberately reject sentence-like lines containing terminal
-    # punctuation other than the optional heading colon.
-    raw = stripped
+def _split_known_heading(line: str) -> tuple[str, str] | None:
+    """
+    If `line` begins with one of the known section headings followed
+    by a colon, return (normalized_heading, rest_of_line) where
+    rest_of_line is whatever text follows the colon on the same line
+    (possibly empty). Returns None if the line does not start with a
+    recognized heading.
+    """
+    stripped = line.strip()
 
-    if raw.startswith("**") and raw.endswith("**"):
-        raw = raw[2:-2].strip()
+    if ":" not in stripped:
+        return None
 
-    if raw.startswith("__") and raw.endswith("__"):
-        raw = raw[2:-2].strip()
+    head, _, rest = stripped.partition(":")
+    normalized = _normalize_heading(head)
 
-    raw = raw.rstrip(":").strip()
+    if normalized in _KNOWN_SECTION_HEADINGS:
+        return normalized, rest.strip()
 
-    if not raw:
-        return False
-
-    if len(raw) > 100:
-        return False
-
-    # Avoid treating ordinary sentences as headings.
-    if any(
-        punctuation in raw
-        for punctuation in (
-            ".",
-            "!",
-            "?",
-        )
-    ):
-        return False
-
-    # A heading should contain at least one alphabetic character.
-    if not re.search(
-        r"[A-Za-z]",
-        raw,
-    ):
-        return False
-
-    # Require an actual colon in the original line unless it was a
-    # Markdown heading.
-    if not stripped.endswith(":") and not (
-        stripped.startswith("#")
-    ):
-        return False
-
-    return True
+    return None
 
 
 def _extract_retrieval_query(
@@ -205,49 +184,41 @@ def _extract_retrieval_query(
     lines = text.splitlines()
 
     for index, line in enumerate(lines):
+        stripped = line.strip()
 
-        if (
-            _normalize_heading(line)
-            != "generalized restatement"
-        ):
-            continue
+        same_line_rest = None
+
+        if _normalize_heading(stripped) == "generalized restatement":
+            start = index + 1
+        else:
+            match = _split_known_heading(stripped)
+            if match and match[0] == "generalized restatement":
+                same_line_rest = match[1]
+                start = index + 1
+            else:
+                continue
 
         section_lines: list[str] = []
 
-        for following_line in lines[index + 1:]:
+        if same_line_rest:
+            section_lines.append(same_line_rest)
 
-            stripped = following_line.strip()
-
-            # Blank lines inside the section are harmless.
-            if not stripped:
+        for following_line in lines[start:]:
+            following_stripped = following_line.strip()
+            if not following_stripped:
                 if section_lines:
                     section_lines.append("")
                 continue
-
-            # Stop at the next real section heading.
-            if _is_section_heading(
-                following_line
-            ):
+            if _is_section_heading(following_line):
                 break
+            section_lines.append(following_stripped)
 
-            section_lines.append(
-                stripped
-            )
-
-        query = "\n".join(
-            section_lines
-        ).strip()
-
-        # Remove accidental Markdown decoration surrounding the
-        # entire extracted section.
-        query = query.strip(
-            "*_ \t"
-        ).strip()
+        query = "\n".join(section_lines).strip()
+        query = query.strip("*_ \t").strip()
 
         if query:
             return query, True
 
-        # The label existed, but the model supplied no usable section.
         return text, True
 
     # No usable heading found.

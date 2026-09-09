@@ -47,7 +47,7 @@ class TemplateRetriever:
         self,
         templates: list[ThoughtTemplate],
         embedding_backend: EmbeddingBackend,
-        similarity_threshold: float = 0.7,
+        similarity_threshold: float = 0.6,
         top_k: int = 1,
     ) -> None:
 

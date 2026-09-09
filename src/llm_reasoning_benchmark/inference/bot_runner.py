@@ -52,7 +52,7 @@ class BufferOfThoughtRunner:
         retriever = TemplateRetriever(
             templates=templates,
             embedding_backend=embedding_backend,
-            similarity_threshold=0.7,
+            similarity_threshold=0.6,
             top_k=1,
         )
 
