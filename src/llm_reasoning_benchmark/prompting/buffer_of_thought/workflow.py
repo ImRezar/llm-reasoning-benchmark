@@ -215,6 +215,7 @@ def _extract_retrieval_query(
 
         query = "\n".join(section_lines).strip()
         query = query.strip("*_ \t").strip()
+        query = _truncate_to_first_sentence(query)
 
         if query:
             return query, True
@@ -224,38 +225,9 @@ def _extract_retrieval_query(
     # No usable heading found.
     return text, False
 
-def _extract_section(text: str, heading: str) -> str | None:
-    """
-    Return the content of the named section (one of the three known
-    distillation headings) from the raw distillation text, using the
-    same heading-matching logic as _extract_retrieval_query. Returns
-    None if that heading isn't found at all.
-    """
-    lines = text.strip().splitlines()
-    for index, line in enumerate(lines):
-        stripped = line.strip()
-        same_line_rest = None
-        if _normalize_heading(stripped) == heading:
-            start = index + 1
-        else:
-            match = _split_known_heading(stripped)
-            if match and match[0] == heading:
-                same_line_rest = match[1]
-                start = index + 1
-            else:
-                continue
-        section_lines = [same_line_rest] if same_line_rest else []
-        for following_line in lines[start:]:
-            s = following_line.strip()
-            if not s:
-                if section_lines:
-                    section_lines.append("")
-                continue
-            if _is_section_heading(following_line):
-                break
-            section_lines.append(s)
-        return "\n".join(section_lines).strip() or None
-    return None
+def _truncate_to_first_sentence(text: str) -> str:
+    match = re.search(r'[.?!]', text)
+    return text[: match.end()].strip() if match else text.strip()
 
 def _sum_required(
     values: list[int | float | None],
@@ -337,21 +309,10 @@ class BufferOfThoughtWorkflow:
             _extract_retrieval_query(distillation.text)
         )
 
-        key_variables = _extract_section(
-            distillation.text,
-            "key variables and parameters",
-        )
-
-        enriched_query = (
-            f"{key_variables}\n{retrieval_query}"
-            if key_variables
-            else retrieval_query
-        )
-
         retrieval_start = time.perf_counter()
 
         retrieved = self.retriever.retrieve(
-            enriched_query,
+            retrieval_query,
             secondary_query=original_question,
             dataset=dataset,
         )
@@ -368,7 +329,7 @@ class BufferOfThoughtWorkflow:
                         retrieval_latency
                     ),
                 ),
-                enriched_query,
+                retrieval_query,
                 restatement_found,
             )
 
@@ -382,7 +343,7 @@ class BufferOfThoughtWorkflow:
                     retrieval_latency
                 ),
             ),
-            enriched_query,
+            retrieval_query,
             restatement_found,
         )
 

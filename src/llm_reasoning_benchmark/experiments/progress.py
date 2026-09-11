@@ -31,12 +31,12 @@ class Progress:
             total=self.total,
             desc="Inference",
             unit="question",
-            ncols=88,
+            ncols=110,
             dynamic_ncols=False,
             leave=True,
             bar_format=(
                 "{desc}: "
-                "{percentage:3.0f}%|{bar:20}| "
+                "{percentage:3.0f}%|{bar:40}| "
                 "{n_fmt}/{total_fmt} "
                 "[{elapsed}<{remaining}, "
                 "{rate_noinv_fmt}, "
