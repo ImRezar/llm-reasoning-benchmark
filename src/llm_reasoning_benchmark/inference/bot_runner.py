@@ -32,9 +32,6 @@ class BufferOfThoughtRunner:
             / "buffer.json"
         )
 
-        print("Looking for buffer at:", buffer_path)
-        print("Exists:", buffer_path.exists())
-
         loader = BufferLoader(buffer_path)
         templates = loader.load()
 
@@ -52,7 +49,7 @@ class BufferOfThoughtRunner:
         retriever = TemplateRetriever(
             templates=templates,
             embedding_backend=embedding_backend,
-            similarity_threshold=0.6,
+            similarity_threshold=0.72,
             top_k=1,
         )
 

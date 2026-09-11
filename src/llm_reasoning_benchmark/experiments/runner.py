@@ -551,6 +551,8 @@ class ExperimentRunner:
             "examples"
         ] = progress.total
 
+        progress.close()
+
         log_path = (
             ReproducibilityLogger().log(
                 result

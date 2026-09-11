@@ -230,7 +230,7 @@
     "category": "commonsense.implicit_multihop"
   },
   {
-    "description": "Identify the correct answer in a multiple-choice commonsense question where it is the opposite, contrasting, or antonymous property/concept relative to a given concept, rather than a similar or associated one.",
+    "description": "In a multiple-choice vocabulary question, select the answer option whose word or phrase means the direct lexical opposite of a given word (for example, choosing 'cold' as the antonym of 'hot', or 'empty' as the antonym of 'full'), based on comparing the dictionary meanings of individual words against each other.",
     "template": "Task Type: Antonym/property-contrast selection.\nApplies When: The question asks for a concept, property, or word that CONTRASTS with or is the OPPOSITE of a given concept, rather than one that is similar to or associated with it.\nSolution Strategy: Explicitly identify the key property or dimension the given concept sits on (e.g. size, temperature, speed, formality), then look for the answer choice that sits at the opposite end of that same dimension, rather than a choice that is merely a different but non-contrasting association.\nTemplate:\n1. Identify the given concept and the specific property or dimension the question is asking about (e.g. size, temperature, emotional valence, speed).\n2. For each answer choice, determine where it would sit on that same dimension relative to the given concept.\n3. Eliminate choices that are merely different from the given concept without being its opposite (e.g. an unrelated concept, or a near-synonym).\n4. Select the choice that most directly and specifically contrasts with the given concept on the identified dimension.\n5. State the selected choice as the final answer.",
     "category": "commonsense.factual_lookup"
   },
@@ -430,7 +430,7 @@
     "category": "math.symbolic_derivation"
   },
   {
-    "description": "Transform a sequence of numbers through a series of arithmetic operations, to determine the number of elements in the sequence.",
+    "description": "Given a specific list of numbers, apply this exact fixed pipeline to it: reverse the order of the list, add a fixed constant to every term, divide every term by a fixed constant, then count how many numbers remain in the resulting list. Applies only when the final answer asked for is a COUNT OF ELEMENTS in a transformed list, not a computed numeric value, a formula result, or a word-problem total.",
     "template": "Task Type: Symbolic sequence transformation.\nApplies When: The problem provides a sequence of numbers and asks for the number of elements in the sequence after a series of arithmetic operations.\nSolution Strategy: Reverse the sequence, add a constant to each number, divide each number by a constant, and count the resulting elements.\nTemplate:\n1. Reverse the sequence of numbers.\n2. Add a constant to each number in the reversed sequence.\n3. Divide each number in the modified sequence by a constant.\n4. Count the number of elements in the resulting sequence.\n5. State the final count as the answer.",
     "category": "math.symbolic_derivation"
   },

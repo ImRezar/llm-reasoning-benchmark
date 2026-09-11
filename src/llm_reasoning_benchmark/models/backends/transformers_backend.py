@@ -259,13 +259,21 @@ class TransformersModel(BaseModel):
 
         with torch.inference_mode():
 
+            generation_kwargs = {
+                "max_new_tokens": config.max_new_tokens,
+                "do_sample": config.do_sample,
+                "pad_token_id": self.tokenizer.pad_token_id,
+            }
+
+            if config.do_sample:
+                generation_kwargs["temperature"] = config.temperature
+                generation_kwargs["top_p"] = config.top_p
+
             outputs = self.model.generate(
                 **inputs,
-                max_new_tokens=config.max_new_tokens,
-                do_sample=config.do_sample,
-                temperature=config.temperature,
-                top_p=config.top_p,
+                **generation_kwargs,
             )
+
             generated_ids = outputs[0]
 
             output_token_count = (
