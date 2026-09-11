@@ -4,13 +4,23 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+# Disable Hugging Face Hub download progress before importing any
+# Hugging Face packages. This affects display only; it does not change
+# dataset contents, caching, or loading behavior.
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
+
+from datasets.utils.logging import disable_progress_bar
+
+disable_progress_bar()
 
 from llm_reasoning_benchmark.benchmark import BenchmarkBuilder
 from llm_reasoning_benchmark.data.registry import DATASET_REGISTRY
