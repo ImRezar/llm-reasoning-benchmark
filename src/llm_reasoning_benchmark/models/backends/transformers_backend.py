@@ -10,6 +10,7 @@ from dataclasses import replace
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
+    GenerationConfig as HFGenerationConfig,
 )
 
 from ..registry import ModelRegistry
@@ -258,20 +259,27 @@ class TransformersModel(BaseModel):
         input_token_count = inputs["input_ids"].shape[1]
 
         with torch.inference_mode():
+            hf_generation_config = HFGenerationConfig.from_model_config(
+                self.model.config
+            )
 
-            generation_kwargs = {
-                "max_new_tokens": config.max_new_tokens,
-                "do_sample": config.do_sample,
-                "pad_token_id": self.tokenizer.pad_token_id,
-            }
+            hf_generation_config.max_new_tokens = config.max_new_tokens
+            hf_generation_config.do_sample = config.do_sample
+            hf_generation_config.pad_token_id = self.tokenizer.pad_token_id
 
             if config.do_sample:
-                generation_kwargs["temperature"] = config.temperature
-                generation_kwargs["top_p"] = config.top_p
+                hf_generation_config.temperature = config.temperature
+                hf_generation_config.top_p = config.top_p
+            else:
+                # temperature and top_p are irrelevant when sampling is disabled.
+                # Keep them at Transformers' neutral defaults so GenerationConfig
+                # validation does not emit "invalid generation flags" warnings.
+                hf_generation_config.temperature = 1.0
+                hf_generation_config.top_p = 1.0
 
             outputs = self.model.generate(
                 **inputs,
-                **generation_kwargs,
+                generation_config=hf_generation_config,
             )
 
             generated_ids = outputs[0]

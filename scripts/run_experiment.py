@@ -4,9 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+from datasets.utils.logging import disable_progress_bar
 
+disable_progress_bar()
+
+# Keep Hugging Face Hub download progress out of experiment output.
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = PROJECT_ROOT / "src"
