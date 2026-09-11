@@ -39,7 +39,7 @@ class Progress:
                 "{percentage:3.0f}%|{bar:20}| "
                 "{n_fmt}/{total_fmt} "
                 "[{elapsed}<{remaining}, "
-                "{rate_noinv_fmt}, "
+                "{rate_inv_fmt}, "
                 "{postfix}]"
             ),
         )
@@ -72,12 +72,13 @@ class Progress:
 
         self.current += 1
 
-        self._bar.update(1)
-
+        # Update the postfix before the redraw so the displayed
+        # remaining count corresponds to the displayed question count.
         self._bar.set_postfix(
             remaining=self.remaining,
             refresh=False,
         )
+        self._bar.update(1)
 
     def close(self) -> None:
         self._bar.close()
