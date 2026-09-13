@@ -11,13 +11,11 @@ from tqdm.auto import tqdm
 
 @dataclass(slots=True)
 class Progress:
-    """
-    Tracks experiment progress with a lightweight question-level
-    progress bar.
+    """Tracks experiment progress with a lightweight question-level progress bar.
 
-    The progress bar advances exactly once per completed benchmark
-    question. It performs no GPU/CPU/RAM monitoring and does not
-    introduce background workers or additional inference work.
+    The progress bar advances exactly once per completed benchmark question. It
+    performs no GPU/CPU/RAM monitoring and does not introduce background
+    workers or additional inference work.
     """
 
     total: int
@@ -31,13 +29,12 @@ class Progress:
             total=self.total,
             desc="Inference",
             unit="question",
-            ncols=140,
             leave=True,
             bar_format=(
-                "{desc}: {percentage:3.0f}%|{bar:50}| "
+                "{desc}: {percentage:3.0f}%|{bar}| "
                 "{n_fmt}/{total_fmt} "
                 "[{elapsed}<{remaining}, "
-                "{rate_inv_fmt}, "
+                "{rate_inv_fmt}"
                 "{postfix}]"
             ),
         )
