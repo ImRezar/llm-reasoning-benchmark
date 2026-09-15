@@ -1,0 +1,36 @@
+{
+  "dataset": "csqa2",
+  "split": "validation",
+  "version": 1,
+  "ids": [
+    "csqa2_validation_1408",
+    "csqa2_validation_2472",
+    "csqa2_validation_1083",
+    "csqa2_validation_177",
+    "csqa2_validation_1881",
+    "csqa2_validation_2196",
+    "csqa2_validation_511",
+    "csqa2_validation_1550",
+    "csqa2_validation_322",
+    "csqa2_validation_2261",
+    "csqa2_validation_1200",
+    "csqa2_validation_2533",
+    "csqa2_validation_1481",
+    "csqa2_validation_2364",
+    "csqa2_validation_787",
+    "csqa2_validation_284",
+    "csqa2_validation_187",
+    "csqa2_validation_933",
+    "csqa2_validation_1185",
+    "csqa2_validation_326"
+  ],
+  "metadata": {
+    "parent_benchmark": "csqa2.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "third_20",
+    "start_index": 40,
+    "end_index": 60,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

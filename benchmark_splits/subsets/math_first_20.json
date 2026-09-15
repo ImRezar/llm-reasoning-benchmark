@@ -1,0 +1,36 @@
+{
+  "dataset": "math",
+  "split": "test",
+  "version": 1,
+  "ids": [
+    "math_test_1095",
+    "math_test_1349",
+    "math_test_1378",
+    "math_test_1463",
+    "math_test_1663",
+    "math_test_2217",
+    "math_test_2322",
+    "math_test_2488",
+    "math_test_636",
+    "math_test_969",
+    "math_test_102",
+    "math_test_1078",
+    "math_test_1087",
+    "math_test_1091",
+    "math_test_1385",
+    "math_test_181",
+    "math_test_210",
+    "math_test_222",
+    "math_test_2229",
+    "math_test_2276"
+  ],
+  "metadata": {
+    "parent_benchmark": "math.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "first_20",
+    "start_index": 0,
+    "end_index": 20,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

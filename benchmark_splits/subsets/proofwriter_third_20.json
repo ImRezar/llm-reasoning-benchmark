@@ -1,0 +1,36 @@
+{
+  "dataset": "proofwriter",
+  "split": "validation",
+  "version": 1,
+  "ids": [
+    "RelNeg-OWA-D3-593",
+    "RelNoneg-OWA-D1-2878",
+    "RelNoneg-OWA-D2-1001",
+    "RelNoneg-OWA-D2-1620",
+    "RelNoneg-OWA-D2-981",
+    "RelNoneg-OWA-D2-983",
+    "RelNoneg-OWA-D3-1309",
+    "AttNeg-OWA-D2-1057",
+    "AttNeg-OWA-D3-1022",
+    "AttNeg-OWA-D3-343",
+    "AttNoneg-OWA-D2-2108",
+    "AttNoneg-OWA-D3-401",
+    "AttNoneg-OWA-D3-737",
+    "AttNoneg-OWA-D5-1003",
+    "AttNonegNatLang-OWA-67",
+    "RelNeg-OWA-D2-324",
+    "RelNeg-OWA-D2-879",
+    "RelNoneg-OWA-D2-568",
+    "RelNoneg-OWA-D3-439",
+    "AttNeg-OWA-D3-1678"
+  ],
+  "metadata": {
+    "parent_benchmark": "proofwriter.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "third_20",
+    "start_index": 40,
+    "end_index": 60,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

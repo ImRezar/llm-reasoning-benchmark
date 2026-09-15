@@ -39,6 +39,19 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--benchmark-dir", default="benchmark_splits")
+    parser.add_argument(
+        "--benchmark-subset",
+        choices=(
+            "full",
+            "first_20",
+            "second_20",
+            "third_20",
+            "final_20",
+            "first_40",
+            "second_40",
+        ),
+        default="full",
+    )
     parser.add_argument("--model", required=True)
     parser.add_argument("--method", required=True)
     parser.add_argument(
@@ -62,10 +75,21 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    split = BenchmarkManager.load(
-        args.dataset,
-        args.benchmark_dir,
-    )
+    if args.benchmark_subset == "full":
+        split = BenchmarkManager.load(
+            args.dataset,
+            args.benchmark_dir,
+        )
+    else:
+        subset_path = (
+            Path(args.benchmark_dir)
+            / "subsets"
+            / f"{args.dataset}_{args.benchmark_subset}.json"
+        )
+
+        split = BenchmarkManager.load_path(
+            subset_path,
+        )
 
     dataset_cls = DATASET_REGISTRY[args.dataset]
     dataset = dataset_cls(split=split.split)

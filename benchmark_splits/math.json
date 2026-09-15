@@ -1,0 +1,1156 @@
+{
+  "dataset": "math",
+  "split": "test",
+  "version": 1,
+  "ids": [
+    "math_test_1095",
+    "math_test_1349",
+    "math_test_1378",
+    "math_test_1463",
+    "math_test_1663",
+    "math_test_2217",
+    "math_test_2322",
+    "math_test_2488",
+    "math_test_636",
+    "math_test_969",
+    "math_test_102",
+    "math_test_1078",
+    "math_test_1087",
+    "math_test_1091",
+    "math_test_1385",
+    "math_test_181",
+    "math_test_210",
+    "math_test_222",
+    "math_test_2229",
+    "math_test_2276",
+    "math_test_2465",
+    "math_test_2732",
+    "math_test_3024",
+    "math_test_3033",
+    "math_test_3160",
+    "math_test_590",
+    "math_test_789",
+    "math_test_882",
+    "math_test_983",
+    "math_test_985",
+    "math_test_1554",
+    "math_test_1773",
+    "math_test_1797",
+    "math_test_1943",
+    "math_test_2141",
+    "math_test_2176",
+    "math_test_2306",
+    "math_test_233",
+    "math_test_2517",
+    "math_test_2577",
+    "math_test_2622",
+    "math_test_2642",
+    "math_test_2961",
+    "math_test_576",
+    "math_test_688",
+    "math_test_693",
+    "math_test_807",
+    "math_test_1175",
+    "math_test_1411",
+    "math_test_1509",
+    "math_test_1569",
+    "math_test_1675",
+    "math_test_1690",
+    "math_test_1722",
+    "math_test_1871",
+    "math_test_2126",
+    "math_test_2167",
+    "math_test_2180",
+    "math_test_2207",
+    "math_test_2335",
+    "math_test_2541",
+    "math_test_2619",
+    "math_test_301",
+    "math_test_317",
+    "math_test_494",
+    "math_test_602",
+    "math_test_776",
+    "math_test_829",
+    "math_test_884",
+    "math_test_927",
+    "math_test_103",
+    "math_test_1183",
+    "math_test_1194",
+    "math_test_1201",
+    "math_test_1529",
+    "math_test_2201",
+    "math_test_2311",
+    "math_test_2337",
+    "math_test_673",
+    "math_test_738"
+  ],
+  "metadata": {
+    "builder": "BenchmarkBuilder",
+    "seed": 42,
+    "requested_size": 80,
+    "selected_size": 80,
+    "difficulty_summary": {
+      "dataset": "math",
+      "total_pool_size": 3199,
+      "proxy_kind": "numeric",
+      "proxy_field_used": "difficulty",
+      "selection_strategy": "quantile_ranked",
+      "bucket_counts": {
+        "easy": 332,
+        "medium": 607,
+        "hard": 2260
+      },
+      "category_histogram": {},
+      "proxy_min": 1.0,
+      "proxy_max": 5.0,
+      "proxy_mean": 3.3119724914035635,
+      "field_missing": true,
+      "notes": [
+        "Missing expected field 'level'; used 'difficulty' instead.",
+        "Value-consistent grouping (proxy values are never split across bucket boundaries, so all items sharing the same difficulty value stay together) produced bucket sizes {'easy': 332, 'medium': 607, 'hard': 2260} instead of the naive proportional target {'easy': 400, 'medium': 800, 'hard': 1999}. This reflects the actual distribution of the difficulty proxy rather than a forced 12.5/25/62.5 split, and is expected for low-cardinality or skewed proxies (e.g. MATH levels, ProofWriter depth)."
+      ]
+    },
+    "selected_observations": [
+      {
+        "question_id": "math_test_1095",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1349",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1378",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1463",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1663",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2217",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2322",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2488",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_636",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_969",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 1,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_102",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1078",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1087",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1091",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1385",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_181",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_210",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_222",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2229",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2276",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2465",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2732",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_3024",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_3033",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_3160",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_590",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_789",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_882",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_983",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_985",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 2,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1554",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1773",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1797",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1943",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2141",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2176",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2306",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_233",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2517",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2577",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2622",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2642",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2961",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_576",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_688",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_693",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_807",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 3,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1175",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1411",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1509",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1569",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1675",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1690",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1722",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1871",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2126",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2167",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2180",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2207",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2335",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2541",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2619",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_301",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_317",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_494",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_602",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_776",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_829",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_884",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_927",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 4,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_103",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1183",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1194",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1201",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_1529",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2201",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2311",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_2337",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_673",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      },
+      {
+        "question_id": "math_test_738",
+        "dataset": "math",
+        "split": "test",
+        "proxy_kind": "numeric",
+        "proxy_field_used": "difficulty",
+        "proxy_value": 5,
+        "secondary_value": null,
+        "field_missing": true,
+        "notes": [
+          "Missing expected field 'level'; used 'difficulty' instead."
+        ]
+      }
+    ]
+  }
+}

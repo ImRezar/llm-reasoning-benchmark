@@ -86,3 +86,32 @@ class BenchmarkManager:
             ids=data["ids"],
             metadata=data.get("metadata"),
         )
+
+    @classmethod
+    def load_path(
+        cls,
+        path: Path | str,
+    ) -> BenchmarkSplit:
+        """
+        Load a benchmark split from an explicit manifest path.
+
+        This method is used for frozen execution subsets whose filenames
+        are derived from the parent benchmark manifest but are not loaded
+        through the dataset-name-based ``load()`` method.
+        """
+
+        path = Path(path)
+
+        with path.open(
+            encoding="utf-8",
+        ) as file:
+
+            data = json.load(file)
+
+        return BenchmarkSplit(
+            dataset=data["dataset"],
+            split=data["split"],
+            version=data["version"],
+            ids=data["ids"],
+            metadata=data.get("metadata"),
+        )

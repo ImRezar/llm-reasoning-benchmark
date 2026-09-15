@@ -1,0 +1,36 @@
+{
+  "dataset": "strategyqa",
+  "split": "train",
+  "version": 1,
+  "ids": [
+    "strategyqa_train_1906",
+    "strategyqa_train_368",
+    "strategyqa_train_375",
+    "strategyqa_train_469",
+    "strategyqa_train_644",
+    "strategyqa_train_780",
+    "strategyqa_train_828",
+    "strategyqa_train_915",
+    "strategyqa_train_917",
+    "strategyqa_train_966",
+    "strategyqa_train_1134",
+    "strategyqa_train_1145",
+    "strategyqa_train_1223",
+    "strategyqa_train_1250",
+    "strategyqa_train_1252",
+    "strategyqa_train_1302",
+    "strategyqa_train_1312",
+    "strategyqa_train_1329",
+    "strategyqa_train_1336",
+    "strategyqa_train_1414"
+  ],
+  "metadata": {
+    "parent_benchmark": "strategyqa.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "second_20",
+    "start_index": 20,
+    "end_index": 40,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

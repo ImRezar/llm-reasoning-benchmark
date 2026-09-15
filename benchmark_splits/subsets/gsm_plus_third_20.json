@@ -1,0 +1,36 @@
+{
+  "dataset": "gsm_plus",
+  "split": "test",
+  "version": 1,
+  "ids": [
+    "gsm_plus_test_5634",
+    "gsm_plus_test_5882",
+    "gsm_plus_test_6226",
+    "gsm_plus_test_706",
+    "gsm_plus_test_7522",
+    "gsm_plus_test_8786",
+    "gsm_plus_test_9890",
+    "gsm_plus_test_10128",
+    "gsm_plus_test_10296",
+    "gsm_plus_test_1136",
+    "gsm_plus_test_1288",
+    "gsm_plus_test_3144",
+    "gsm_plus_test_4800",
+    "gsm_plus_test_5920",
+    "gsm_plus_test_6200",
+    "gsm_plus_test_744",
+    "gsm_plus_test_9040",
+    "gsm_plus_test_9456",
+    "gsm_plus_test_10413",
+    "gsm_plus_test_1309"
+  ],
+  "metadata": {
+    "parent_benchmark": "gsm_plus.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "third_20",
+    "start_index": 40,
+    "end_index": 60,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

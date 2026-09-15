@@ -1,0 +1,36 @@
+{
+  "dataset": "commonsenseqa",
+  "split": "validation",
+  "version": 1,
+  "ids": [
+    "a4b44a986e7f9045432e20ea75611df4",
+    "ac6378b5e8462dc1bde1155d706213d8",
+    "ae56eff01d05422ddbcb26be7181356a",
+    "b5baf77d3855935c87f01f5fb2216667",
+    "b8b287b6277fccd4b7c9c72577177328",
+    "bd4e80fa6642a76c064d0bc924411fb0",
+    "c3b7f4196b12714940ac1b9417194df4",
+    "c410a4626dfce4b4cfd3e5937602cd77",
+    "ca60a46c9007e4b6213f50bfb5342fdd",
+    "cc1a547bdfdcc95e4d632453af14bc96",
+    "cce13a32fedb997c017d3fac87c34912",
+    "d1ad9b79f54205b6b9ac19a27f9c2be5",
+    "d3b145911a76fd6fbe9a23ab027be024",
+    "db7f2bfdabcf53d6778fd7af80b603d2",
+    "e476e2c8c278eaecfe1a8b884b6aeb8e",
+    "ea33206992fb7ad1c3476e9673bb4a9c",
+    "ef22ef7aeec70aaa688720f805c1cf38",
+    "f61d83f90b92a8d537989e55ee70542d",
+    "f7735d721dfdc94621154951d4eaa4cf",
+    "f8a9208665a4f2d64986940456b4b964"
+  ],
+  "metadata": {
+    "parent_benchmark": "commonsenseqa.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "final_20",
+    "start_index": 60,
+    "end_index": 80,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

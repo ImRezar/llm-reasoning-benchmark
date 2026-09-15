@@ -1,0 +1,36 @@
+{
+  "dataset": "reclor",
+  "split": null,
+  "version": 1,
+  "ids": [
+    "train_2211",
+    "train_2404",
+    "train_2577",
+    "train_260",
+    "train_2656",
+    "train_2757",
+    "train_2962",
+    "train_3100",
+    "train_3108",
+    "train_3271",
+    "train_3286",
+    "train_3458",
+    "train_3509",
+    "train_355",
+    "train_3679",
+    "train_4042",
+    "train_4089",
+    "train_4158",
+    "train_4334",
+    "train_4375"
+  ],
+  "metadata": {
+    "parent_benchmark": "reclor.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "third_20",
+    "start_index": 40,
+    "end_index": 60,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

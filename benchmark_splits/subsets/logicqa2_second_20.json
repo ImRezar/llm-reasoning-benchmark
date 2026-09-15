@@ -1,0 +1,36 @@
+{
+  "dataset": "logicqa2",
+  "split": null,
+  "version": 1,
+  "ids": [
+    "logicqa2_train_3150",
+    "logicqa2_train_3483",
+    "logicqa2_train_3593",
+    "logicqa2_train_3752",
+    "logicqa2_train_4557",
+    "logicqa2_train_5155",
+    "logicqa2_train_711",
+    "logicqa2_train_750",
+    "logicqa2_train_9560",
+    "logicqa2_train_9674",
+    "logicqa2_test_1099",
+    "logicqa2_test_1318",
+    "logicqa2_test_21",
+    "logicqa2_test_410",
+    "logicqa2_test_622",
+    "logicqa2_test_635",
+    "logicqa2_test_656",
+    "logicqa2_train_10280",
+    "logicqa2_train_1040",
+    "logicqa2_train_10415"
+  ],
+  "metadata": {
+    "parent_benchmark": "logicqa2.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "second_20",
+    "start_index": 20,
+    "end_index": 40,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

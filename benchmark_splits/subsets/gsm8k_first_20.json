@@ -1,0 +1,36 @@
+{
+  "dataset": "gsm8k",
+  "split": "test",
+  "version": 1,
+  "ids": [
+    "gsm8k_test_136",
+    "gsm8k_test_695",
+    "gsm8k_test_763",
+    "gsm8k_test_855",
+    "gsm8k_test_946",
+    "gsm8k_test_1208",
+    "gsm8k_test_1234",
+    "gsm8k_test_135",
+    "gsm8k_test_821",
+    "gsm8k_test_98",
+    "gsm8k_test_1023",
+    "gsm8k_test_1050",
+    "gsm8k_test_1065",
+    "gsm8k_test_107",
+    "gsm8k_test_117",
+    "gsm8k_test_167",
+    "gsm8k_test_195",
+    "gsm8k_test_196",
+    "gsm8k_test_222",
+    "gsm8k_test_289"
+  ],
+  "metadata": {
+    "parent_benchmark": "gsm8k.json",
+    "parent_version": 1,
+    "parent_size": 80,
+    "subset": "first_20",
+    "start_index": 0,
+    "end_index": 20,
+    "selection_method": "deterministic_slice_of_frozen_parent_benchmark"
+  }
+}

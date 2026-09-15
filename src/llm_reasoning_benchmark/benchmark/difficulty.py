@@ -33,6 +33,21 @@ CATEGORICAL_DATASETS = {
     "gsm_plus",
 }
 
+# Difficulty filtering is performed only on the evaluation split.
+# Training examples must never contribute to the difficulty-selection
+# population for the five metadata-based datasets.
+DIFFICULTY_FILTER_DATASETS = {
+    "gsm8k",
+    "gsm_plus",
+    "math",
+    "proofwriter",
+}
+
+EVALUATION_SPLITS = {
+    "test",
+    "validation",
+}
+
 # Canonical dataset keys whose difficulty bucket comes from an external,
 # pre-computed oracle-filtering CSV (id -> bucket) rather than a
 # metadata proxy. Produced by the oracle-filtering pipeline for
@@ -611,6 +626,19 @@ def analyse_questions(
     """
 
     normalized = canonical_dataset_name(dataset_name)
+
+    if normalized in DIFFICULTY_FILTER_DATASETS:
+        questions = [
+            question
+            for question in questions
+            if question.split in EVALUATION_SPLITS
+        ]
+
+        if not questions:
+            raise ValueError(
+                f"No evaluation-split questions available for {normalized}; "
+                "expected test or validation examples."
+            )
 
     records = [
         extract_record(question)

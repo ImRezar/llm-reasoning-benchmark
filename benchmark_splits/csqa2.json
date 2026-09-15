@@ -1,0 +1,1153 @@
+{
+  "dataset": "csqa2",
+  "split": "validation",
+  "version": 1,
+  "ids": [
+    "csqa2_validation_456",
+    "csqa2_validation_102",
+    "csqa2_validation_1126",
+    "csqa2_validation_1003",
+    "csqa2_validation_914",
+    "csqa2_validation_571",
+    "csqa2_validation_419",
+    "csqa2_validation_2233",
+    "csqa2_validation_356",
+    "csqa2_validation_2418",
+    "csqa2_validation_1728",
+    "csqa2_validation_130",
+    "csqa2_validation_122",
+    "csqa2_validation_383",
+    "csqa2_validation_895",
+    "csqa2_validation_952",
+    "csqa2_validation_2069",
+    "csqa2_validation_2465",
+    "csqa2_validation_108",
+    "csqa2_validation_2298",
+    "csqa2_validation_814",
+    "csqa2_validation_2232",
+    "csqa2_validation_1718",
+    "csqa2_validation_902",
+    "csqa2_validation_1839",
+    "csqa2_validation_2413",
+    "csqa2_validation_1139",
+    "csqa2_validation_26",
+    "csqa2_validation_653",
+    "csqa2_validation_1731",
+    "csqa2_validation_1393",
+    "csqa2_validation_1138",
+    "csqa2_validation_636",
+    "csqa2_validation_881",
+    "csqa2_validation_1378",
+    "csqa2_validation_418",
+    "csqa2_validation_379",
+    "csqa2_validation_1556",
+    "csqa2_validation_396",
+    "csqa2_validation_1470",
+    "csqa2_validation_1408",
+    "csqa2_validation_2472",
+    "csqa2_validation_1083",
+    "csqa2_validation_177",
+    "csqa2_validation_1881",
+    "csqa2_validation_2196",
+    "csqa2_validation_511",
+    "csqa2_validation_1550",
+    "csqa2_validation_322",
+    "csqa2_validation_2261",
+    "csqa2_validation_1200",
+    "csqa2_validation_2533",
+    "csqa2_validation_1481",
+    "csqa2_validation_2364",
+    "csqa2_validation_787",
+    "csqa2_validation_284",
+    "csqa2_validation_187",
+    "csqa2_validation_933",
+    "csqa2_validation_1185",
+    "csqa2_validation_326",
+    "csqa2_validation_953",
+    "csqa2_validation_413",
+    "csqa2_validation_1857",
+    "csqa2_validation_1494",
+    "csqa2_validation_666",
+    "csqa2_validation_1516",
+    "csqa2_validation_1455",
+    "csqa2_validation_858",
+    "csqa2_validation_1093",
+    "csqa2_validation_292",
+    "csqa2_validation_2495",
+    "csqa2_validation_700",
+    "csqa2_validation_2187",
+    "csqa2_validation_1002",
+    "csqa2_validation_669",
+    "csqa2_validation_1893",
+    "csqa2_validation_1554",
+    "csqa2_validation_1105",
+    "csqa2_validation_2281",
+    "csqa2_validation_899"
+  ],
+  "metadata": {
+    "builder": "BenchmarkBuilder",
+    "seed": 42,
+    "requested_size": 80,
+    "selected_size": 80,
+    "difficulty_summary": {
+      "dataset": "csqa2",
+      "total_pool_size": 2541,
+      "proxy_kind": "excluded",
+      "proxy_field_used": null,
+      "selection_strategy": "deterministic_sample",
+      "bucket_counts": {
+        "unranked": 2541
+      },
+      "category_histogram": {},
+      "proxy_min": null,
+      "proxy_max": null,
+      "proxy_mean": null,
+      "field_missing": false,
+      "notes": [
+        "Excluded from difficulty-ranking pass."
+      ]
+    },
+    "selected_observations": [
+      {
+        "question_id": "csqa2_validation_456",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_102",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1126",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1003",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_914",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_571",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_419",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2233",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_356",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2418",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1728",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_130",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_122",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_383",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_895",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_952",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2069",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2465",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_108",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2298",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_814",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2232",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1718",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_902",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1839",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2413",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1139",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_26",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_653",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1731",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1393",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1138",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_636",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_881",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1378",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_418",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_379",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1556",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_396",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1470",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1408",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2472",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1083",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_177",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1881",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2196",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_511",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1550",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_322",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2261",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1200",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2533",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1481",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2364",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_787",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_284",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_187",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_933",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1185",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_326",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_953",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_413",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1857",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1494",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_666",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1516",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1455",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_858",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1093",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_292",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2495",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_700",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2187",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1002",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_669",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1893",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1554",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_1105",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_2281",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      },
+      {
+        "question_id": "csqa2_validation_899",
+        "dataset": "csqa2",
+        "split": "validation",
+        "proxy_kind": "excluded",
+        "proxy_field_used": null,
+        "proxy_value": null,
+        "secondary_value": null,
+        "field_missing": false,
+        "notes": [
+          "Excluded from difficulty-ranking pass."
+        ]
+      }
+    ]
+  }
+}
