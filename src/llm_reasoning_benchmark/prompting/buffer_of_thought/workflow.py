@@ -35,7 +35,7 @@ from .prompts import (
 # final reasoning stage. Auxiliary BoT stages receive a fixed internal cap so
 # a 512-token experimental reasoning budget does not truncate distillation or
 # template instantiation before the final reasoning stage begins.
-BOT_AUXILIARY_MAX_NEW_TOKENS = 1024
+BOT_AUXILIARY_MAX_NEW_TOKENS = 2048
 
 # ---------------------------------------------------------------------------
 # BoT retrieval-query extraction
