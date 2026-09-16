@@ -266,6 +266,8 @@ class TransformersModel(BaseModel):
             hf_generation_config.max_new_tokens = config.max_new_tokens
             hf_generation_config.do_sample = config.do_sample
             hf_generation_config.pad_token_id = self.tokenizer.pad_token_id
+            if config.top_k is not None:
+                hf_generation_config.top_k = config.top_k
 
             if config.do_sample:
                 hf_generation_config.temperature = config.temperature

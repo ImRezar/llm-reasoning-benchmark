@@ -62,7 +62,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--top-k", type=int, default=None)
     parser.add_argument("--do-sample", action="store_true")
+    parser.add_argument("--enable-thinking", action="store_true")
     parser.add_argument("--random-seed", type=int, default=42)
     parser.add_argument("--deterministic", action="store_true")
     parser.add_argument("--num-samples", type=int, default=1)
@@ -104,10 +106,12 @@ def main() -> None:
         max_new_tokens=args.max_new_tokens,
         temperature=args.temperature,
         top_p=args.top_p,
+        top_k=args.top_k,
         do_sample=args.do_sample,
         random_seed=args.random_seed,
         deterministic=args.deterministic,
         num_samples=args.num_samples,
+        enable_thinking=args.enable_thinking
     )
 
     config = ExperimentConfig(

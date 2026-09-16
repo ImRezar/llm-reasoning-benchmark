@@ -14,7 +14,7 @@ class GenerationConfig:
 
     temperature: float = 0.0
     top_p: float = 1.0
-   #top_k: int = 0
+    top_k: int | None = None
     max_new_tokens: int = 512
     do_sample: bool = False
 
