@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,15 +28,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--method", required=True)
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--benchmark-dir", default="benchmark_splits")
-    parser.add_argument("--output-root", default="results/experiments")
+    parser.add_argument("--benchmark-subset", default="full")
+    parser.add_argument("--output-root", default="results")
     parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--top-k", type=int, default=None)
     parser.add_argument("--do-sample", action="store_true")
+    parser.add_argument("--enable-thinking", action="store_true")
     parser.add_argument("--num-samples", type=int, default=1)
     parser.add_argument("--random-seed", type=int, default=42)
     parser.add_argument("--deterministic", action="store_true")
     return parser.parse_args()
+
+
+def inference_for_method(method: str) -> str:
+    if method == "self_consistency":
+        return "self_consistency"
+    if method == "buffer_of_thought":
+        return "buffer_of_thought"
+    return "single"
 
 
 def main() -> None:
@@ -79,6 +91,8 @@ def main() -> None:
             "freeze milestone selects it explicitly."
         )
 
+    inference = inference_for_method(args.method)
+
     command = [
         sys.executable,
         str(PROJECT_ROOT / "scripts" / "run_experiment.py"),
@@ -86,12 +100,14 @@ def main() -> None:
         dataset.id,
         "--benchmark-dir",
         args.benchmark_dir,
+        "--benchmark-subset",
+        args.benchmark_subset,
         "--model",
         model.model,
         "--method",
         args.method,
         "--inference",
-        "self_consistency" if args.method == "self_consistency" else "single",
+        inference,
         "--max-new-tokens",
         str(args.max_new_tokens),
         "--temperature",
@@ -104,13 +120,19 @@ def main() -> None:
         str(
             Path(args.output_root)
             / model.id
-            / args.method
             / dataset.id
+            / args.method
         ),
     ]
 
+    if args.top_k is not None:
+        command.extend(["--top-k", str(args.top_k)])
+
     if args.do_sample:
         command.append("--do-sample")
+
+    if args.enable_thinking:
+        command.append("--enable-thinking")
 
     if args.deterministic:
         command.append("--deterministic")
@@ -122,8 +144,6 @@ def main() -> None:
 
     print("Executing:")
     print(" ".join(command))
-
-    import subprocess
 
     subprocess.run(
         command,
