@@ -1,1 +1,246 @@
-# LLM Reasoning Benchmark\n\n> **Controlled empirical study of inference-time reasoning strategies across language models and reasoning tasks.**\n\nThis repository implements a reproducible benchmark for studying how existing inference-time reasoning strategies affect **reasoning performance, computational efficiency, robustness, and failure behavior** across language models and reasoning tasks.\n\nThe scientific design is governed by the project research protocol. The implementation is organized so that benchmark construction, prompting, inference, evaluation, logging, and analysis remain separately auditable.\n\n---\n\n## Project status\n\n**Phase:** Final pre-experiment verification\n\nThe primary benchmark infrastructure and inference pipeline have been implemented. The repository is being audited immediately before the final experiment freeze.\n\n**Current audit findings:**\n\n1. `scripts/run_matrix.py` expects `configs/experiment_matrix.yaml`, but that file is not currently present on `main`. The launcher therefore cannot execute a matrix cell until the frozen matrix is restored or the launcher is intentionally retired.\n2. The Formal Research Protocol lists **Analytical Grouping**, while the current executable prompting/inference registries implement six operational strategies: Direct Answer, Chain-of-Thought, Chain-of-Draft, Plan-and-Solve, Self-Consistency, and Buffer-of-Thoughts. This discrepancy must be reconciled in the decision/amendment record before the final freeze.\n\nThese are repository-state findings, not experimental results.\n\n---\n\n## Research scope\n\n### Primary research question\n\n> How do different inference-time reasoning strategies affect reasoning performance, computational efficiency, robustness, and failure behavior across language models and reasoning tasks?\n\nThe study also examines performance–cost trade-offs, consistency across models and domains, and documented differences in failure behavior.\n\n### In scope\n- Existing inference-time reasoning strategies\n- Open-weight language models selected by the frozen experimental design\n- Mathematical, logical, and commonsense reasoning tasks\n- Accuracy and other frozen evaluation measures\n- Inference latency and token usage\n- Robustness and qualitative failure analysis\n- Controlled depth-versus-breadth analysis\n- Reasoning-budget sensitivity where specified by the frozen design\n\n### Out of scope\n- Training or fine-tuning\n- Reinforcement learning\n- Retrieval-augmented generation\n- Agent or multi-agent systems\n- External tools or external memory\n- Architectural modification of evaluated models\n- New reasoning methods introduced for this study\n\n---\n\n## Experimental architecture\n\nThe execution path is intentionally explicit:\n\n```mermaid\nflowchart TD\n    A[Research Protocol] --> B[Frozen benchmark manifests]\n    B --> C[Dataset adapters]\n    C --> D[ExperimentConfig]\n    D --> E[ExperimentFactory]\n    E --> F[Model backend]\n    E --> G[Prompt strategy]\n    E --> H[Inference strategy]\n    F --> I[ExperimentRunner]\n    G --> I\n    H --> I\n    I --> J[ExperimentResult]\n    J --> K[Evaluator]\n    J --> L[ResultSerializer]\n    J --> M[Reproducibility Logger]\n    K --> N[Quantitative analysis]\n    J --> O[Qualitative trace analysis]\n    P[Depth vs Breadth] --> I\n    Q[Budget sensitivity] --> I\n```\n\nAnalysis utilities reuse the same execution and evaluation infrastructure; they are not additional primary reasoning methods.\n\n---\n\n## Repository structure\n\n```text\n.\n├── benchmark_splits/                 # frozen benchmark manifests and subsets\n├── configs/                          # intended machine-readable experiment configs\n├── docs/\n│   └── software_architecture.md      # live architecture and execution path\n├── logs/                             # reproducibility logs\n├── paper/                            # manuscript materials\n├── scripts/\n│   ├── build_benchmarks.py           # benchmark preparation\n│   ├── build_benchmark_subsets.py    # deterministic subset construction\n│   ├── verify_benchmark.py           # benchmark integrity checks\n│   ├── verify_benchmark_subsets.py   # subset integrity checks\n│   ├── freeze_pipeline.py            # final pre-experiment verification\n│   ├── run_experiment.py             # one fixed benchmark condition\n│   ├── run_matrix.py                 # selected matrix-cell launcher\n│   ├── run_depth_breadth.py          # controlled depth/breadth execution\n│   ├── analyze_depth_breadth.py      # persisted depth/breadth comparison\n│   └── run_reasoning_budget_sensitivity.py\n│                                      # max_new_tokens sensitivity\n├── src/llm_reasoning_benchmark/      # benchmark and inference package\n└── results/                          # official and development artifacts\n```\n\nThe `results/` directory is intentionally shared by development and official runs. Scientific interpretation must distinguish the two by provenance and configuration.\n\n---\n\n## Frozen benchmark\n\nThe repository contains nine benchmark manifests, each with 80 question identities, plus deterministic evaluation subsets.\n\n| Domain | Dataset |\n|---|---|\n| Mathematics | GSM8K |\n| Mathematics | GSM Plus |\n| Mathematics | MATH |\n| Logic | ReClor |\n| Logic | LogiQA2 |\n| Commonsense | StrategyQA |\n| Commonsense | CommonsenseQA |\n| Commonsense | CSQA2 |\n| Commonsense | ProofWriter |\n\nThe official execution path loads an existing manifest rather than rebuilding the benchmark:\n\n```text\nBenchmarkManager.load(...)\n        ↓\ndataset.select(frozen_ids)\n        ↓\nexact ID/order verification\n        ↓\nExperimentConfig\n```\n\nDeterministic subset manifests are stored under `benchmark_splits/subsets/`. Official execution must not manually alter benchmark membership or ordering.\n\n---\n\n## Inference strategies\n\n| Strategy | Execution mechanism |\n|---|---|\n| Direct Answer | Single generation |\n| Chain-of-Thought | Single generation |\n| Chain-of-Draft | Single generation |\n| Plan-and-Solve | Single generation |\n| Self-Consistency | Multiple sampled generations + majority voting |\n| Buffer-of-Thoughts | Multi-stage retrieval/distillation/instantiation workflow |\n\nSelf-Consistency is not equivalent to enabling sampling: `do_sample=True` produces stochastic generation, whereas Self-Consistency explicitly requests multiple generations and aggregates them. The factory enforces `num_samples > 1` for the Self-Consistency inference path.\n\n---\n\n## Depth versus breadth\n\nDepth-versus-breadth is implemented as a **controlled ablation/analysis**, not as a seventh primary reasoning method.\n\n### Design\n\n**Depth**\n- One CoT trajectory\n- Full allocated output-token budget\n\n**Breadth**\n- K independent CoT trajectories\n- Each trajectory receives `total_budget / K`\n- Self-Consistency aggregates the K answers\n\nThe implementation requires the total allocated output-token budget to be exactly divisible by K.\n\n```text\n                  SAME QUESTION SET\n                         │\n              ┌──────────┴──────────┐\n              │                     │\n           DEPTH                  BREADTH\n              │                     │\n        1 CoT trajectory       K CoT trajectories\n        budget = B             budget = B / K each\n              │                     │\n              └──────────┬──────────┘\n                         │\n                 Same allocated\n                 output budget B\n```\n\n### Execution\n\n```bash\npython scripts/run_depth_breadth.py \\n  --dataset gsm8k \\n  --benchmark-dir benchmark_splits \\n  --benchmark-subset first_20 \\n  --model <MODEL_ID> \\n  --total-output-token-budget 512 \\n  --breadth-k 4 \\n  --temperature 0.7 \\n  --top-p 1.0 \\n  --random-seed 42 \\n  --output-root results\n```\n\nResults are persisted together:\n\n```text\nresults/\n  <model>/\n    <dataset>/\n      depth_vs_breadth/\n        budget_<B>_k_<K>/\n          depth/\n          breadth/\n          ablation_summary.json\n```\n\nTo compare persisted results:\n\n```bash\npython scripts/analyze_depth_breadth.py \\n  --depth-dir <DEPTH_RESULT_DIR> \\n  --breadth-dir <BREADTH_RESULT_DIR>\n```\n\n### Computational interpretation\n\nThe ablation matches the **allocated output-token budget**, not the complete realized computational cost. Breadth performs multiple generations and can therefore have different input-token totals, latency, and inference-call counts even when the allocated output budgets sum to the same value. Those measured costs must be reported rather than treated as matched.\n\n---\n\n## Reasoning-budget sensitivity\n\nThe budget-sensitivity utility evaluates the same fixed benchmark at multiple `max_new_tokens` values while holding the other configured factors constant.\n\nIt is an analysis utility, not an additional reasoning strategy.\n\n```text\nsame model\nsame questions\nsame prompt\nsame seed policy\nsame inference strategy\n       │\n       ├── budget B1\n       ├── budget B2\n       ├── budget B3\n       └── ...\n```\n\n---\n\n## Generation and model configuration\n\nThe execution interface supports explicit control of `max_new_tokens`, `temperature`, `top_p`, `top_k`, `do_sample`, `num_samples`, `random_seed`, deterministic execution, and model-native thinking-mode flags where supported.\n\nFor the Qwen-3 configuration established during pilot development:\n\n```text\nenable_thinking = True\ndo_sample       = True\ntemperature     = 0.6\ntop_p           = 0.95\ntop_k           = 20\nnum_samples     = 1\n```\n\nSelf-Consistency changes the number of sampled generations; it does not turn an ordinary stochastic single generation into Self-Consistency by itself.\n\n---\n\n## Compute accounting\n\nCompute is treated as a first-class experimental variable.\n\nThe pipeline records or exposes input tokens, output tokens, inference latency, runtime, method-specific inference-call counts, and method-specific auxiliary computation where available.\n\nFor Buffer-of-Thoughts, stage-level quantities cover distillation, retrieval, instantiation, final reasoning, and one-time initialization overhead.\n\nFor Self-Consistency, the representative winning generation retains the aggregate cost across all sampled generations, while per-sample answers and costs are retained in metadata.\n\n---\n\n## Evaluation\n\nThe canonical correctness layer is dataset-aware and implemented through `answer_matching.py`. Evaluation metrics consume that correctness definition rather than maintaining separate gold/prediction semantics.\n\nCurrent evaluation outputs include accuracy, exact match where applicable, F1 where applicable, correct/incorrect counts, latency, input/output token totals, mean/median output tokens, accuracy per second, output tokens per correct answer, pass@k where applicable, and RROC as a cross-experiment macro-analysis metric.\n\nRROC is not an inference-time strategy and is not computed independently per isolated run; it belongs to the cross-experiment analysis layer.\n\n---\n\n## Artifact format\n\nEach persisted experiment contains:\n\n```text\nexperiment.json\nevaluation.json\npredictions.csv\ntraces.jsonl\n```\n\nReproducibility logs are associated with experiment IDs under `logs/<experiment_id>.json`.\n\nThe structured artifacts preserve question identity, model, strategy, prompt provenance, generation configuration, predictions, reasoning traces, and measured execution quantities needed for downstream validation.\n\n---\n\n## Result-storage policy\n\nAll experiment artifacts use the repository-level `results/` directory.\n\nDo not silently overwrite an existing run. Failed or interrupted executions should be preserved as artifacts rather than overwritten by retries.\n\nGit commits should capture coherent experimental milestones, not every individual inference call. Complete artifacts should be backed up from the cloud execution environment before milestone commits.\n\n---\n\n## Reproducibility and provenance\n\nThe pipeline records, where available:\n- experiment ID\n- Git commit\n- model name and resolved revision\n- tokenizer revision\n- prompt version and content hash\n- benchmark version and question IDs\n- generation parameters\n- random seed\n- runtime environment and GPU information\n- execution timestamps\n- measured latency and token counts\n\n---\n\n## Final freeze\n\nThe final freeze consists of a verification gate followed by an immutable Git snapshot.\n\n```bash\npython scripts/freeze_pipeline.py\n```\n\nAfter verification passes, inspect `FREEZE_MANIFEST.json`, commit it, and create the annotated freeze tag:\n\n```bash\ngit add FREEZE_MANIFEST.json\ngit commit -m "Final experimental pipeline freeze"\ngit tag -a experiment-freeze-v1.0 -m "Final experimental pipeline freeze before full-scale experiments"\ngit push origin main\ngit push origin experiment-freeze-v1.0\n```\n\nAfter the freeze, only genuine implementation or reproducibility corrections are permitted. Such corrections must be documented in `DECISION_AND_AMENDMENT_LOG.md`, including affected experiments and rerun requirements.\n\n---\n\n## Development-to-experiment workflow\n\n```text\nProtocol\n   ↓\nImplementation\n   ↓\nBenchmark verification\n   ↓\nPrompt / configuration validation\n   ↓\nPilot experiments\n   ↓\nFinal freeze\n   ↓\nFull experiments\n   ↓\nValidation\n   ↓\nQuantitative + qualitative analysis\n   ↓\nPaper\n```\n\nDevelopment-model runs are pipeline-validation artifacts and must not be treated as scientific conclusions.\n\n---\n\n## Verification\n\n```bash\npytest -q\npython scripts/verify_benchmark.py\npython scripts/verify_benchmark_subsets.py\n```\n\nThe depth/breadth utilities should be syntax/import checked before cloud execution.\n\n---\n\n## Scientific audit principle\n\nThe repository distinguishes **FACT**, **SPECIFICATION**, **OBSERVATION**, **INTERPRETATION**, **HYPOTHESIS**, and **RECOMMENDATION**. Experimental claims should not be generalized beyond the models, datasets, conditions, and computational budgets under which they were measured.\n\n---\n\n## Reproducibility statement\n\nThe authoritative experimental record is the combination of the frozen Git snapshot, benchmark manifests, prompt provenance, experiment artifacts, reproducibility logs, and analysis scripts.\n\nUntil the final experiment freeze is declared, repository state should be treated as **pre-freeze** rather than as a final experimental release.
+# LLM Reasoning Benchmark
+
+Benchmarking inference-time reasoning strategies for large language models across fixed reasoning benchmarks under controlled inference budgets.
+
+## Project status
+
+The repository is in the **final pre-experiment verification phase**. The benchmark manifests, inference pipeline, prompting, evaluation, logging, and analysis infrastructure are being prepared for the final experimental freeze.
+
+Development-model runs are pipeline-validation artifacts and must not be treated as scientific results.
+
+## Project layout
+
+```text
+benchmark_splits/              # frozen benchmark manifests and deterministic subsets
+configs/                       # experiment configuration files
+docs/                          # architecture and project documentation
+scripts/
+  build_benchmarks.py          # benchmark preparation
+  build_benchmark_subsets.py  # deterministic subset construction
+  verify_benchmark.py          # benchmark integrity checks
+  verify_benchmark_subsets.py  # subset integrity checks
+  freeze_pipeline.py           # final freeze verification
+  run_experiment.py            # execute one experiment condition
+  run_matrix.py                # launch selected matrix conditions
+  run_depth_breadth.py         # depth-vs-breadth ablation
+  analyze_depth_breadth.py     # depth-vs-breadth analysis
+  run_reasoning_budget_sensitivity.py
+
+src/llm_reasoning_benchmark/
+  benchmark/                   # benchmark construction and persistence
+  config/                      # experiment configuration
+  data/                        # dataset adapters and registry
+  evaluation/                 # correctness and metrics
+  experiments/                 # experiment runners and analyses
+  factories/                  # experiment construction
+  inference/                  # inference strategies
+  io/                          # artifact serialization
+  logging/                     # reproducibility logging
+  models/                      # model backends
+  parsing/                    # answer parsing
+  prompting/                  # prompts and Buffer-of-Thoughts
+  templates/                  # prompt templates
+  utils/                       # reproducibility utilities
+
+results/                       # official and development experiment artifacts
+logs/                          # reproducibility logs
+paper/                         # manuscript materials
+```
+
+## Environment
+
+Python 3.11 or newer is required.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+```
+
+On Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+## Frozen benchmark
+
+Official experiments use the fixed manifests under `benchmark_splits/`.
+
+The repository contains nine benchmark datasets with 80 frozen question IDs per dataset, together with deterministic subsets. Official execution verifies both benchmark membership and question ordering.
+
+Benchmark membership must not be rebuilt or manually changed during official execution.
+
+## Reasoning strategies
+
+The operational inference strategies are:
+
+- Direct Answer
+- Chain-of-Thought
+- Chain-of-Draft
+- Plan-and-Solve
+- Self-Consistency
+- Buffer-of-Thoughts
+
+Self-Consistency requires multiple independently sampled generations followed by aggregation. `do_sample=True` by itself is not Self-Consistency.
+
+## Generation configuration
+
+The execution interface explicitly controls:
+
+- `max_new_tokens`
+- `temperature`
+- `top_p`
+- `top_k`
+- `do_sample`
+- `num_samples`
+- `random_seed`
+- deterministic execution
+- model-native reasoning-mode flags where supported
+
+For the frozen Qwen-3 reasoning configuration:
+
+```text
+enable_thinking = True
+do_sample       = True
+temperature     = 0.6
+top_p           = 0.95
+top_k           = 20
+num_samples     = 1
+```
+
+## Run one experiment
+
+```bash
+python scripts/run_experiment.py \
+  --dataset gsm8k \
+  --benchmark-dir benchmark_splits \
+  --benchmark-subset first_20 \
+  --model <MODEL_ID> \
+  --method cot \
+  --inference single \
+  --max-new-tokens 512 \
+  --temperature 0.0 \
+  --top-p 1.0 \
+  --random-seed 42 \
+  --output-dir results/<MODEL_ID>/gsm8k/cot/first_20
+```
+
+Use the frozen primary model configurations for official experiments.
+
+## Self-Consistency
+
+Example:
+
+```bash
+python scripts/run_experiment.py \
+  --dataset strategyqa \
+  --benchmark-dir benchmark_splits \
+  --benchmark-subset first_20 \
+  --model <MODEL_ID> \
+  --method cot \
+  --inference self_consistency \
+  --max-new-tokens 256 \
+  --temperature 0.7 \
+  --top-p 1.0 \
+  --do-sample \
+  --num-samples 3 \
+  --random-seed 42 \
+  --output-dir results/<MODEL_ID>/strategyqa/self_consistency/first_20
+```
+
+## Matrix execution
+
+`scripts/run_matrix.py` delegates selected matrix conditions to `run_experiment.py` while preserving the model, dataset, method, benchmark subset, and generation configuration.
+
+```bash
+python scripts/run_matrix.py \
+  --model-id <MODEL_ID> \
+  --method cot \
+  --dataset gsm8k \
+  --benchmark-dir benchmark_splits \
+  --benchmark-subset first_20 \
+  --output-root results
+```
+
+## Depth versus breadth
+
+Depth-versus-breadth is a controlled ablation, not an additional primary reasoning strategy.
+
+- **Depth:** one CoT trajectory using the full allocated output-token budget.
+- **Breadth:** K independent CoT trajectories, each allocated `B/K` output tokens, followed by aggregation.
+
+The ablation matches the **allocated output-token budget**, not total realized compute. Inference-call count, input tokens, latency, and other costs are measured separately.
+
+```bash
+python scripts/run_depth_breadth.py \
+  --dataset gsm8k \
+  --benchmark-dir benchmark_splits \
+  --benchmark-subset first_20 \
+  --model <MODEL_ID> \
+  --total-output-token-budget 512 \
+  --breadth-k 4 \
+  --output-root results
+```
+
+## Reasoning-budget sensitivity
+
+`scripts/run_reasoning_budget_sensitivity.py` evaluates the same fixed benchmark under different `max_new_tokens` budgets while keeping the other configured factors constant. It is an analysis utility, not an additional reasoning strategy.
+
+## Evaluation and compute accounting
+
+The evaluation layer uses dataset-aware correctness definitions and records the applicable performance and efficiency metrics, including accuracy, exact match/F1 where applicable, latency, input/output/total tokens, and derived efficiency measures.
+
+RROC is a **cross-experiment macro-analysis metric**. It is not an inference-time strategy and is not computed independently from an isolated run.
+
+Compute accounting includes all actual inference stages. Buffer-of-Thoughts accounting includes its auxiliary stages and initialization overhead where applicable. Self-Consistency retains the aggregate cost of its sampled generations.
+
+## Experiment outputs
+
+Each completed run produces:
+
+```text
+experiment.json
+evaluation.json
+predictions.csv
+traces.jsonl
+```
+
+Reproducibility logs are stored under:
+
+```text
+logs/<experiment_id>.json
+```
+
+Results are stored under the repository-level `results/` directory. Existing experiment directories must never be silently overwritten.
+
+## Final pipeline freeze
+
+Run the verification gate from the repository root:
+
+```bash
+python scripts/freeze_pipeline.py
+```
+
+After verification passes, inspect and commit `FREEZE_MANIFEST.json`, then create the annotated freeze tag:
+
+```bash
+git add FREEZE_MANIFEST.json
+git commit -m "Final experimental pipeline freeze"
+git tag -a experiment-freeze-v1.0 -m "Final experimental pipeline freeze before full-scale experiments"
+git push origin main
+git push origin experiment-freeze-v1.0
+```
+
+Post-freeze implementation or reproducibility corrections must be documented in `DECISION_AND_AMENDMENT_LOG.md` and must preserve the frozen scientific design.
+
+## Verification
+
+```bash
+pytest -q
+python scripts/verify_benchmark.py
+python scripts/verify_benchmark_subsets.py
+```
+
+See `docs/software_architecture.md` for the detailed execution path and module responsibilities.
