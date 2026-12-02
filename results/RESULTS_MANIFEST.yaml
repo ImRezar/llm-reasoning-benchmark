@@ -525,6 +525,34 @@ known_inventory_notes:
     disposition: >
       Keep validation status pending until the dedicated validation procedure
       has been executed and its evidence recorded.
+  - id: "INV-006"
+    classification: "potential_benchmark_split_discrepancy"
+    description: >
+      The inspected Llama 3.1-8B StrategyQA Chain-of-Thought experiment
+      (UUID e1ed778a-e1aa-4231-834f-57223a81c67b) records split=train in its
+      UUID-named provenance JSON, and the inspected question-level traces
+      also identify the train split. The repository's StrategyQA benchmark
+      manifest likewise identifies split=train. This observed condition
+      requires comparison with the governing benchmark specification and
+      the intended evaluation population; the observation alone does not
+      establish whether the run is invalid.
+    disposition: >
+      Retain the recorded split labels. During protocol-compliance validation,
+      determine whether this benchmark membership is authorized by the frozen
+      specification and document the conclusion and any justified corrective
+      action. Do not relabel the split or alter the raw artifacts in this
+      manifest.
+  - id: "INV-007"
+    classification: "working_tree_provenance_warning"
+    description: >
+      The inspected DeepSeek R1 Distill 14B CSQA2 Buffer-of-Thoughts
+      provenance record reports git_dirty=true while also recording a Git
+      commit. This means the commit identifier alone does not fully identify
+      the exact source state used for that sampled run.
+    disposition: >
+      Treat the dirty-state indicator as a run-specific provenance limitation.
+      Assess its relevance during implementation-to-run traceability review;
+      do not assume that all experiments have the same working-tree state.
 
 reproducibility_and_citation:
   traceability_requirements:
