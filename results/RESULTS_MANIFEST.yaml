@@ -1,0 +1,558 @@
+# RESULTS_MANIFEST.yaml
+#
+# Machine-readable manifest for the raw scientific results archive of the
+# LLM Reasoning Benchmark project.
+#
+# This document describes the repository state inspected on 2026-12-03.
+# It is an inventory and provenance document, not a validation report and
+# not a presentation of scientific findings.
+#
+# Changes to this manifest should be versioned and committed. Counts and
+# inventory fields describe the recorded repository snapshot and should be
+# regenerated or reviewed whenever the raw-results archive changes.
+
+manifest:
+  title: "Results Archive Manifest: LLM Reasoning Benchmark"
+  document_type: "research_results_manifest"
+  schema_version: "1.0.0"
+  manifest_version: "1.0.0"
+  created_date: "2026-12-03"
+  last_inventory_date: "2026-12-03"
+  status: "raw_inventory_documented; validation_and_analysis_pending"
+  language: "en"
+  intended_audience:
+    - "researchers"
+    - "reproducibility_auditors"
+    - "reviewers"
+    - "future maintainers"
+
+project:
+  title: "LLM Reasoning Benchmark"
+  research_focus: "Inference-Time Reasoning Strategies in Large Language Models"
+  repository:
+    name: "llm-reasoning-benchmark"
+    owner: "ImRezar"
+    url: "https://github.com/ImRezar/llm-reasoning-benchmark"
+    default_branch: "main"
+    inspected_branch: "main"
+    inspected_commit: "41bed44e9db0cc1d2831fdd75c6f1ebda0756e63"
+  scientific_purpose: >
+    Empirically examine how existing inference-time reasoning strategies
+    affect reasoning performance, computational efficiency, robustness
+    across models and reasoning tasks, and observable failure behavior.
+  study_type: "controlled comparative empirical benchmark"
+  contribution_scope: >
+    Comparative evaluation and analysis of existing inference-time reasoning
+    strategies. This study does not propose a new model architecture, model
+    training procedure, parameter modification, or general-purpose agent
+    system.
+
+governing_documents:
+  authority:
+    - "Formal Research Protocol"
+    - "Experimental Specification"
+    - "Explicitly recorded project decisions and amendments"
+    - "Frozen implementation and experiment configuration"
+    - "Executed experiment artifacts"
+  interpretation_rule: >
+    The governing protocol and specification define intended methodology.
+    Repository artifacts document what was actually executed. Where an
+    artifact appears inconsistent with a governing requirement, the
+    discrepancy must be investigated and documented; the manifest does not
+    resolve such discrepancies by assumption.
+  protocol_status: "Current project-controlled protocol; see project documentation."
+  experimental_specification_status: "Current project-controlled specification; see project documentation."
+
+research_questions:
+  primary: >
+    How do inference-time reasoning strategies affect reasoning performance,
+    computational efficiency, robustness, and failure behavior across
+    language models and reasoning tasks?
+  secondary:
+    RQ1:
+      title: "Performance–Computation Trade-off"
+      question: >
+        How do different inference-time reasoning strategies trade reasoning
+        performance against computational cost across models and reasoning tasks?
+    RQ2:
+      title: "Cross-Condition Consistency"
+      question: >
+        How consistently do different reasoning strategies behave across
+        language models, reasoning domains, datasets, and inference conditions?
+    RQ3:
+      title: "Behavioral Differences and Failure Mechanisms"
+      question: >
+        How do different reasoning strategies behave, and what observable
+        differences in reasoning traces and failure modes help explain those differences?
+
+evaluation_framework:
+  principal_dimensions:
+    - "reasoning_performance"
+    - "computational_efficiency"
+    - "robustness"
+    - "failure_behavior"
+  analysis_scope: >
+    The raw archive is the empirical input to subsequent validation and
+    analysis. It does not itself constitute an analysis result, statistical
+    conclusion, or publication-ready finding.
+
+experimental_design:
+  evaluation_models:
+    - directory_name: "DeepSeek R1 Distill 14B"
+      model_identifier_in_provenance: "run-specific; see execution provenance JSON"
+    - directory_name: "Llama 3.1-8B"
+      model_identifier_in_provenance: "run-specific; see execution provenance JSON"
+    - directory_name: "Qwen 3-14B"
+      model_identifier_in_provenance: "run-specific; see execution provenance JSON"
+  reasoning_domains:
+    - name: "Mathematical Reasoning"
+      datasets:
+        - directory_name: "GSM8K"
+          canonical_identifier: "gsm8k"
+        - directory_name: "GSM-Plus"
+          canonical_identifier: "gsm_plus"
+        - directory_name: "MATH"
+          canonical_identifier: "math"
+    - name: "Commonsense Reasoning"
+      datasets:
+        - directory_name: "CommonsenseQA"
+          canonical_identifier: "commonsenseqa"
+        - directory_name: "StrategyQA"
+          canonical_identifier: "strategyqa"
+        - directory_name: "CSQA2"
+          canonical_identifier: "csqa2"
+    - name: "Logical Reasoning"
+      datasets:
+        - directory_name: "ReClor"
+          canonical_identifier: "reclor"
+        - directory_name: "LogiQA2"
+          canonical_identifier: "logicqa2"
+        - directory_name: "ProofWriter"
+          canonical_identifier: "proofwriter"
+  primary_reasoning_strategies:
+    - directory_name: "Direct"
+      canonical_identifier: "direct_answer"
+    - directory_name: "Chain of Thought"
+      canonical_identifier: "chain_of_thought"
+    - directory_name: "Chain of Draft"
+      canonical_identifier: "chain_of_draft"
+    - directory_name: "Plan and Solve"
+      canonical_identifier: "plan_and_solve"
+    - directory_name: "Self Consistency"
+      canonical_identifier: "self_consistency"
+    - directory_name: "Buffer of Thought"
+      canonical_identifier: "buffer_of_thoughts"
+  design_note: >
+    The six listed methods are the primary strategy conditions defined by the
+    study. Analysis procedures such as RROC, depth-versus-breadth, and
+    reasoning-budget sensitivity are not additional primary strategies.
+
+benchmark:
+  nominal_questions_per_dataset: 80
+  nominal_questions_per_experiment: 80
+  benchmark_membership_authority: >
+    The frozen benchmark manifests and the question identifiers recorded in
+    each experiment's provenance artifacts are authoritative for benchmark
+    membership. The split label is dataset- and run-specific and must not be
+    inferred from a generic assumption that every dataset uses the same split.
+  expected_full_factorial_experiment_count: 162
+  question_identity: >
+    Question identifiers should be retained as recorded. They support
+    traceability and paired comparisons across experimental conditions where
+    the same benchmark questions were evaluated.
+  subset_policy: >
+    This archive is intended to contain completed canonical 80-question
+    experiment outputs. Shard-level artifacts are not part of this directory
+    organization. The manifest does not represent shards as independent
+    scientific observations.
+
+results_archive:
+  root: "results/"
+  raw_scientific_root: "results/01_raw/scientific/"
+  organization:
+    hierarchy:
+      - "model"
+      - "reasoning_domain"
+      - "dataset"
+      - "method"
+      - "artifact_files"
+    pattern: >
+      results/01_raw/scientific/<Model>/<Reasoning Domain>/<Dataset>/<Method>/
+    experiment_directory_policy: >
+      There is no additional experiment-number directory and no separate
+      experiment-UUID directory in the observed layout. The experiment UUID
+      is stored within the provenance artifact and is used as the basename
+      of that JSON file.
+    identity_policy: >
+      The UUID recorded in the experiment artifacts is the authoritative
+      experiment identifier. No secondary EXP_001-style identifier is
+      introduced by this archive.
+  observed_inventory:
+    inventory_date: "2026-12-03"
+    inspected_branch: "main"
+    inspected_commit: "41bed44e9db0cc1d2831fdd75c6f1ebda0756e63"
+    recursive_git_tree_complete: true
+    model_count: 3
+    reasoning_domain_count: 3
+    dataset_count: 9
+    primary_strategy_count: 6
+    method_level_experiment_directories: 152
+    unique_experiment_uuids_found: 152
+    duplicate_experiment_uuids_found: 0
+    expected_full_factorial_experiment_count: 162
+    experiment_directories_not_present_in_snapshot: 10
+    missing_condition_handling: >
+      Conditions not represented in the inspected repository snapshot are
+      not synthesized, assigned placeholder identifiers, or treated as
+      completed experiments. The observed archive count is reported as 152.
+    counts_by_model:
+      "DeepSeek R1 Distill 14B": 51
+      "Llama 3.1-8B": 48
+      "Qwen 3-14B": 53
+    counts_by_reasoning_domain_and_model:
+      "DeepSeek R1 Distill 14B":
+        "Commonsense Reasoning": 18
+        "Logical Reasoning": 18
+        "Mathematical Reasoning": 15
+      "Llama 3.1-8B":
+        "Commonsense Reasoning": 17
+        "Logical Reasoning": 18
+        "Mathematical Reasoning": 13
+      "Qwen 3-14B":
+        "Commonsense Reasoning": 18
+        "Logical Reasoning": 18
+        "Mathematical Reasoning": 17
+    counts_by_dataset:
+      "CSQA2": 17
+      "CommonsenseQA": 18
+      "StrategyQA": 18
+      "LogicQA2": 18
+      "ProofWriter": 18
+      "ReClor": 18
+      "GSM-Plus": 12
+      "GSM8K": 17
+      "MATH": 16
+    counts_by_method:
+      "Buffer of Thought": 25
+      "Chain of Draft": 26
+      "Chain of Thought": 26
+      "Direct": 27
+      "Plan and Solve": 26
+      "Self Consistency": 22
+  inventory_interpretation: >
+    These counts describe directories and UUID-bearing provenance files
+    present in the inspected Git tree. They are not a validation result,
+    do not establish that all artifacts are internally consistent, and do
+    not imply that the ten conditions absent from this snapshot are invalid
+    or permanently unavailable.
+
+artifact_specification:
+  expected_artifact_count_per_experiment: 5
+  artifacts:
+    execution_provenance:
+      observed_filename_pattern: "<experiment_uuid>.json"
+      physical_filename_example: "e107bd52-c215-4883-a794-97f6257d3192.json"
+      role: >
+        Run-specific execution and reproducibility metadata. The inspected
+        examples contain the experiment UUID, execution timestamp, dataset
+        and split, benchmark size and question IDs, model and tokenizer
+        identifiers and revisions, prompting and inference strategies,
+        prompt version, generation configuration, runtime, software
+        environment, hardware, and Git metadata.
+      identity_field: "experiment_id"
+      filename_note: >
+        The repository does not contain a literal logs.json in the inspected
+        experiment directories. The UUID-named JSON is the observed
+        execution-provenance artifact. It must not be renamed or described
+        as logs.json without an explicit, traceable repository decision.
+    experiment:
+      filename: "experiment.json"
+      role: >
+        Structured experiment record containing experiment identity,
+        dataset and split, model, backend, prompting and inference strategy,
+        generation configuration, runtime, example count, and associated
+        metadata, as available in the executed artifact.
+    evaluation:
+      filename: "evaluation.json"
+      role: >
+        Experiment-level evaluation output, including reported performance
+        metrics and computational measurements. Strategy-specific fields,
+        including Buffer-of-Thoughts stage accounting where applicable,
+        may also be present.
+    predictions:
+      filename: "predictions.csv"
+      role: >
+        Question-level prediction and evaluation records. The inspected
+        representative schema includes experiment_id, prompt_version,
+        question_id, dataset, split, task, gold_answer, predicted_answer,
+        correctness, latency, input_tokens, output_tokens, strategy fields,
+        and strategy-specific metadata.
+      schema_status: "Representative schema inspected; exhaustive schema validation pending."
+    reasoning_traces:
+      preferred_filename: "traces.jsonl"
+      role: >
+        Question-level execution and reasoning-trace records, including
+        question identity, prompt and trace information, answers, evaluation
+        fields, and computational metadata where recorded.
+      format: "JSON Lines; one JSON record per line."
+      naming_exception:
+        observed_filename: "traces (1).jsonl"
+        observed_count: 1
+        handling: >
+          This filename variation is recorded as an inventory exception.
+          The raw file is not silently renamed by this manifest. Its content
+          should be included in subsequent validation using the actual path.
+  observed_file_pattern:
+    standard_named_artifacts:
+      - "experiment.json"
+      - "evaluation.json"
+      - "predictions.csv"
+      - "traces.jsonl"
+    provenance_artifact: "<experiment_uuid>.json"
+    literal_logs_json_observed: false
+    experiment_directories_with_standard_traces_filename: 151
+    experiment_directories_with_trace_filename_exception: 1
+    experiment_directories_with_all_five_observed_artifact_roles: 152
+  preservation_policy: >
+    Raw experiment artifacts are primary empirical records. They must be
+    preserved without manual alteration. Any future correction, normalization,
+    derived representation, or exclusion must be documented separately and
+    remain traceable to the original files and experiment UUID.
+
+execution_provenance:
+  run_specific_fields_of_interest:
+    - "experiment_id"
+    - "execution_timestamp"
+    - "model"
+    - "model_revision_requested"
+    - "model_revision_resolved"
+    - "tokenizer_name"
+    - "tokenizer_revision"
+    - "prompting_strategy"
+    - "inference_strategy"
+    - "prompt_version"
+    - "generation"
+    - "random_seed"
+    - "deterministic"
+    - "runtime_seconds"
+    - "environment"
+    - "hardware"
+    - "git.git_commit"
+    - "git.git_branch"
+    - "git.git_dirty"
+  environment_policy: >
+    Runtime environment information is recorded at the individual-run level
+    where available. The project was executed over an extended period, and
+    cloud notebook environments may have changed between executions,
+    including between component executions used to assemble a completed
+    benchmark run. The archive must therefore not be described as having one
+    homogeneous software or hardware environment. Actual recorded values
+    remain authoritative for each run; missing fields remain unknown until
+    independently established.
+  environment_fields_may_include:
+    - "Python implementation and version"
+    - "Operating-system and platform information"
+    - "PyTorch version"
+    - "Transformers version"
+    - "Hugging Face Hub version"
+    - "Accelerate version"
+    - "Datasets version"
+    - "NumPy version"
+    - "CUDA availability and version"
+    - "GPU model and device capability"
+    - "CPU count"
+  git_provenance_policy: >
+    Git commit, branch, and working-tree state are retained as reported by
+    each execution. A recorded commit does not by itself establish that the
+    working tree was clean; the git_dirty field must be considered separately.
+  interpretation_constraint: >
+    Differences in hardware, software dependencies, runtime, or execution
+    provider are not automatically classified as experimental failures.
+    Their potential effects on validity, latency, numerical behavior, and
+    reproducibility require a separate evidence-based assessment.
+
+computational_accounting:
+  principle: >
+    Computational efficiency is a primary evaluation dimension. The raw
+    archive should preserve actual per-run and per-question measurements
+    rather than infer computational cost from nominal generation settings.
+  measurements_of_interest:
+    - "input_tokens"
+    - "output_tokens"
+    - "total_inference_tokens"
+    - "latency"
+    - "runtime_seconds"
+    - "inference_call_count"
+    - "auxiliary_inference_computation"
+    - "initialization_overhead"
+    - "per_example_computation"
+    - "aggregate_computation"
+  strategy_specific_requirements:
+    self_consistency: >
+      Computational accounting must include all independently sampled
+      trajectories and the aggregation procedure, not merely one trajectory.
+    buffer_of_thoughts: >
+      Computational accounting must retain all applicable distillation,
+      retrieval, instantiation, final-reasoning, and initialization costs.
+      The final reasoning stage alone is not a complete representation of
+      Buffer-of-Thoughts computation.
+  derived_metric_policy: >
+    Efficiency metrics must be calculated using explicit and consistent
+    numerators and denominators under the governing analysis protocol.
+    The manifest does not calculate or redefine any efficiency metric.
+
+current_processing_status:
+  raw_experiment_execution: "Completed for the experiment runs represented in the archive."
+  raw_archive_upload: "Partially populated; 152 method-level experiment directories observed."
+  raw_inventory: "Completed for the inspected repository snapshot."
+  comprehensive_file_validation: "Not yet performed."
+  cross_file_consistency_validation: "Not yet performed."
+  configuration_and_protocol_compliance_review: "Not yet performed."
+  environment_heterogeneity_assessment: "Not yet performed."
+  canonical_analysis_dataset_generation: "Not yet performed."
+  descriptive_analysis: "Not yet performed."
+  statistical_analysis: "Not yet performed."
+  qualitative_failure_analysis: "Not yet performed."
+  RROC_analysis: "Not yet performed."
+  publication_figures_and_tables: "Not yet produced from the raw archive."
+  paper_results_synthesis: "Not yet performed."
+  status_semantics: >
+    'Not yet performed' means that the corresponding processing stage is
+    outside the scope of this raw archive inventory. It does not imply a
+    negative result or a failed experiment.
+
+future_results_architecture:
+  note: >
+    The following directories describe the intended later research workflow.
+    Their presence or contents must not be inferred from this manifest.
+  planned_directories:
+    "02_validated/":
+      purpose: >
+        Store the experiment registry, consolidated validation report,
+        canonical analysis-ready representations, and standardized metadata.
+        This directory is not a second copy of the raw experiment archive.
+    "03_analysis/":
+      purpose: >
+        Store descriptive summaries and research-question-oriented analyses,
+        including overall results, RQ1 performance-computation analyses,
+        RQ2 cross-condition consistency analyses, RQ3 behavioral and failure
+        analyses, RROC, and protocol-governed statistical analyses.
+    "04_paper/":
+      purpose: >
+        Store selected manuscript figures, tables, their source data,
+        captions, and explanatory notes once produced.
+    "05_supplementary/":
+      purpose: >
+        Store extended figures, tables, experiment details, and qualitative
+        examples selected for supplementary research materials.
+    "06_audit/":
+      purpose: >
+        Store evidence supporting result-integrity checks, metric validation,
+        statistical review, and claim-to-evidence traceability.
+  dependency_policy: >
+    Validation and analysis outputs must be traceable to the raw experiment
+    UUIDs and source artifact paths. Derived tables and figures must not
+    replace or overwrite the raw evidence.
+
+validation_and_quality_control:
+  status: "pending"
+  future_validation_scope:
+    - "File presence, readability, and parseability"
+    - "Experiment UUID agreement across artifacts"
+    - "Benchmark size and question-ID integrity"
+    - "Prediction and trace record counts"
+    - "Question identity and ordering consistency where required"
+    - "Evaluation-to-prediction metric reconciliation"
+    - "Token and latency accounting consistency"
+    - "Strategy-specific accounting, including Self-Consistency and BoT"
+    - "Model, prompt, configuration, and benchmark provenance"
+    - "Execution environment documentation and heterogeneity"
+    - "Comparison with the governing protocol and frozen specification"
+  reporting_policy: >
+    The planned validation report is a consolidated report covering the
+    observed experiment inventory, with one experiment-level record per
+    UUID and explicit issue descriptions. This manifest is not that report.
+  status_vocabulary:
+    - "PASS"
+    - "FAIL"
+    - "UNVERIFIED"
+  evidence_rule: >
+    PASS requires direct supporting evidence. Missing metadata must not be
+    inferred. Suspicious values must not be silently repaired. Original
+    artifacts must remain preserved.
+
+known_inventory_notes:
+  - id: "INV-001"
+    classification: "observed_coverage_difference"
+    description: >
+      The inspected raw archive contains 152 experiment directories, whereas
+      the full three-model by nine-dataset by six-strategy matrix contains
+      162 possible primary experiment conditions. Ten conditions are not
+      represented in this repository snapshot.
+    disposition: >
+      Report the observed count as 152. Do not create placeholders or infer
+      the status of absent conditions.
+  - id: "INV-002"
+    classification: "artifact_filename_variation"
+    description: >
+      The execution-provenance JSON is named using the experiment UUID rather
+      than the literal filename logs.json.
+    disposition: >
+      Preserve the observed filename and document its role. Do not silently
+      rename it or claim that logs.json is present.
+  - id: "INV-003"
+    classification: "artifact_filename_variation"
+    description: >
+      One trace artifact is named traces (1).jsonl instead of traces.jsonl.
+    disposition: >
+      Preserve the original filename in the raw archive and include it in
+      subsequent validation by its actual path.
+  - id: "INV-004"
+    classification: "execution_environment_heterogeneity"
+    description: >
+      Experiments were executed over an extended period in cloud notebook
+      environments that may not have remained identical.
+    disposition: >
+      Retain per-run environment metadata and assess material differences
+      during the later reproducibility and validity review. Do not assume
+      environmental uniformity.
+  - id: "INV-005"
+    classification: "validation_scope"
+    description: >
+      The current inspection establishes the repository tree inventory and
+      inspects representative artifact contents. It does not constitute
+      exhaustive validation of every record in every artifact.
+    disposition: >
+      Keep validation status pending until the dedicated validation procedure
+      has been executed and its evidence recorded.
+
+reproducibility_and_citation:
+  traceability_requirements:
+    - "Every experiment must be traceable by its recorded UUID."
+    - "Every derived record must retain the source experiment UUID."
+    - "Question-level comparisons must retain question_id."
+    - "Model and tokenizer revisions must be taken from run provenance."
+    - "Prompt version or hash must be retained where recorded."
+    - "Generation parameters must be taken from the actual run artifacts."
+    - "Git commit and working-tree state must be retained where available."
+    - "Execution environment must be described at the run level."
+  citation_guidance: >
+    When reporting results derived from this archive, cite the repository
+    release or commit and identify the relevant experiment conditions.
+    Manuscript claims must be traceable through validated analysis outputs
+    to the original experiment artifacts.
+  archive_url: "https://github.com/ImRezar/llm-reasoning-benchmark/tree/main/results/01_raw/scientific"
+
+maintenance:
+  update_triggers:
+    - "Additional raw experiment artifacts are committed."
+    - "An existing raw artifact is corrected through a documented procedure."
+    - "The directory hierarchy or artifact naming convention changes."
+    - "The repository's governing experimental documentation is amended."
+    - "The inventory is regenerated for a new repository snapshot."
+  change_control: >
+    Updates to this manifest must describe the repository state actually
+    present at the referenced commit. Historical inventory values should
+    remain recoverable through Git history. Changes to the scientific
+    methodology must not be introduced through a results-manifest edit.
+  maintainer: "LLM Reasoning Benchmark project"
