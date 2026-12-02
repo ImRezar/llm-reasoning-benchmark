@@ -1,0 +1,500 @@
+{
+  "experiment_id": "ed837761-d324-48d2-86a4-6be436b42be6",
+  "dataset": "logicqa2",
+  "split": "test+train",
+  "model": "Qwen/Qwen3-14B",
+  "backend": "transformers",
+  "prompting_strategy": "buffer_of_thought",
+  "inference_strategy": "buffer_of_thought",
+  "runtime_seconds": 19879.071522632003,
+  "num_examples": 80,
+  "generation": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_new_tokens": 2500,
+    "do_sample": true,
+    "num_samples": 1
+  },
+  "bot": {
+    "enabled": true,
+    "embedding_backend": {
+      "backend": "SentenceTransformerEmbeddingBackend",
+      "model_name": "BAAI/bge-large-en-v1.5",
+      "embedding_dimension": 1024,
+      "device": "cuda:0",
+      "initialization_latency_seconds": 69.6215655774999
+    },
+    "similarity_threshold": 0.65,
+    "top_k": 1,
+    "buffer_size": 113,
+    "general_template_count": null,
+    "general_fallback_count": 30,
+    "specific_retrieval_count": 50,
+    "no_template_count": 0,
+    "general_fallback_rate": 0.375,
+    "specific_retrieval_rate": 0.625,
+    "one_time_initialization_latency_seconds": 71.84158898549993,
+    "embedding_initialization_latency_seconds": 69.6215655774999,
+    "retriever_initialization_latency_seconds": 2.2200234080000314,
+    "llm_call_count": 240,
+    "total_llm_input_tokens": 117484,
+    "total_llm_output_tokens": 91310,
+    "total_llm_latency_seconds": 19866.22600671899,
+    "retrieval_latency_seconds": 5.319858329999647,
+    "total_inference_latency_seconds": 19871.54586504899,
+    "average_inference_latency_seconds": 248.39432331311235,
+    "total_per_example_latency_seconds": 19871.54586504899,
+    "inference_latency_seconds": 19871.54586504899,
+    "stage_costs": {
+      "distillation": {
+        "input_tokens": 48464.0,
+        "output_tokens": 8014.0,
+        "latency": 2215.7194979090045
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 5.319858329999647
+      },
+      "instantiation": {
+        "input_tokens": 34634.0,
+        "output_tokens": 31510.0,
+        "latency": 6758.074635997999
+      },
+      "final_reasoning": {
+        "input_tokens": 34386.0,
+        "output_tokens": 51786.0,
+        "latency": 10892.431872811987
+      }
+    },
+    "average_stage_costs": {
+      "distillation": {
+        "input_tokens": 605.8,
+        "output_tokens": 100.175,
+        "latency": 27.696493723862556
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 0.06649822912499559
+      },
+      "instantiation": {
+        "input_tokens": 432.925,
+        "output_tokens": 393.875,
+        "latency": 84.47593294997499
+      },
+      "final_reasoning": {
+        "input_tokens": 429.825,
+        "output_tokens": 647.325,
+        "latency": 136.15539841014984
+      }
+    }
+  },
+  "metrics": {
+    "accuracy": 0.6375,
+    "exact_match": 0.6375,
+    "f1": 0.6375,
+    "num_examples": 80,
+    "num_correct": 51,
+    "num_incorrect": 29,
+    "average_latency": 248.39432331311235,
+    "runtime_seconds": 19879.071522632003,
+    "total_input_tokens": 117484,
+    "total_output_tokens": 91310,
+    "mean_output_tokens": 1141.375,
+    "median_output_tokens": 1083.0,
+    "accuracy_per_second": 0.002565512174043809,
+    "output_tokens_per_correct_answer": 1790.3921568627452,
+    "pass_at_k": null
+  },
+  "metadata": {
+    "experiment_id": "ed837761-d324-48d2-86a4-6be436b42be6",
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_new_tokens": 2500,
+    "do_sample": true,
+    "num_samples": 1,
+    "random_seed": 42,
+    "deterministic": false,
+    "model_metadata": {
+      "model_name": "Qwen/Qwen3-14B",
+      "model_revision_requested": "main",
+      "model_revision_resolved": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "torch_version": "2.14.1+cu130",
+      "transformers_version": "4.52.4",
+      "python_version": "3.13.16",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "device": "cuda:0",
+      "device_map": {
+        "": 0
+      },
+      "dtype": "torch.bfloat16",
+      "cuda_available": true,
+      "cuda_version": "13.0",
+      "cuda_device_capability": [
+        7,
+        5
+      ],
+      "gpu_name": "Tesla T4",
+      "cuda_memory_allocated_bytes": 11306692096,
+      "cuda_max_memory_allocated_bytes": 11494913536,
+      "tokenizer_name": "Qwen/Qwen3-14B",
+      "tokenizer_revision": null,
+      "tokenizer_class": "Qwen2TokenizerFast",
+      "tokenizer_has_chat_template": true,
+      "model_architecture": "Qwen3ForCausalLM",
+      "model_config_class": "Qwen3Config",
+      "model_config": {
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "hidden_size": 5120,
+        "intermediate_size": 17408,
+        "num_hidden_layers": 40,
+        "num_attention_heads": 40,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 40,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "hidden_act": "silu",
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "rope_theta": 1000000,
+        "rope_scaling": null,
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "return_dict": true,
+        "output_hidden_states": false,
+        "output_attentions": false,
+        "torchscript": false,
+        "torch_dtype": "bfloat16",
+        "use_bfloat16": false,
+        "tf_legacy_loss": false,
+        "pruned_heads": {},
+        "tie_word_embeddings": false,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "is_decoder": false,
+        "cross_attention_hidden_size": null,
+        "add_cross_attention": false,
+        "tie_encoder_decoder": false,
+        "max_length": 20,
+        "min_length": 0,
+        "do_sample": false,
+        "early_stopping": false,
+        "num_beams": 1,
+        "num_beam_groups": 1,
+        "diversity_penalty": 0.0,
+        "temperature": 1.0,
+        "top_k": 50,
+        "top_p": 1.0,
+        "typical_p": 1.0,
+        "repetition_penalty": 1.0,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "encoder_no_repeat_ngram_size": 0,
+        "bad_words_ids": null,
+        "num_return_sequences": 1,
+        "output_scores": false,
+        "return_dict_in_generate": false,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "remove_invalid_values": false,
+        "exponential_decay_length_penalty": null,
+        "suppress_tokens": null,
+        "begin_suppress_tokens": null,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "finetuning_task": null,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "tokenizer_class": null,
+        "prefix": null,
+        "bos_token_id": 151643,
+        "pad_token_id": null,
+        "eos_token_id": 151645,
+        "sep_token_id": null,
+        "decoder_start_token_id": null,
+        "task_specific_params": null,
+        "problem_type": null,
+        "_name_or_path": "Qwen/Qwen3-14B",
+        "transformers_version": "4.52.4",
+        "model_type": "qwen3",
+        "quantization_config": {
+          "quant_method": "bitsandbytes",
+          "_load_in_8bit": false,
+          "_load_in_4bit": true,
+          "llm_int8_threshold": 6.0,
+          "llm_int8_skip_modules": null,
+          "llm_int8_enable_fp32_cpu_offload": false,
+          "llm_int8_has_fp16_weight": false,
+          "bnb_4bit_quant_type": "nf4",
+          "bnb_4bit_use_double_quant": true,
+          "bnb_4bit_compute_dtype": "bfloat16",
+          "bnb_4bit_quant_storage": "uint8",
+          "load_in_4bit": true,
+          "load_in_8bit": false
+        }
+      },
+      "gpu_count": 1,
+      "cpu_count": 2,
+      "torch_deterministic": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false
+    },
+    "benchmark_size": 80,
+    "benchmark_dataset": "logicqa2",
+    "benchmark_split": "test+train",
+    "benchmark_question_ids": [
+      "logicqa2_test_98",
+      "logicqa2_train_10403",
+      "logicqa2_train_10980",
+      "logicqa2_train_488",
+      "logicqa2_train_5820",
+      "logicqa2_train_5925",
+      "logicqa2_train_6543",
+      "logicqa2_train_6916",
+      "logicqa2_train_8179",
+      "logicqa2_train_9064",
+      "logicqa2_test_1541",
+      "logicqa2_test_897",
+      "logicqa2_train_10133",
+      "logicqa2_train_11145",
+      "logicqa2_train_11274",
+      "logicqa2_train_1139",
+      "logicqa2_train_2045",
+      "logicqa2_train_2547",
+      "logicqa2_train_2615",
+      "logicqa2_train_2621",
+      "logicqa2_train_3150",
+      "logicqa2_train_3483",
+      "logicqa2_train_3593",
+      "logicqa2_train_3752",
+      "logicqa2_train_4557",
+      "logicqa2_train_5155",
+      "logicqa2_train_711",
+      "logicqa2_train_750",
+      "logicqa2_train_9560",
+      "logicqa2_train_9674",
+      "logicqa2_test_1099",
+      "logicqa2_test_1318",
+      "logicqa2_test_21",
+      "logicqa2_test_410",
+      "logicqa2_test_622",
+      "logicqa2_test_635",
+      "logicqa2_test_656",
+      "logicqa2_train_10280",
+      "logicqa2_train_1040",
+      "logicqa2_train_10415",
+      "logicqa2_train_106",
+      "logicqa2_train_10738",
+      "logicqa2_train_10834",
+      "logicqa2_train_11087",
+      "logicqa2_train_11216",
+      "logicqa2_train_1169",
+      "logicqa2_train_11731",
+      "logicqa2_train_11955",
+      "logicqa2_train_12135",
+      "logicqa2_train_12205",
+      "logicqa2_train_12382",
+      "logicqa2_train_12509",
+      "logicqa2_train_1307",
+      "logicqa2_train_1489",
+      "logicqa2_train_1535",
+      "logicqa2_train_1674",
+      "logicqa2_train_1679",
+      "logicqa2_train_2287",
+      "logicqa2_train_2803",
+      "logicqa2_train_3456",
+      "logicqa2_train_3527",
+      "logicqa2_train_3611",
+      "logicqa2_train_3814",
+      "logicqa2_train_4010",
+      "logicqa2_train_409",
+      "logicqa2_train_4422",
+      "logicqa2_train_5168",
+      "logicqa2_train_5313",
+      "logicqa2_train_5574",
+      "logicqa2_train_6065",
+      "logicqa2_train_6216",
+      "logicqa2_train_6227",
+      "logicqa2_train_7359",
+      "logicqa2_train_7527",
+      "logicqa2_train_771",
+      "logicqa2_train_8669",
+      "logicqa2_train_8751",
+      "logicqa2_train_8935",
+      "logicqa2_train_9459",
+      "logicqa2_train_9891"
+    ],
+    "prompt_provenance": {
+      "method": "buffer_of_thought",
+      "answer_types": [
+        "multiple_choice"
+      ],
+      "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+      "assets": [
+        {
+          "path": "prompting/buffer_of_thought/prompts.py",
+          "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+          "size_bytes": 2791
+        },
+        {
+          "path": "prompting/buffer_of_thought/workflow.py",
+          "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+          "size_bytes": 19407
+        },
+        {
+          "path": "prompting/buffer_of_thought/buffer.json",
+          "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+          "size_bytes": 116073
+        },
+        {
+          "path": "templates/buffer_of_thought_final/numeric.txt",
+          "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+          "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+          "size_bytes": 341
+        },
+        {
+          "path": "templates/buffer_of_thought_final/yes_no.txt",
+          "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+          "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+          "size_bytes": 358
+        }
+      ],
+      "prompt_version": "sha256:99ec669d5936509a"
+    },
+    "prompt_version": "sha256:99ec669d5936509a",
+    "config_file": null,
+    "benchmark_version": 1,
+    "bot_one_time_initialization_latency_seconds": 71.84158898549993,
+    "embedding_initialization_latency_seconds": 69.6215655774999,
+    "retriever_initialization_latency_seconds": 2.2200234080000314,
+    "bot_llm_call_count": 240,
+    "bot_total_llm_input_tokens": 117484,
+    "bot_total_llm_output_tokens": 91310,
+    "bot_total_llm_latency_seconds": 19866.22600671899,
+    "bot_total_retrieval_latency_seconds": 5.319858329999647,
+    "bot_total_inference_latency_seconds": 19871.54586504899,
+    "bot_average_inference_latency_seconds": 248.39432331311235,
+    "bot_total_per_example_latency_seconds": 19871.54586504899,
+    "bot_inference_latency_seconds": 19871.54586504899,
+    "bot_retrieval_latency_seconds": 5.319858329999647,
+    "bot_general_fallback_count": 30,
+    "bot_specific_retrieval_count": 50,
+    "bot_no_template_count": 0,
+    "bot_general_fallback_rate": 0.375,
+    "bot_specific_retrieval_rate": 0.625,
+    "bot_stage_costs": {
+      "distillation": {
+        "input_tokens": 48464.0,
+        "output_tokens": 8014.0,
+        "latency": 2215.7194979090045
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 5.319858329999647
+      },
+      "instantiation": {
+        "input_tokens": 34634.0,
+        "output_tokens": 31510.0,
+        "latency": 6758.074635997999
+      },
+      "final_reasoning": {
+        "input_tokens": 34386.0,
+        "output_tokens": 51786.0,
+        "latency": 10892.431872811987
+      }
+    },
+    "bot_average_stage_costs": {
+      "distillation": {
+        "input_tokens": 605.8,
+        "output_tokens": 100.175,
+        "latency": 27.696493723862556
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 0.06649822912499559
+      },
+      "instantiation": {
+        "input_tokens": 432.925,
+        "output_tokens": 393.875,
+        "latency": 84.47593294997499
+      },
+      "final_reasoning": {
+        "input_tokens": 429.825,
+        "output_tokens": 647.325,
+        "latency": 136.15539841014984
+      }
+    },
+    "execution_started_at": "2026-11-07T15:01:26.904369+00:00",
+    "execution_finished_at": "2026-11-07T20:32:45.975908+00:00",
+    "execution_timestamp": "2026-11-07T15:01:26.904369+00:00",
+    "examples": 80,
+    "reproducibility_log": "logs/ed837761-d324-48d2-86a4-6be436b42be6.json"
+  },
+  "prompt_version": "sha256:99ec669d5936509a",
+  "prompt_provenance": {
+    "method": "buffer_of_thought",
+    "answer_types": [
+      "multiple_choice"
+    ],
+    "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+    "assets": [
+      {
+        "path": "prompting/buffer_of_thought/prompts.py",
+        "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+        "size_bytes": 2791
+      },
+      {
+        "path": "prompting/buffer_of_thought/workflow.py",
+        "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+        "size_bytes": 19407
+      },
+      {
+        "path": "prompting/buffer_of_thought/buffer.json",
+        "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+        "size_bytes": 116073
+      },
+      {
+        "path": "templates/buffer_of_thought_final/numeric.txt",
+        "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+        "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+        "size_bytes": 341
+      },
+      {
+        "path": "templates/buffer_of_thought_final/yes_no.txt",
+        "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+        "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+        "size_bytes": 358
+      }
+    ],
+    "prompt_version": "sha256:99ec669d5936509a"
+  }
+}

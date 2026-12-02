@@ -61,28 +61,39 @@ class SelfConsistencyAggregator:
             if g.parsed_answer is not None
         ]
 
-        if not answers:
-            raise ValueError(
-                "None of the generations contain a parsed answer."
-            )
+        # ----------------------------------------------------------
+        # Handle the case where every generation failed to parse.
+        # ----------------------------------------------------------
 
-        counts = Counter(answers)
+        no_parsed_answer = not answers
 
-        winner = sorted(
-            counts.items(),
-            key=lambda item: (-item[1], item[0]),
-        )[0][0]
+        if no_parsed_answer:
+            winner = None
+            counts = Counter()
 
-        winning_generation = None
-        for generation in generations:
-            if generation.parsed_answer == winner:
-                winning_generation = generation
-                break
+            # Use the first generation as the representative output.
+            # Its parsed_answer remains None.
+            winning_generation = generations[0]
 
-        if winning_generation is None:
-            raise RuntimeError(
-                "Majority answer could not be recovered."
-            )
+        else:
+            counts = Counter(answers)
+
+            winner = sorted(
+                counts.items(),
+                key=lambda item: (-item[1], item[0]),
+            )[0][0]
+
+            winning_generation = None
+
+            for generation in generations:
+                if generation.parsed_answer == winner:
+                    winning_generation = generation
+                    break
+
+            if winning_generation is None:
+                raise RuntimeError(
+                    "Majority answer could not be recovered."
+                )
 
         per_sample_answers = [
             g.parsed_answer for g in generations
@@ -104,6 +115,7 @@ class SelfConsistencyAggregator:
         aggregated_metadata = dict(
             winning_generation.metadata or {}
         )
+
         aggregated_metadata.update(
             {
                 "self_consistency_num_samples": len(generations),
@@ -111,6 +123,7 @@ class SelfConsistencyAggregator:
                 "self_consistency_vote_counts": dict(counts),
                 "self_consistency_sample_answers": per_sample_answers,
                 "self_consistency_sample_correct": per_sample_correct,
+                "self_consistency_no_parsed_answer": no_parsed_answer,
                 "self_consistency_per_sample_input_tokens": [
                     g.input_tokens for g in generations
                 ],

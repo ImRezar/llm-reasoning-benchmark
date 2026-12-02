@@ -1,0 +1,408 @@
+{
+  "experiment_id": "bb5bc2cf-4a61-4f17-8d60-40b45c773749",
+  "dataset": "strategyqa",
+  "split": "train",
+  "model": "Qwen/Qwen3-14B",
+  "backend": "transformers",
+  "prompting_strategy": "buffer_of_thought",
+  "inference_strategy": "buffer_of_thought",
+  "runtime_seconds": 11886.338821293,
+  "num_examples": 80,
+  "generation": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_new_tokens": 2048,
+    "do_sample": true,
+    "num_samples": 1
+  },
+  "metadata": {
+    "experiment_id": "bb5bc2cf-4a61-4f17-8d60-40b45c773749",
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_new_tokens": 2048,
+    "do_sample": true,
+    "num_samples": 1,
+    "random_seed": 42,
+    "deterministic": false,
+    "model_metadata": {
+      "model_name": "Qwen/Qwen3-14B",
+      "model_revision_requested": "main",
+      "model_revision_resolved": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "torch_version": "2.11.0+cu130",
+      "transformers_version": "4.52.4",
+      "python_version": "3.13.16",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "device": "cuda:0",
+      "device_map": {
+        "": 0
+      },
+      "dtype": "torch.bfloat16",
+      "cuda_available": true,
+      "cuda_version": "13.0",
+      "cuda_device_capability": [
+        7,
+        5
+      ],
+      "gpu_name": "Tesla T4",
+      "cuda_memory_allocated_bytes": 11307740672,
+      "cuda_max_memory_allocated_bytes": 11495962112,
+      "tokenizer_name": "Qwen/Qwen3-14B",
+      "tokenizer_revision": null,
+      "tokenizer_class": "Qwen2TokenizerFast",
+      "tokenizer_has_chat_template": true,
+      "model_architecture": "Qwen3ForCausalLM",
+      "model_config_class": "Qwen3Config",
+      "model_config": {
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "hidden_size": 5120,
+        "intermediate_size": 17408,
+        "num_hidden_layers": 40,
+        "num_attention_heads": 40,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 40,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "hidden_act": "silu",
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "rope_theta": 1000000,
+        "rope_scaling": null,
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "return_dict": true,
+        "output_hidden_states": false,
+        "output_attentions": false,
+        "torchscript": false,
+        "torch_dtype": "bfloat16",
+        "use_bfloat16": false,
+        "tf_legacy_loss": false,
+        "pruned_heads": {},
+        "tie_word_embeddings": false,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "is_decoder": false,
+        "cross_attention_hidden_size": null,
+        "add_cross_attention": false,
+        "tie_encoder_decoder": false,
+        "max_length": 20,
+        "min_length": 0,
+        "do_sample": false,
+        "early_stopping": false,
+        "num_beams": 1,
+        "num_beam_groups": 1,
+        "diversity_penalty": 0.0,
+        "temperature": 1.0,
+        "top_k": 50,
+        "top_p": 1.0,
+        "typical_p": 1.0,
+        "repetition_penalty": 1.0,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "encoder_no_repeat_ngram_size": 0,
+        "bad_words_ids": null,
+        "num_return_sequences": 1,
+        "output_scores": false,
+        "return_dict_in_generate": false,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "remove_invalid_values": false,
+        "exponential_decay_length_penalty": null,
+        "suppress_tokens": null,
+        "begin_suppress_tokens": null,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "finetuning_task": null,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "tokenizer_class": null,
+        "prefix": null,
+        "bos_token_id": 151643,
+        "pad_token_id": null,
+        "eos_token_id": 151645,
+        "sep_token_id": null,
+        "decoder_start_token_id": null,
+        "task_specific_params": null,
+        "problem_type": null,
+        "_name_or_path": "Qwen/Qwen3-14B",
+        "transformers_version": "4.52.4",
+        "model_type": "qwen3",
+        "quantization_config": {
+          "quant_method": "bitsandbytes",
+          "_load_in_8bit": false,
+          "_load_in_4bit": true,
+          "llm_int8_threshold": 6.0,
+          "llm_int8_skip_modules": null,
+          "llm_int8_enable_fp32_cpu_offload": false,
+          "llm_int8_has_fp16_weight": false,
+          "bnb_4bit_quant_type": "nf4",
+          "bnb_4bit_use_double_quant": true,
+          "bnb_4bit_compute_dtype": "bfloat16",
+          "bnb_4bit_quant_storage": "uint8",
+          "load_in_4bit": true,
+          "load_in_8bit": false
+        }
+      },
+      "gpu_count": 1,
+      "cpu_count": 2,
+      "torch_deterministic": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false
+    },
+    "benchmark_size": 80,
+    "benchmark_dataset": "strategyqa",
+    "benchmark_split": "train",
+    "benchmark_question_ids": [
+      "strategyqa_train_1133",
+      "strategyqa_train_1273",
+      "strategyqa_train_1292",
+      "strategyqa_train_1421",
+      "strategyqa_train_1762",
+      "strategyqa_train_1853",
+      "strategyqa_train_1968",
+      "strategyqa_train_2256",
+      "strategyqa_train_52",
+      "strategyqa_train_964",
+      "strategyqa_train_1015",
+      "strategyqa_train_1091",
+      "strategyqa_train_1108",
+      "strategyqa_train_1111",
+      "strategyqa_train_1334",
+      "strategyqa_train_1547",
+      "strategyqa_train_1670",
+      "strategyqa_train_1737",
+      "strategyqa_train_1740",
+      "strategyqa_train_1777",
+      "strategyqa_train_1906",
+      "strategyqa_train_368",
+      "strategyqa_train_375",
+      "strategyqa_train_469",
+      "strategyqa_train_644",
+      "strategyqa_train_780",
+      "strategyqa_train_828",
+      "strategyqa_train_915",
+      "strategyqa_train_917",
+      "strategyqa_train_966",
+      "strategyqa_train_1134",
+      "strategyqa_train_1145",
+      "strategyqa_train_1223",
+      "strategyqa_train_1250",
+      "strategyqa_train_1252",
+      "strategyqa_train_1302",
+      "strategyqa_train_1312",
+      "strategyqa_train_1329",
+      "strategyqa_train_1336",
+      "strategyqa_train_1414",
+      "strategyqa_train_1532",
+      "strategyqa_train_1564",
+      "strategyqa_train_1663",
+      "strategyqa_train_1728",
+      "strategyqa_train_175",
+      "strategyqa_train_1805",
+      "strategyqa_train_1828",
+      "strategyqa_train_1941",
+      "strategyqa_train_195",
+      "strategyqa_train_1987",
+      "strategyqa_train_202",
+      "strategyqa_train_2030",
+      "strategyqa_train_2180",
+      "strategyqa_train_2191",
+      "strategyqa_train_2203",
+      "strategyqa_train_2249",
+      "strategyqa_train_2268",
+      "strategyqa_train_2273",
+      "strategyqa_train_2284",
+      "strategyqa_train_24",
+      "strategyqa_train_268",
+      "strategyqa_train_274",
+      "strategyqa_train_430",
+      "strategyqa_train_538",
+      "strategyqa_train_561",
+      "strategyqa_train_809",
+      "strategyqa_train_856",
+      "strategyqa_train_943",
+      "strategyqa_train_1149",
+      "strategyqa_train_1325",
+      "strategyqa_train_1415",
+      "strategyqa_train_1493",
+      "strategyqa_train_179",
+      "strategyqa_train_1873",
+      "strategyqa_train_2173",
+      "strategyqa_train_2227",
+      "strategyqa_train_2243",
+      "strategyqa_train_494",
+      "strategyqa_train_1070",
+      "strategyqa_train_1434"
+    ],
+    "prompt_provenance": {
+      "method": "buffer_of_thought",
+      "answer_types": [
+        "yes_no"
+      ],
+      "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+      "assets": [
+        {
+          "path": "prompting/buffer_of_thought/prompts.py",
+          "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+          "size_bytes": 2791
+        },
+        {
+          "path": "prompting/buffer_of_thought/workflow.py",
+          "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+          "size_bytes": 19407
+        },
+        {
+          "path": "prompting/buffer_of_thought/buffer.json",
+          "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+          "size_bytes": 116073
+        },
+        {
+          "path": "templates/buffer_of_thought_final/numeric.txt",
+          "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+          "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+          "size_bytes": 341
+        },
+        {
+          "path": "templates/buffer_of_thought_final/yes_no.txt",
+          "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+          "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+          "size_bytes": 358
+        }
+      ],
+      "prompt_version": "sha256:99ec669d5936509a"
+    },
+    "prompt_version": "sha256:99ec669d5936509a",
+    "config_file": null,
+    "benchmark_version": 1,
+    "bot_one_time_initialization_latency_seconds": 22.876396156000112,
+    "embedding_initialization_latency_seconds": 20.303887447000022,
+    "retriever_initialization_latency_seconds": 2.5725087090000898,
+    "bot_llm_call_count": 240,
+    "bot_total_llm_input_tokens": 87176,
+    "bot_total_llm_output_tokens": 57831,
+    "bot_total_llm_latency_seconds": 11873.837714696994,
+    "bot_total_retrieval_latency_seconds": 5.428460198998891,
+    "bot_total_inference_latency_seconds": 11879.266174895993,
+    "bot_average_inference_latency_seconds": 148.4908271861999,
+    "bot_total_per_example_latency_seconds": 11879.266174895993,
+    "bot_inference_latency_seconds": 11879.266174895993,
+    "bot_retrieval_latency_seconds": 5.428460198998891,
+    "bot_general_fallback_count": 43,
+    "bot_specific_retrieval_count": 37,
+    "bot_no_template_count": 0,
+    "bot_general_fallback_rate": 0.5375,
+    "bot_specific_retrieval_rate": 0.4625,
+    "bot_stage_costs": {
+      "distillation": {
+        "input_tokens": 33433.0,
+        "output_tokens": 6871.0,
+        "latency": 1672.0841092279986
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 5.428460198998891
+      },
+      "instantiation": {
+        "input_tokens": 31168.0,
+        "output_tokens": 27796.0,
+        "latency": 5642.801566940996
+      },
+      "final_reasoning": {
+        "input_tokens": 22575.0,
+        "output_tokens": 23164.0,
+        "latency": 4558.952038527999
+      }
+    },
+    "bot_average_stage_costs": {
+      "distillation": {
+        "input_tokens": 417.9125,
+        "output_tokens": 85.8875,
+        "latency": 20.901051365349982
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 0.06785575248748614
+      },
+      "instantiation": {
+        "input_tokens": 389.6,
+        "output_tokens": 347.45,
+        "latency": 70.53501958676244
+      },
+      "final_reasoning": {
+        "input_tokens": 282.1875,
+        "output_tokens": 289.55,
+        "latency": 56.98690048159999
+      }
+    },
+    "execution_started_at": "2026-11-02T16:24:40.776963+00:00",
+    "execution_finished_at": "2026-11-02T19:42:47.115805+00:00",
+    "execution_timestamp": "2026-11-02T16:24:40.776963+00:00",
+    "examples": 80,
+    "reproducibility_log": "logs/bb5bc2cf-4a61-4f17-8d60-40b45c773749.json"
+  },
+  "prompt_version": "sha256:99ec669d5936509a",
+  "prompt_provenance": {
+    "method": "buffer_of_thought",
+    "answer_types": [
+      "yes_no"
+    ],
+    "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+    "assets": [
+      {
+        "path": "prompting/buffer_of_thought/prompts.py",
+        "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+        "size_bytes": 2791
+      },
+      {
+        "path": "prompting/buffer_of_thought/workflow.py",
+        "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+        "size_bytes": 19407
+      },
+      {
+        "path": "prompting/buffer_of_thought/buffer.json",
+        "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+        "size_bytes": 116073
+      },
+      {
+        "path": "templates/buffer_of_thought_final/numeric.txt",
+        "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+        "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+        "size_bytes": 341
+      },
+      {
+        "path": "templates/buffer_of_thought_final/yes_no.txt",
+        "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+        "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+        "size_bytes": 358
+      }
+    ],
+    "prompt_version": "sha256:99ec669d5936509a"
+  }
+}

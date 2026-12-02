@@ -1,0 +1,500 @@
+{
+  "experiment_id": "97ecc39d-fe9e-4e29-9975-9097498be95a",
+  "dataset": "reclor",
+  "split": "train+validation",
+  "model": "Qwen/Qwen3-14B",
+  "backend": "transformers",
+  "prompting_strategy": "buffer_of_thought",
+  "inference_strategy": "buffer_of_thought",
+  "runtime_seconds": 20078.302203974003,
+  "num_examples": 80,
+  "generation": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_new_tokens": 2048,
+    "do_sample": true,
+    "num_samples": 1
+  },
+  "bot": {
+    "enabled": true,
+    "embedding_backend": {
+      "backend": "SentenceTransformerEmbeddingBackend",
+      "model_name": "BAAI/bge-large-en-v1.5",
+      "embedding_dimension": 1024,
+      "device": "cuda:0",
+      "initialization_latency_seconds": 11.564287751500046
+    },
+    "similarity_threshold": 0.65,
+    "top_k": 1,
+    "buffer_size": 113,
+    "general_template_count": null,
+    "general_fallback_count": 35,
+    "specific_retrieval_count": 45,
+    "no_template_count": 0,
+    "general_fallback_rate": 0.4375,
+    "specific_retrieval_rate": 0.5625,
+    "one_time_initialization_latency_seconds": 13.662000384999885,
+    "embedding_initialization_latency_seconds": 11.564287751500046,
+    "retriever_initialization_latency_seconds": 2.097712633499839,
+    "llm_call_count": 240,
+    "total_llm_input_tokens": 119310,
+    "total_llm_output_tokens": 92257,
+    "total_llm_latency_seconds": 20065.57972131802,
+    "retrieval_latency_seconds": 5.766626379003128,
+    "total_inference_latency_seconds": 20071.34634769702,
+    "average_inference_latency_seconds": 250.89182934621277,
+    "total_per_example_latency_seconds": 20071.34634769702,
+    "inference_latency_seconds": 20071.34634769702,
+    "stage_costs": {
+      "distillation": {
+        "input_tokens": 48395.0,
+        "output_tokens": 7925.0,
+        "latency": 2183.1142345990083
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 5.766626379003128
+      },
+      "instantiation": {
+        "input_tokens": 36337.0,
+        "output_tokens": 36796.0,
+        "latency": 7930.485560267011
+      },
+      "final_reasoning": {
+        "input_tokens": 34578.0,
+        "output_tokens": 47536.0,
+        "latency": 9951.979926451999
+      }
+    },
+    "average_stage_costs": {
+      "distillation": {
+        "input_tokens": 604.9375,
+        "output_tokens": 99.0625,
+        "latency": 27.288927932487603
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 0.0720828297375391
+      },
+      "instantiation": {
+        "input_tokens": 454.2125,
+        "output_tokens": 459.95,
+        "latency": 99.13106950333764
+      },
+      "final_reasoning": {
+        "input_tokens": 432.225,
+        "output_tokens": 594.2,
+        "latency": 124.39974908064998
+      }
+    }
+  },
+  "metrics": {
+    "accuracy": 0.7625,
+    "exact_match": 0.7625,
+    "f1": 0.7625,
+    "num_examples": 80,
+    "num_correct": 61,
+    "num_incorrect": 19,
+    "average_latency": 250.89182934621277,
+    "runtime_seconds": 20078.302203974003,
+    "total_input_tokens": 119310,
+    "total_output_tokens": 92257,
+    "mean_output_tokens": 1153.2125,
+    "median_output_tokens": 1162.0,
+    "accuracy_per_second": 0.0030381054822417484,
+    "output_tokens_per_correct_answer": 1512.4098360655737,
+    "pass_at_k": null
+  },
+  "metadata": {
+    "experiment_id": "97ecc39d-fe9e-4e29-9975-9097498be95a",
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_new_tokens": 2048,
+    "do_sample": true,
+    "num_samples": 1,
+    "random_seed": 42,
+    "deterministic": false,
+    "model_metadata": {
+      "model_name": "Qwen/Qwen3-14B",
+      "model_revision_requested": "main",
+      "model_revision_resolved": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "torch_version": "2.11.0+cu130",
+      "transformers_version": "4.52.4",
+      "python_version": "3.13.16",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "device": "cuda:0",
+      "device_map": {
+        "": 0
+      },
+      "dtype": "torch.bfloat16",
+      "cuda_available": true,
+      "cuda_version": "13.0",
+      "cuda_device_capability": [
+        7,
+        5
+      ],
+      "gpu_name": "Tesla T4",
+      "cuda_memory_allocated_bytes": 11307740672,
+      "cuda_max_memory_allocated_bytes": 11495962112,
+      "tokenizer_name": "Qwen/Qwen3-14B",
+      "tokenizer_revision": null,
+      "tokenizer_class": "Qwen2TokenizerFast",
+      "tokenizer_has_chat_template": true,
+      "model_architecture": "Qwen3ForCausalLM",
+      "model_config_class": "Qwen3Config",
+      "model_config": {
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "hidden_size": 5120,
+        "intermediate_size": 17408,
+        "num_hidden_layers": 40,
+        "num_attention_heads": 40,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 40,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "hidden_act": "silu",
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "rope_theta": 1000000,
+        "rope_scaling": null,
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "return_dict": true,
+        "output_hidden_states": false,
+        "output_attentions": false,
+        "torchscript": false,
+        "torch_dtype": "bfloat16",
+        "use_bfloat16": false,
+        "tf_legacy_loss": false,
+        "pruned_heads": {},
+        "tie_word_embeddings": false,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "is_decoder": false,
+        "cross_attention_hidden_size": null,
+        "add_cross_attention": false,
+        "tie_encoder_decoder": false,
+        "max_length": 20,
+        "min_length": 0,
+        "do_sample": false,
+        "early_stopping": false,
+        "num_beams": 1,
+        "num_beam_groups": 1,
+        "diversity_penalty": 0.0,
+        "temperature": 1.0,
+        "top_k": 50,
+        "top_p": 1.0,
+        "typical_p": 1.0,
+        "repetition_penalty": 1.0,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "encoder_no_repeat_ngram_size": 0,
+        "bad_words_ids": null,
+        "num_return_sequences": 1,
+        "output_scores": false,
+        "return_dict_in_generate": false,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "remove_invalid_values": false,
+        "exponential_decay_length_penalty": null,
+        "suppress_tokens": null,
+        "begin_suppress_tokens": null,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "finetuning_task": null,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "tokenizer_class": null,
+        "prefix": null,
+        "bos_token_id": 151643,
+        "pad_token_id": null,
+        "eos_token_id": 151645,
+        "sep_token_id": null,
+        "decoder_start_token_id": null,
+        "task_specific_params": null,
+        "problem_type": null,
+        "_name_or_path": "Qwen/Qwen3-14B",
+        "transformers_version": "4.52.4",
+        "model_type": "qwen3",
+        "quantization_config": {
+          "quant_method": "bitsandbytes",
+          "_load_in_8bit": false,
+          "_load_in_4bit": true,
+          "llm_int8_threshold": 6.0,
+          "llm_int8_skip_modules": null,
+          "llm_int8_enable_fp32_cpu_offload": false,
+          "llm_int8_has_fp16_weight": false,
+          "bnb_4bit_quant_type": "nf4",
+          "bnb_4bit_use_double_quant": true,
+          "bnb_4bit_compute_dtype": "bfloat16",
+          "bnb_4bit_quant_storage": "uint8",
+          "load_in_4bit": true,
+          "load_in_8bit": false
+        }
+      },
+      "gpu_count": 1,
+      "cpu_count": 2,
+      "torch_deterministic": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false
+    },
+    "benchmark_size": 80,
+    "benchmark_dataset": "reclor",
+    "benchmark_split": "train+validation",
+    "benchmark_question_ids": [
+      "train_1295",
+      "train_1310",
+      "train_1791",
+      "train_2152",
+      "train_2166",
+      "train_3112",
+      "train_3758",
+      "train_584",
+      "train_744",
+      "train_912",
+      "train_1273",
+      "train_1716",
+      "train_2276",
+      "train_2584",
+      "train_26",
+      "train_2787",
+      "train_3113",
+      "train_3126",
+      "train_3456",
+      "train_375",
+      "train_3786",
+      "train_4139",
+      "train_4464",
+      "train_4532",
+      "train_4597",
+      "train_712",
+      "train_938",
+      "val_199",
+      "val_352",
+      "val_91",
+      "train_1143",
+      "train_1307",
+      "train_1575",
+      "train_1805",
+      "train_1907",
+      "train_2006",
+      "train_204",
+      "train_2169",
+      "train_2185",
+      "train_2187",
+      "train_2211",
+      "train_2404",
+      "train_2577",
+      "train_260",
+      "train_2656",
+      "train_2757",
+      "train_2962",
+      "train_3100",
+      "train_3108",
+      "train_3271",
+      "train_3286",
+      "train_3458",
+      "train_3509",
+      "train_355",
+      "train_3679",
+      "train_4042",
+      "train_4089",
+      "train_4158",
+      "train_4334",
+      "train_4375",
+      "train_4398",
+      "train_4562",
+      "train_520",
+      "train_53",
+      "train_542",
+      "train_645",
+      "train_759",
+      "train_827",
+      "train_839",
+      "train_871",
+      "train_898",
+      "train_94",
+      "val_142",
+      "val_150",
+      "val_189",
+      "val_247",
+      "val_293",
+      "val_428",
+      "val_484",
+      "val_8"
+    ],
+    "prompt_provenance": {
+      "method": "buffer_of_thought",
+      "answer_types": [
+        "multiple_choice"
+      ],
+      "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+      "assets": [
+        {
+          "path": "prompting/buffer_of_thought/prompts.py",
+          "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+          "size_bytes": 2791
+        },
+        {
+          "path": "prompting/buffer_of_thought/workflow.py",
+          "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+          "size_bytes": 19407
+        },
+        {
+          "path": "prompting/buffer_of_thought/buffer.json",
+          "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+          "size_bytes": 116073
+        },
+        {
+          "path": "templates/buffer_of_thought_final/numeric.txt",
+          "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+          "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+          "size_bytes": 341
+        },
+        {
+          "path": "templates/buffer_of_thought_final/yes_no.txt",
+          "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+          "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+          "size_bytes": 358
+        }
+      ],
+      "prompt_version": "sha256:99ec669d5936509a"
+    },
+    "prompt_version": "sha256:99ec669d5936509a",
+    "config_file": null,
+    "benchmark_version": 1,
+    "bot_one_time_initialization_latency_seconds": 13.662000384999885,
+    "embedding_initialization_latency_seconds": 11.564287751500046,
+    "retriever_initialization_latency_seconds": 2.097712633499839,
+    "bot_llm_call_count": 240,
+    "bot_total_llm_input_tokens": 119310,
+    "bot_total_llm_output_tokens": 92257,
+    "bot_total_llm_latency_seconds": 20065.57972131802,
+    "bot_total_retrieval_latency_seconds": 5.766626379003128,
+    "bot_total_inference_latency_seconds": 20071.34634769702,
+    "bot_average_inference_latency_seconds": 250.89182934621277,
+    "bot_total_per_example_latency_seconds": 20071.34634769702,
+    "bot_inference_latency_seconds": 20071.34634769702,
+    "bot_retrieval_latency_seconds": 5.766626379003128,
+    "bot_general_fallback_count": 35,
+    "bot_specific_retrieval_count": 45,
+    "bot_no_template_count": 0,
+    "bot_general_fallback_rate": 0.4375,
+    "bot_specific_retrieval_rate": 0.5625,
+    "bot_stage_costs": {
+      "distillation": {
+        "input_tokens": 48395.0,
+        "output_tokens": 7925.0,
+        "latency": 2183.1142345990083
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 5.766626379003128
+      },
+      "instantiation": {
+        "input_tokens": 36337.0,
+        "output_tokens": 36796.0,
+        "latency": 7930.485560267011
+      },
+      "final_reasoning": {
+        "input_tokens": 34578.0,
+        "output_tokens": 47536.0,
+        "latency": 9951.979926451999
+      }
+    },
+    "bot_average_stage_costs": {
+      "distillation": {
+        "input_tokens": 604.9375,
+        "output_tokens": 99.0625,
+        "latency": 27.288927932487603
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 0.0720828297375391
+      },
+      "instantiation": {
+        "input_tokens": 454.2125,
+        "output_tokens": 459.95,
+        "latency": 99.13106950333764
+      },
+      "final_reasoning": {
+        "input_tokens": 432.225,
+        "output_tokens": 594.2,
+        "latency": 124.39974908064998
+      }
+    },
+    "execution_started_at": "2026-11-02T17:02:41.021939+00:00",
+    "execution_finished_at": "2026-11-02T22:37:19.324160+00:00",
+    "execution_timestamp": "2026-11-02T17:02:41.021939+00:00",
+    "examples": 80,
+    "reproducibility_log": "logs/97ecc39d-fe9e-4e29-9975-9097498be95a.json"
+  },
+  "prompt_version": "sha256:99ec669d5936509a",
+  "prompt_provenance": {
+    "method": "buffer_of_thought",
+    "answer_types": [
+      "multiple_choice"
+    ],
+    "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+    "assets": [
+      {
+        "path": "prompting/buffer_of_thought/prompts.py",
+        "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+        "size_bytes": 2791
+      },
+      {
+        "path": "prompting/buffer_of_thought/workflow.py",
+        "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+        "size_bytes": 19407
+      },
+      {
+        "path": "prompting/buffer_of_thought/buffer.json",
+        "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+        "size_bytes": 116073
+      },
+      {
+        "path": "templates/buffer_of_thought_final/numeric.txt",
+        "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+        "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+        "size_bytes": 341
+      },
+      {
+        "path": "templates/buffer_of_thought_final/yes_no.txt",
+        "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+        "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+        "size_bytes": 358
+      }
+    ],
+    "prompt_version": "sha256:99ec669d5936509a"
+  }
+}

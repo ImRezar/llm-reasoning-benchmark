@@ -1,0 +1,417 @@
+{
+  "experiment_id": "f7f0e0f7-dccd-4f5f-8bc1-f6153479228f",
+  "dataset": "gsm8k",
+  "split": "test",
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "backend": "transformers",
+  "prompting_strategy": "buffer_of_thought",
+  "inference_strategy": "buffer_of_thought",
+  "runtime_seconds": 8083.1796106560005,
+  "num_examples": 80,
+  "generation": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "max_new_tokens": 1024,
+    "do_sample": true,
+    "num_samples": 1
+  },
+  "metadata": {
+    "experiment_id": "f7f0e0f7-dccd-4f5f-8bc1-f6153479228f",
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "max_new_tokens": 1024,
+    "do_sample": true,
+    "num_samples": 1,
+    "random_seed": 42,
+    "deterministic": false,
+    "model_metadata": {
+      "model_name": "meta-llama/Llama-3.1-8B-Instruct",
+      "model_revision_requested": "main",
+      "model_revision_resolved": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "torch_version": "2.11.0+cu128",
+      "transformers_version": "4.52.4",
+      "python_version": "3.13.15",
+      "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+      "device": "cuda:0",
+      "device_map": {
+        "": 0
+      },
+      "dtype": "torch.bfloat16",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cuda_device_capability": [
+        7,
+        5
+      ],
+      "gpu_name": "Tesla T4",
+      "cuda_memory_allocated_bytes": 7055521280,
+      "cuda_max_memory_allocated_bytes": 7243742720,
+      "tokenizer_name": "meta-llama/Llama-3.1-8B-Instruct",
+      "tokenizer_revision": null,
+      "tokenizer_class": "PreTrainedTokenizerFast",
+      "tokenizer_has_chat_template": true,
+      "model_architecture": "LlamaForCausalLM",
+      "model_config_class": "LlamaConfig",
+      "model_config": {
+        "vocab_size": 128256,
+        "max_position_embeddings": 131072,
+        "hidden_size": 4096,
+        "intermediate_size": 14336,
+        "num_hidden_layers": 32,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 8,
+        "hidden_act": "silu",
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-05,
+        "pretraining_tp": 1,
+        "use_cache": true,
+        "rope_theta": 500000.0,
+        "rope_scaling": {
+          "factor": 8.0,
+          "low_freq_factor": 1.0,
+          "high_freq_factor": 4.0,
+          "original_max_position_embeddings": 8192,
+          "rope_type": "llama3"
+        },
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "mlp_bias": false,
+        "head_dim": 128,
+        "return_dict": true,
+        "output_hidden_states": false,
+        "output_attentions": false,
+        "torchscript": false,
+        "torch_dtype": "bfloat16",
+        "use_bfloat16": false,
+        "tf_legacy_loss": false,
+        "pruned_heads": {},
+        "tie_word_embeddings": false,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "is_decoder": false,
+        "cross_attention_hidden_size": null,
+        "add_cross_attention": false,
+        "tie_encoder_decoder": false,
+        "max_length": 20,
+        "min_length": 0,
+        "do_sample": false,
+        "early_stopping": false,
+        "num_beams": 1,
+        "num_beam_groups": 1,
+        "diversity_penalty": 0.0,
+        "temperature": 1.0,
+        "top_k": 50,
+        "top_p": 1.0,
+        "typical_p": 1.0,
+        "repetition_penalty": 1.0,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "encoder_no_repeat_ngram_size": 0,
+        "bad_words_ids": null,
+        "num_return_sequences": 1,
+        "output_scores": false,
+        "return_dict_in_generate": false,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "remove_invalid_values": false,
+        "exponential_decay_length_penalty": null,
+        "suppress_tokens": null,
+        "begin_suppress_tokens": null,
+        "architectures": [
+          "LlamaForCausalLM"
+        ],
+        "finetuning_task": null,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "tokenizer_class": null,
+        "prefix": null,
+        "bos_token_id": 128000,
+        "pad_token_id": null,
+        "eos_token_id": [
+          128001,
+          128008,
+          128009
+        ],
+        "sep_token_id": null,
+        "decoder_start_token_id": null,
+        "task_specific_params": null,
+        "problem_type": null,
+        "_name_or_path": "meta-llama/Llama-3.1-8B-Instruct",
+        "transformers_version": "4.52.4",
+        "model_type": "llama",
+        "quantization_config": {
+          "quant_method": "bitsandbytes",
+          "_load_in_8bit": false,
+          "_load_in_4bit": true,
+          "llm_int8_threshold": 6.0,
+          "llm_int8_skip_modules": null,
+          "llm_int8_enable_fp32_cpu_offload": false,
+          "llm_int8_has_fp16_weight": false,
+          "bnb_4bit_quant_type": "nf4",
+          "bnb_4bit_use_double_quant": true,
+          "bnb_4bit_compute_dtype": "bfloat16",
+          "bnb_4bit_quant_storage": "uint8",
+          "load_in_4bit": true,
+          "load_in_8bit": false
+        }
+      },
+      "gpu_count": 1,
+      "cpu_count": 2,
+      "torch_deterministic": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false
+    },
+    "benchmark_size": 80,
+    "benchmark_dataset": "gsm8k",
+    "benchmark_split": "test",
+    "benchmark_question_ids": [
+      "gsm8k_test_136",
+      "gsm8k_test_695",
+      "gsm8k_test_763",
+      "gsm8k_test_855",
+      "gsm8k_test_946",
+      "gsm8k_test_1208",
+      "gsm8k_test_1234",
+      "gsm8k_test_135",
+      "gsm8k_test_821",
+      "gsm8k_test_98",
+      "gsm8k_test_1023",
+      "gsm8k_test_1050",
+      "gsm8k_test_1065",
+      "gsm8k_test_107",
+      "gsm8k_test_117",
+      "gsm8k_test_167",
+      "gsm8k_test_195",
+      "gsm8k_test_196",
+      "gsm8k_test_222",
+      "gsm8k_test_289",
+      "gsm8k_test_516",
+      "gsm8k_test_520",
+      "gsm8k_test_56",
+      "gsm8k_test_645",
+      "gsm8k_test_71",
+      "gsm8k_test_740",
+      "gsm8k_test_783",
+      "gsm8k_test_79",
+      "gsm8k_test_809",
+      "gsm8k_test_904",
+      "gsm8k_test_1125",
+      "gsm8k_test_1134",
+      "gsm8k_test_1212",
+      "gsm8k_test_1253",
+      "gsm8k_test_1254",
+      "gsm8k_test_1292",
+      "gsm8k_test_1313",
+      "gsm8k_test_145",
+      "gsm8k_test_146",
+      "gsm8k_test_240",
+      "gsm8k_test_343",
+      "gsm8k_test_347",
+      "gsm8k_test_480",
+      "gsm8k_test_552",
+      "gsm8k_test_588",
+      "gsm8k_test_61",
+      "gsm8k_test_72",
+      "gsm8k_test_771",
+      "gsm8k_test_816",
+      "gsm8k_test_824",
+      "gsm8k_test_925",
+      "gsm8k_test_94",
+      "gsm8k_test_959",
+      "gsm8k_test_1010",
+      "gsm8k_test_1019",
+      "gsm8k_test_1090",
+      "gsm8k_test_11",
+      "gsm8k_test_1272",
+      "gsm8k_test_201",
+      "gsm8k_test_216",
+      "gsm8k_test_577",
+      "gsm8k_test_657",
+      "gsm8k_test_747",
+      "gsm8k_test_859",
+      "gsm8k_test_937",
+      "gsm8k_test_968",
+      "gsm8k_test_99",
+      "gsm8k_test_1226",
+      "gsm8k_test_339",
+      "gsm8k_test_392",
+      "gsm8k_test_603",
+      "gsm8k_test_831",
+      "gsm8k_test_871",
+      "gsm8k_test_987",
+      "gsm8k_test_528",
+      "gsm8k_test_530",
+      "gsm8k_test_1077",
+      "gsm8k_test_1288",
+      "gsm8k_test_812",
+      "gsm8k_test_777"
+    ],
+    "prompt_provenance": {
+      "method": "buffer_of_thought",
+      "answer_types": [
+        "numeric"
+      ],
+      "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+      "assets": [
+        {
+          "path": "prompting/buffer_of_thought/prompts.py",
+          "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+          "size_bytes": 2791
+        },
+        {
+          "path": "prompting/buffer_of_thought/workflow.py",
+          "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+          "size_bytes": 19407
+        },
+        {
+          "path": "prompting/buffer_of_thought/buffer.json",
+          "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+          "size_bytes": 116073
+        },
+        {
+          "path": "templates/buffer_of_thought_final/numeric.txt",
+          "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+          "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+          "size_bytes": 341
+        },
+        {
+          "path": "templates/buffer_of_thought_final/yes_no.txt",
+          "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+          "size_bytes": 345
+        },
+        {
+          "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+          "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+          "size_bytes": 358
+        }
+      ],
+      "prompt_version": "sha256:99ec669d5936509a"
+    },
+    "prompt_version": "sha256:99ec669d5936509a",
+    "config_file": null,
+    "benchmark_version": 1,
+    "bot_one_time_initialization_latency_seconds": 12.672736726999915,
+    "embedding_initialization_latency_seconds": 10.581478455500246,
+    "retriever_initialization_latency_seconds": 2.091258271499669,
+    "bot_llm_call_count": 240,
+    "bot_total_llm_input_tokens": 105173,
+    "bot_total_llm_output_tokens": 68312,
+    "bot_total_llm_latency_seconds": 8071.477747466008,
+    "bot_total_retrieval_latency_seconds": 4.81174086899432,
+    "bot_total_inference_latency_seconds": 8076.289488335002,
+    "bot_average_inference_latency_seconds": 100.95361860418753,
+    "bot_total_per_example_latency_seconds": 8076.289488335002,
+    "bot_inference_latency_seconds": 8076.289488335002,
+    "bot_retrieval_latency_seconds": 4.81174086899432,
+    "bot_general_fallback_count": 28,
+    "bot_specific_retrieval_count": 52,
+    "bot_no_template_count": 0,
+    "bot_general_fallback_rate": 0.35,
+    "bot_specific_retrieval_rate": 0.65,
+    "bot_stage_costs": {
+      "distillation": {
+        "input_tokens": 39136.0,
+        "output_tokens": 9449.0,
+        "latency": 1274.5454441830032
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 4.81174086899432
+      },
+      "instantiation": {
+        "input_tokens": 37440.0,
+        "output_tokens": 33301.0,
+        "latency": 3909.3186701600034
+      },
+      "final_reasoning": {
+        "input_tokens": 28597.0,
+        "output_tokens": 25562.0,
+        "latency": 2887.613633123001
+      }
+    },
+    "bot_average_stage_costs": {
+      "distillation": {
+        "input_tokens": 489.2,
+        "output_tokens": 118.1125,
+        "latency": 15.93181805228754
+      },
+      "retrieval": {
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "latency": 0.060146760862429004
+      },
+      "instantiation": {
+        "input_tokens": 468.0,
+        "output_tokens": 416.2625,
+        "latency": 48.866483377000044
+      },
+      "final_reasoning": {
+        "input_tokens": 357.4625,
+        "output_tokens": 319.525,
+        "latency": 36.09517041403751
+      }
+    },
+    "execution_started_at": "2026-10-01T19:05:28.430371+00:00",
+    "execution_finished_at": "2026-10-01T21:20:11.609997+00:00",
+    "execution_timestamp": "2026-10-01T19:05:28.430371+00:00",
+    "examples": 80,
+    "reproducibility_log": "logs/f7f0e0f7-dccd-4f5f-8bc1-f6153479228f.json"
+  },
+  "prompt_version": "sha256:99ec669d5936509a",
+  "prompt_provenance": {
+    "method": "buffer_of_thought",
+    "answer_types": [
+      "numeric"
+    ],
+    "content_sha256": "99ec669d5936509ac5e8b07cbd9efae4fcfa2a9cc4c83dfe95b14e0d59c180d0",
+    "assets": [
+      {
+        "path": "prompting/buffer_of_thought/prompts.py",
+        "sha256": "2a9837ad5ac5418b5b1c2c7b47d998f19ca509db9a4c43eb0fdb65c8de8312c3",
+        "size_bytes": 2791
+      },
+      {
+        "path": "prompting/buffer_of_thought/workflow.py",
+        "sha256": "9e2c82a374abaa4f8c6fb87b66029b1060cddba1a9729560909e9d5430a6efbf",
+        "size_bytes": 19407
+      },
+      {
+        "path": "prompting/buffer_of_thought/buffer.json",
+        "sha256": "736dc698ffe4a3126313c0f5514dedcf19ea908d92ed3368e710b00a299cc41b",
+        "size_bytes": 116073
+      },
+      {
+        "path": "templates/buffer_of_thought_final/numeric.txt",
+        "sha256": "5bf8ed925f3465f261002561120e5c04bd8c1a2c74d6e0ffcbf9cba0087707c4",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/multiple_choice.txt",
+        "sha256": "728cec84a7a29de3a512b4ea29944389c85b7d6a3cbf292e0fdc2fd0108b9e53",
+        "size_bytes": 341
+      },
+      {
+        "path": "templates/buffer_of_thought_final/yes_no.txt",
+        "sha256": "9c2a19daea5607424759ad5717d244c64c6cc9e19687f0f1222ff03f49022fd1",
+        "size_bytes": 345
+      },
+      {
+        "path": "templates/buffer_of_thought_final/true_false_unknown.txt",
+        "sha256": "a2f30a2bd1eeb5a2dbf6584dbbcbd7883624e613f42df2ffbcd47734ec133d1a",
+        "size_bytes": 358
+      }
+    ],
+    "prompt_version": "sha256:99ec669d5936509a"
+  }
+}
