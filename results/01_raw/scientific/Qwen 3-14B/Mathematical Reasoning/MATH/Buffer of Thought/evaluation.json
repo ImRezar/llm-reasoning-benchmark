@@ -1,18 +1,18 @@
 {
-  "experiment_id": "7139a3b1-e1ab-4722-a86e-79beb193b2fd",
+  "experiment_id": "7b0cb321-b3ea-419f-b647-b6343b26ea5d",
   "dataset": "math",
   "split": "test",
   "model": "Qwen/Qwen3-14B",
   "backend": "transformers",
   "prompting_strategy": "buffer_of_thought",
   "inference_strategy": "buffer_of_thought",
-  "runtime_seconds": 16989.281935393,
+  "runtime_seconds": 16450.274479106,
   "num_examples": 80,
   "generation": {
-    "temperature": 0.0,
-    "top_p": 1.0,
+    "temperature": 0.7,
+    "top_p": 0.8,
     "max_new_tokens": 4096,
-    "do_sample": false,
+    "do_sample": true,
     "num_samples": 1
   },
   "bot": {
@@ -22,97 +22,97 @@
       "model_name": "BAAI/bge-large-en-v1.5",
       "embedding_dimension": 1024,
       "device": "cuda:0",
-      "initialization_latency_seconds": 11.26070926833313
+      "initialization_latency_seconds": 28.808911966750088
     },
     "similarity_threshold": 0.65,
     "top_k": 1,
     "buffer_size": 113,
     "general_template_count": null,
-    "general_fallback_count": 13,
-    "specific_retrieval_count": 67,
+    "general_fallback_count": 10,
+    "specific_retrieval_count": 70,
     "no_template_count": 0,
-    "general_fallback_rate": 0.1625,
-    "specific_retrieval_rate": 0.8375,
-    "one_time_initialization_latency_seconds": 13.412503341999809,
-    "embedding_initialization_latency_seconds": 11.26070926833313,
-    "retriever_initialization_latency_seconds": 2.1517940736666787,
+    "general_fallback_rate": 0.125,
+    "specific_retrieval_rate": 0.875,
+    "one_time_initialization_latency_seconds": 31.31111326600012,
+    "embedding_initialization_latency_seconds": 28.808911966750088,
+    "retriever_initialization_latency_seconds": 2.502201299250032,
     "llm_call_count": 240,
-    "total_llm_input_tokens": 91111,
-    "total_llm_output_tokens": 80796,
-    "total_llm_latency_seconds": 16977.71927839501,
-    "retrieval_latency_seconds": 4.243425017006075,
-    "total_inference_latency_seconds": 16981.962703412013,
-    "average_inference_latency_seconds": 212.27453379265017,
-    "total_per_example_latency_seconds": 16981.962703412013,
-    "inference_latency_seconds": 16981.962703412013,
+    "total_llm_input_tokens": 89763,
+    "total_llm_output_tokens": 78472,
+    "total_llm_latency_seconds": 16438.531907611003,
+    "retrieval_latency_seconds": 4.306777190997082,
+    "total_inference_latency_seconds": 16442.838684802,
+    "average_inference_latency_seconds": 205.53548356002503,
+    "total_per_example_latency_seconds": 16442.838684802,
+    "inference_latency_seconds": 16442.838684802,
     "stage_costs": {
       "distillation": {
         "input_tokens": 37754.0,
-        "output_tokens": 7492.0,
-        "latency": 1895.8641901810045
+        "output_tokens": 7480.0,
+        "latency": 1899.0542032459991
       },
       "retrieval": {
         "input_tokens": 0.0,
         "output_tokens": 0.0,
-        "latency": 4.243425017006075
+        "latency": 4.306777190997082
       },
       "instantiation": {
-        "input_tokens": 29625.0,
-        "output_tokens": 23613.0,
-        "latency": 4890.602210036005
+        "input_tokens": 28802.0,
+        "output_tokens": 23392.0,
+        "latency": 4856.529572741
       },
       "final_reasoning": {
-        "input_tokens": 23732.0,
-        "output_tokens": 49691.0,
-        "latency": 10191.252878177998
+        "input_tokens": 23207.0,
+        "output_tokens": 47600.0,
+        "latency": 9682.948131624005
       }
     },
     "average_stage_costs": {
       "distillation": {
         "input_tokens": 471.925,
-        "output_tokens": 93.65,
-        "latency": 23.698302377262557
+        "output_tokens": 93.5,
+        "latency": 23.738177540574988
       },
       "retrieval": {
         "input_tokens": 0.0,
         "output_tokens": 0.0,
-        "latency": 0.05304281271257594
+        "latency": 0.05383471488746352
       },
       "instantiation": {
-        "input_tokens": 370.3125,
-        "output_tokens": 295.1625,
-        "latency": 61.13252762545007
+        "input_tokens": 360.025,
+        "output_tokens": 292.4,
+        "latency": 60.7066196592625
       },
       "final_reasoning": {
-        "input_tokens": 296.65,
-        "output_tokens": 621.1375,
-        "latency": 127.39066097722498
+        "input_tokens": 290.0875,
+        "output_tokens": 595.0,
+        "latency": 121.03685164530006
       }
     }
   },
   "metrics": {
-    "accuracy": 0.8875,
-    "exact_match": 0.8875,
-    "f1": 0.8875,
+    "accuracy": 0.95,
+    "exact_match": 0.95,
+    "f1": 0.95,
     "num_examples": 80,
-    "num_correct": 71,
-    "num_incorrect": 9,
-    "average_latency": 212.27453379265017,
-    "runtime_seconds": 16989.281935393,
-    "total_input_tokens": 91111,
-    "total_output_tokens": 80796,
-    "mean_output_tokens": 1009.95,
-    "median_output_tokens": 894.0,
-    "accuracy_per_second": 0.004179105407161966,
-    "output_tokens_per_correct_answer": 1137.9718309859154,
+    "num_correct": 76,
+    "num_incorrect": 4,
+    "average_latency": 205.53548356002503,
+    "runtime_seconds": 16450.274479106,
+    "total_input_tokens": 89763,
+    "total_output_tokens": 78472,
+    "mean_output_tokens": 980.9,
+    "median_output_tokens": 882.0,
+    "accuracy_per_second": 0.004619983702796567,
+    "output_tokens_per_correct_answer": 1032.5263157894738,
     "pass_at_k": null
   },
   "metadata": {
-    "experiment_id": "7139a3b1-e1ab-4722-a86e-79beb193b2fd",
-    "temperature": 0.0,
-    "top_p": 1.0,
+    "experiment_id": "7b0cb321-b3ea-419f-b647-b6343b26ea5d",
+    "temperature": 0.7,
+    "top_p": 0.8,
     "max_new_tokens": 4096,
-    "do_sample": false,
+    "do_sample": true,
     "num_samples": 1,
     "random_seed": 42,
     "deterministic": false,
@@ -120,24 +120,24 @@
       "model_name": "Qwen/Qwen3-14B",
       "model_revision_requested": "main",
       "model_revision_resolved": "40c069824f4251a91eefaf281ebe4c544efd3e18",
-      "torch_version": "2.11.0+cu128",
+      "torch_version": "2.14.1+cu130",
       "transformers_version": "4.52.4",
-      "python_version": "3.13.15",
-      "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
       "device": "cuda:0",
       "device_map": {
         "": 0
       },
       "dtype": "torch.bfloat16",
       "cuda_available": true,
-      "cuda_version": "12.8",
+      "cuda_version": "13.0",
       "cuda_device_capability": [
         7,
         5
       ],
       "gpu_name": "Tesla T4",
-      "cuda_memory_allocated_bytes": 11307740672,
-      "cuda_max_memory_allocated_bytes": 11495962112,
+      "cuda_memory_allocated_bytes": 11306692096,
+      "cuda_max_memory_allocated_bytes": 11494913536,
       "tokenizer_name": "Qwen/Qwen3-14B",
       "tokenizer_revision": null,
       "tokenizer_class": "Qwen2TokenizerFast",
@@ -383,73 +383,73 @@
     "prompt_version": "sha256:99ec669d5936509a",
     "config_file": null,
     "benchmark_version": 1,
-    "bot_one_time_initialization_latency_seconds": 13.412503341999809,
-    "embedding_initialization_latency_seconds": 11.26070926833313,
-    "retriever_initialization_latency_seconds": 2.1517940736666787,
+    "bot_one_time_initialization_latency_seconds": 31.31111326600012,
+    "embedding_initialization_latency_seconds": 28.808911966750088,
+    "retriever_initialization_latency_seconds": 2.502201299250032,
     "bot_llm_call_count": 240,
-    "bot_total_llm_input_tokens": 91111,
-    "bot_total_llm_output_tokens": 80796,
-    "bot_total_llm_latency_seconds": 16977.71927839501,
-    "bot_total_retrieval_latency_seconds": 4.243425017006075,
-    "bot_total_inference_latency_seconds": 16981.962703412013,
-    "bot_average_inference_latency_seconds": 212.27453379265017,
-    "bot_total_per_example_latency_seconds": 16981.962703412013,
-    "bot_inference_latency_seconds": 16981.962703412013,
-    "bot_retrieval_latency_seconds": 4.243425017006075,
-    "bot_general_fallback_count": 13,
-    "bot_specific_retrieval_count": 67,
+    "bot_total_llm_input_tokens": 89763,
+    "bot_total_llm_output_tokens": 78472,
+    "bot_total_llm_latency_seconds": 16438.531907611003,
+    "bot_total_retrieval_latency_seconds": 4.306777190997082,
+    "bot_total_inference_latency_seconds": 16442.838684802,
+    "bot_average_inference_latency_seconds": 205.53548356002503,
+    "bot_total_per_example_latency_seconds": 16442.838684802,
+    "bot_inference_latency_seconds": 16442.838684802,
+    "bot_retrieval_latency_seconds": 4.306777190997082,
+    "bot_general_fallback_count": 10,
+    "bot_specific_retrieval_count": 70,
     "bot_no_template_count": 0,
-    "bot_general_fallback_rate": 0.1625,
-    "bot_specific_retrieval_rate": 0.8375,
+    "bot_general_fallback_rate": 0.125,
+    "bot_specific_retrieval_rate": 0.875,
     "bot_stage_costs": {
       "distillation": {
         "input_tokens": 37754.0,
-        "output_tokens": 7492.0,
-        "latency": 1895.8641901810045
+        "output_tokens": 7480.0,
+        "latency": 1899.0542032459991
       },
       "retrieval": {
         "input_tokens": 0.0,
         "output_tokens": 0.0,
-        "latency": 4.243425017006075
+        "latency": 4.306777190997082
       },
       "instantiation": {
-        "input_tokens": 29625.0,
-        "output_tokens": 23613.0,
-        "latency": 4890.602210036005
+        "input_tokens": 28802.0,
+        "output_tokens": 23392.0,
+        "latency": 4856.529572741
       },
       "final_reasoning": {
-        "input_tokens": 23732.0,
-        "output_tokens": 49691.0,
-        "latency": 10191.252878177998
+        "input_tokens": 23207.0,
+        "output_tokens": 47600.0,
+        "latency": 9682.948131624005
       }
     },
     "bot_average_stage_costs": {
       "distillation": {
         "input_tokens": 471.925,
-        "output_tokens": 93.65,
-        "latency": 23.698302377262557
+        "output_tokens": 93.5,
+        "latency": 23.738177540574988
       },
       "retrieval": {
         "input_tokens": 0.0,
         "output_tokens": 0.0,
-        "latency": 0.05304281271257594
+        "latency": 0.05383471488746352
       },
       "instantiation": {
-        "input_tokens": 370.3125,
-        "output_tokens": 295.1625,
-        "latency": 61.13252762545007
+        "input_tokens": 360.025,
+        "output_tokens": 292.4,
+        "latency": 60.7066196592625
       },
       "final_reasoning": {
-        "input_tokens": 296.65,
-        "output_tokens": 621.1375,
-        "latency": 127.39066097722498
+        "input_tokens": 290.0875,
+        "output_tokens": 595.0,
+        "latency": 121.03685164530006
       }
     },
-    "execution_started_at": "2026-09-19T14:20:40.433969+00:00",
-    "execution_finished_at": "2026-09-19T19:03:49.715921+00:00",
-    "execution_timestamp": "2026-09-19T14:20:40.433969+00:00",
+    "execution_started_at": "2026-12-10T16:10:22.907455+00:00",
+    "execution_finished_at": "2026-12-10T20:44:33.181953+00:00",
+    "execution_timestamp": "2026-12-10T16:10:22.907455+00:00",
     "examples": 80,
-    "reproducibility_log": "logs/7139a3b1-e1ab-4722-a86e-79beb193b2fd.json"
+    "reproducibility_log": "logs/7b0cb321-b3ea-419f-b647-b6343b26ea5d.json"
   },
   "prompt_version": "sha256:99ec669d5936509a",
   "prompt_provenance": {

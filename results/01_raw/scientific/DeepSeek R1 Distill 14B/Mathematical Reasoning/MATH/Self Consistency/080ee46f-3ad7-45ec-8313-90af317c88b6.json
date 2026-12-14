@@ -1,6 +1,6 @@
 {
-  "experiment_id": "7139a3b1-e1ab-4722-a86e-79beb193b2fd",
-  "execution_timestamp": "2026-09-19T14:20:40.433969+00:00",
+  "experiment_id": "080ee46f-3ad7-45ec-8313-90af317c88b6",
+  "execution_timestamp": "2026-12-10T17:49:28.271865+00:00",
   "dataset": "math",
   "split": "test",
   "benchmark_size": 80,
@@ -87,40 +87,40 @@
     "math_test_673",
     "math_test_738"
   ],
-  "model": "Qwen/Qwen3-14B",
+  "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
   "model_revision_requested": "main",
-  "model_revision_resolved": "40c069824f4251a91eefaf281ebe4c544efd3e18",
-  "tokenizer_name": "Qwen/Qwen3-14B",
+  "model_revision_resolved": "1df8507178afcc1bef68cd8c393f61a886323761",
+  "tokenizer_name": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
   "tokenizer_revision": null,
-  "prompting_strategy": "buffer_of_thought",
-  "inference_strategy": "buffer_of_thought",
-  "prompt_version": "sha256:99ec669d5936509a",
+  "prompting_strategy": "chain_of_thought",
+  "inference_strategy": "self_consistency",
+  "prompt_version": "sha256:2c57dd832d31ef14",
   "config_file": null,
   "generation": {
-    "temperature": 0.0,
-    "top_p": 1.0,
-    "max_new_tokens": 4096,
-    "do_sample": false,
-    "num_samples": 1,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "max_new_tokens": 7000,
+    "do_sample": true,
+    "num_samples": 5,
     "random_seed": 42,
     "deterministic": false
   },
-  "runtime_seconds": 16989.281935393,
+  "runtime_seconds": 159691.671473735,
   "num_examples": 80,
   "environment": {
-    "python_version": "3.13.15",
+    "python_version": "3.13.18",
     "python_implementation": "CPython",
-    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
-    "torch_version": "2.11.0+cu128",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch_version": "2.14.1+cu130",
     "transformers_version": "4.52.4",
     "huggingface_hub_version": "0.32.4",
     "accelerate_version": "1.7.0",
     "datasets_version": "3.6.0",
-    "numpy_version": "2.1.3"
+    "numpy_version": "2.4.6"
   },
   "hardware": {
     "cuda_available": true,
-    "cuda_version": "12.8",
+    "cuda_version": "13.0",
     "gpu_count": 1,
     "gpu_name": "Tesla T4",
     "gpu_device_capability": [
@@ -130,8 +130,8 @@
     "cpu_count": 2
   },
   "git": {
-    "git_commit": "e132986a2a698faa26b4d0fd1b6164aa8c33d4b3",
-    "git_branch": "main",
+    "git_commit": "3339b6a02fa30d24b6b6bf04aecaf4cc89dd8c51",
+    "git_branch": "HEAD",
     "git_dirty": false
   }
 }

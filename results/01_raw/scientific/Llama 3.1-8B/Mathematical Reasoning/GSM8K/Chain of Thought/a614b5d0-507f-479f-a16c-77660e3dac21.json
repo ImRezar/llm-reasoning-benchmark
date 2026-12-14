@@ -1,6 +1,6 @@
 {
-  "experiment_id": "e9b4cadc-bb95-49ff-9355-8d186bc1b634",
-  "execution_timestamp": "2026-12-01T16:08:27.316867+00:00",
+  "experiment_id": "a614b5d0-507f-479f-a16c-77660e3dac21",
+  "execution_timestamp": "2026-12-07T17:10:00.879098+00:00",
   "dataset": "gsm8k",
   "split": "test",
   "benchmark_size": 80,
@@ -101,11 +101,11 @@
     "top_p": 0.9,
     "max_new_tokens": 1800,
     "do_sample": true,
-    "num_samples": 5,
+    "num_samples": 1,
     "random_seed": 42,
     "deterministic": false
   },
-  "runtime_seconds": 1790.7063844079998,
+  "runtime_seconds": 1925.911483550999,
   "num_examples": 80,
   "environment": {
     "python_version": "3.13.16",
@@ -131,7 +131,7 @@
   },
   "git": {
     "git_commit": "e132986a2a698faa26b4d0fd1b6164aa8c33d4b3",
-    "git_branch": "main",
-    "git_dirty": false
+    "git_branch": "HEAD",
+    "git_dirty": true
   }
 }
